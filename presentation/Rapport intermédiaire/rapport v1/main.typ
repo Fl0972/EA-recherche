@@ -56,11 +56,11 @@ Retrouver des sources à partir de mesures faites à distance est un problème c
 
 == Lire les sources dans les mesures : la méthode de Prony
 
-Quand les capteurs sont répartis sur un cercle, on peut décomposer les mesures en série de Fourier, et chaque source y laisse une signature très simple. Un calcul algébrique permet alors de lire directement le nombre de sources, leurs positions et leurs intensités : c'est la méthode de Prony. Elle a été conçue pour des signaux mesurés à intervalles réguliers, comme en analyse spectrale ; chez nous, cette structure n'apparaît que parce que les capteurs sont sur un cercle et que nous modélisons la mesure en $1 \/ r^2$. Elle est exacte sans bruit et instantanée, mais très sensible au bruit, et ses variantes plus robustes, comme la méthode du faisceau de matrices @hua1990, demandent elles aussi des capteurs régulièrement répartis sur un cercle. Ces travaux n'envisagent pas de source qui écrase les autres : chez nous, la source centrale, placée au centre du cercle, ne laisse aucune trace dans ces coefficients, sauf le premier, mais son bruit les affecte tous.
+Quand les capteurs sont répartis sur un cercle, on peut décomposer les mesures en série de Fourier, et chaque source y laisse une signature très simple. Un calcul algébrique permet alors de lire directement le nombre de sources, leurs positions et leurs intensités : c'est la méthode de Prony @prony1795. Elle a été conçue pour des signaux mesurés à intervalles réguliers, comme en analyse spectrale ; chez nous, cette structure n'apparaît que parce que les capteurs sont sur un cercle et que nous modélisons la mesure en $1 \/ r^2$. Elle est exacte sans bruit et instantanée, mais très sensible au bruit, et ses variantes plus robustes, comme la méthode du faisceau de matrices, demandent elles aussi des capteurs régulièrement répartis sur un cercle. Ces travaux n'envisagent pas de source qui écrase les autres : chez nous, la source centrale, placée au centre du cercle, ne laisse aucune trace dans ces coefficients, sauf le premier, mais son bruit les affecte tous.
 
 == Chercher peu de sources : la super-résolution
 
-Une autre idée consiste à chercher, parmi toutes les répartitions de sources compatibles avec les mesures, la plus simple, c'est-à-dire celle qui utilise le moins d'intensité au total. Ce problème, appelé BLASSO, a un grand avantage : il est convexe, donc sans faux minimum, et le nombre de sources en découle naturellement. La théorie garantit que les vraies sources sont retrouvées si elles sont assez éloignées les unes des autres et assez intenses par rapport au bruit @candes2014 @duval2015. Ces garanties ont cependant été établies pour des mesures de Fourier, le plus souvent en dimension un, et elles ne disent rien de l'écart d'intensité entre les sources, qui est notre principale difficulté. L'algorithme de Frank–Wolfe glissant @denoyelle2020 résout ce problème pour n'importe quelle disposition de capteurs et n'importe quelle loi de mesure : c'est notre deuxième méthode.
+Une autre idée consiste à chercher, parmi toutes les répartitions de sources compatibles avec les mesures, la plus simple, c'est-à-dire celle qui utilise le moins d'intensité au total. Ce problème, appelé BLASSO, a un grand avantage : il est convexe, donc sans faux minimum, et le nombre de sources en découle naturellement. La théorie garantit que les vraies sources sont retrouvées si elles sont assez éloignées les unes des autres et assez intenses par rapport au bruit @duval2015. Ces garanties ont cependant été établies pour des mesures de Fourier, le plus souvent en dimension un, et elles ne disent rien de l'écart d'intensité entre les sources, qui est notre principale difficulté. L'algorithme de Frank–Wolfe glissant @denoyelle2020 résout ce problème pour n'importe quelle disposition de capteurs et n'importe quelle loi de mesure : c'est notre deuxième méthode.
 
 == Le point de vue statistique
 
@@ -70,7 +70,7 @@ Si l'on connaît la loi du bruit, la meilleure estimation est celle qui rend les
 
 Nos trois méthodes viennent de ces trois familles : Prony des méthodes algébriques, le Frank–Wolfe de la super-résolution, ML + BIC de l'approche statistique. En revanche, aucun des travaux que nous avons lus ne traite vraiment notre difficulté principale : retrouver des sources faibles à côté d'une source centrale très intense.
 
-Cette difficulté se retrouve pourtant dans d'autres domaines, par exemple en astronomie, pour apercevoir une planète tout près de son étoile @mawet2014. Trois enseignements s'en dégagent. D'abord, des capteurs qui comptent des particules voient le bruit de la source forte croître comme la racine de son intensité : la plus petite source détectable se calcule à partir de ce bruit @currie1968, et elle diminue quand on mesure plus longtemps. Ensuite, la source forte n'est jamais connue parfaitement : une erreur d'un pourcent sur son intensité laisse un résidu aussi grand qu'une source cent fois plus faible ; il vaut donc mieux la réestimer en même temps que les autres que la soustraire telle quelle. Enfin, c'est près de la source forte que la difficulté est la plus grande, là où les signaux se confondent.
+Cette difficulté se retrouve pourtant dans d'autres domaines, par exemple en astronomie, pour apercevoir une planète tout près de son étoile. Trois enseignements s'en dégagent. D'abord, des capteurs qui comptent des particules voient le bruit de la source forte croître comme la racine de son intensité : la plus petite source détectable se calcule à partir de ce bruit @currie1968, et elle diminue quand on mesure plus longtemps. Ensuite, la source forte n'est jamais connue parfaitement : une erreur d'un pourcent sur son intensité laisse un résidu aussi grand qu'une source cent fois plus faible ; il vaut donc mieux la réestimer en même temps que les autres que la soustraire telle quelle. Enfin, c'est près de la source forte que la difficulté est la plus grande, là où les signaux se confondent.
 
 #block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
   *Pistes pour la seconde moitié du projet.*
@@ -110,7 +110,7 @@ _Trois difficultés distinguent ce problème d'un simple ajustement de courbe. L
 
 == Descente de gradient
 
-Comme vous l'avez compris, nous cherchons un minimum : la solution la plus classique, et celle qui vient directement en tête, est une simple descente de gradient sur la fonction coût @cauchy1847. C'est d'ailleurs ce que l'industriel a implémenté, et c'est l'une des méthodes auxquelles nous comparerons les nôtres.
+Comme vous l'avez compris, nous cherchons un minimum : la solution la plus classique, et celle qui vient directement en tête, est une simple descente de gradient sur la fonction coût. C'est d'ailleurs ce que l'industriel a implémenté, et c'est l'une des méthodes auxquelles nous comparerons les nôtres.
 
 *Idée.* On fixe le nombre de sources $N$, que l'on suppose connu, et on part d'une position initiale $theta_0$. À chaque pas, on fait un petit déplacement dans la direction où le critère descend le plus vite, c'est-à-dire l'opposé du gradient, jusqu'à ce que plus rien ne bouge. L'industriel utilise l'écart quadratique non pondéré, où tous les capteurs comptent autant :
 $ L(theta) = 1/2 sum_(k=1)^K (Phi_theta (s_k) - y_k)^2 . $ <eq:perte-industriel>
@@ -139,30 +139,38 @@ où $r_k = Phi_theta (s_k) - y_k$ est le résidu du capteur $k$. On le retrouve 
 Cette méthode présente donc de nombreuses limites, et nous verrons en @sec:resultats qu'elle échoue dès deux sources. Nous présentons maintenant des méthodes qui estiment simultanément le nombre de sources $N$, plus rapides et plus fiables dans l'obtention des résultats.
 
  
-== Prony #highlight[( \@flo a toi d'expliquer mieux jcp comment faire sythetique ) (donner les limitaion et l'algo)]
-*Idée.* On décompose les mesures en série de Fourier selon l'angle du capteur. Chaque source y contribue par une suite géométrique, si bien que les coefficients sont une somme de $N$ exponentielles dont les bases codent les positions des sources : c'est la méthode de Prony @prony1795.
+== Méthode de Prony
 
-*Esquisse de la preuve* (calculs sautés).
+*Idée.* Quand les capteurs sont régulièrement répartis sur un cercle, on peut voir les mesures comme une fonction de l'angle du capteur et les décomposer en série de Fourier. Chaque source y laisse une signature très simple : ses coefficients forment une suite géométrique, dont la raison donne la position de la source et le premier terme son intensité. Retrouver les sources revient alors à démêler $N$ suites géométriques mélangées, un problème algébrique classique que résout la méthode de Prony @prony1795.
 
-+ Les capteurs sont en $R e^(i t_k)$ et les sources en $z_i = rho_i e^(i theta_i)$. On note $c_n = 1/K sum_k y_k e^(-i n t_k)$ les coefficients de Fourier des mesures $y_k$.
-+ Le noyau de Poisson du disque unité est $P_r (t) = (1 - r^2) / (1 - 2 r cos t + r^2) = sum_(n in ZZ) r^abs(n) e^(i n t)$, pour $0 <= r < 1$. C'est la fonction qui donne une fonction harmonique à l'intérieur du disque à partir de ses valeurs au bord. Le noyau $1 \/ r^2$ entre capteur et source en est un multiple :
-  $ 1 / abs(R e^(i t) - z_i)^2 = 1 / (R^2 - rho_i^2) P_(rho_i \/ R) (t - theta_i). $
-  En sommant sur les sources, on obtient
-  $ c_n = sum_(i=1)^N w_i u_i^n, quad u_i = overline(z_i) / R quad ("position"), quad w_i = I_i / (R^2 - rho_i^2) quad ("intensité"). $
-+ Le polynôme $p(x) = product_i (x - u_i) = x^N + sum_k a_k x^k$ annule la suite : $c_(m+N) + sum_k a_k c_(m+k) = 0$ pour tout $m$. On obtient donc $a$ par
-  $ min_a norm(H a + h)^2, quad H = [c_(m+k)], quad h = (c_(m+N))_m, $
-  qui est un système linéaire de Hankel, exact sans bruit. Le rang de $H$ vaut $N$.
-+ Les racines de $p$ sont les $u_i$, d'où les positions $z_i = R thin overline(u_i)$.
-+ Les poids s'obtiennent par $min_w norm(V w - c)^2$ avec $V = [u_i^n]$, puis $I_i = w_i (R^2 - rho_i^2)$.
+*Pourquoi des suites géométriques* (calculs sautés). On place le centre du cercle à l'origine du plan complexe : les capteurs sont en $s_k = R e^(i t_k)$, avec $t_k = 2 pi k \/ K$, et les sources en $z_i = rho_i e^(i theta_i)$, avec $rho_i < R$. Le noyau en $1 \/ r^2$ se développe en série de Fourier (c'est le noyau de Poisson du disque) :
+$ 1 / abs(R e^(i t) - z_i)^2 = 1 / (R^2 - rho_i^2) sum_(n in ZZ) (rho_i / R)^abs(n) e^(i n (t - theta_i)) . $
+Les coefficients de Fourier des mesures, $c_n = 1/K sum_k y_k e^(-i n t_k)$, valent donc
+$ c_n = sum_(i=1)^N w_i u_i^n, quad u_i = overline(z_i) / R quad ("position"), quad w_i = I_i / (R^2 - rho_i^2) quad ("intensité") . $
+Chaque source contribue par la suite géométrique $w_i u_i^n$. Comme $abs(u_i) = rho_i \/ R < 1$, cette suite s'éteint d'autant plus vite que la source est proche du centre.
 
-*Résultat.* Sans bruit, reconstruction exacte du nombre de sources, des positions et des intensités, dès $K >= 4N - 1$ capteurs équirépartis. Calcul direct, environ 1 ms.
+*Algorithme.* À partir des mesures $y_1, dots, y_K$ :
++ *Coefficients.* Calculer $c_0, dots, c_(2M-1)$ par transformée de Fourier discrète, avec $M >= N$.
++ *Nombre de sources.* Former la matrice de Hankel $H = [c_(m+k)]_(0 <= m, k < M)$. Sans bruit, elle est de rang exactement $N$ : on compte ses valeurs singulières qui dépassent le niveau du bruit.
++ *Positions.* Les $u_i$ sont les racines du polynôme $p(x) = product_i (x - u_i) = x^N + sum_(k < N) a_k x^k$. Ses coefficients vérifient $c_(m+N) + sum_(k < N) a_k c_(m+k) = 0$ pour tout $m$ : on les obtient par moindres carrés sur ce système linéaire, on calcule les racines $u_i$, puis $z_i = R thin overline(u_i)$.
++ *Intensités.* Les poids $w_i$ résolvent par moindres carrés le système linéaire $c_n = sum_i w_i u_i^n$, puis $I_i = w_i (R^2 - rho_i^2)$.
+
+*Garantie.* Sans bruit, la reconstruction est exacte (nombre de sources, positions et intensités) dès $K >= 4N - 1$ capteurs équirépartis. Le calcul est direct, sans itération : environ 1 ms.
+
+*Limitations.*
+- *Géométrie imposée* : la structure en suites géométriques n'existe que pour des capteurs régulièrement répartis sur un cercle et une mesure en $1 \/ r^2$. Avec d'autres capteurs (grille, hauteurs différentes) ou une physique plus réaliste, la méthode ne s'applique plus, et elle ne peut pas profiter de capteurs supplémentaires.
+- *Très sensible au bruit* : l'information sur une source décroît comme $(rho_i \/ R)^n$, alors que le bruit est le même sur tous les coefficients. Seuls les premiers coefficients sont exploitables, et il en faut environ $2N$ ; les sources proches du centre disparaissent les premières.
+- *Sources faibles perdues* : la valeur singulière associée à une source est proportionnelle à son intensité. Une source cent fois plus faible que les autres tombe sous le niveau du bruit, fixé par la source centrale, et n'est pas comptée. La source centrale, elle, ne contribue qu'à $c_0$, mais son bruit touche tous les coefficients.
+- *Pas de pondération par le bruit* : tous les coefficients comptent autant, alors que les capteurs proches de la source centrale sont bien plus bruités que les autres.
+
+Instantanée mais fragile, la méthode de Prony sert surtout de point de départ aux deux méthodes suivantes.
 
 == Frank–Wolfe / BLASSO 
 
 
 *Idée.* Au lieu de chercher $N$ et les positions minimisant @eq:probleme (ce qui est très difficile, car le problème n'est pas convexe), on cherche une distribution de sources, représentée sous la forme d'une mesure $mu = sum_i I_i thin delta_(z_i)$ qui minimise un critère *convexe* :
 $ min_(mu >= 0) thin 1/2 sum_(k=1)^K (y_k - sum_i I_i thin phi(s_k, z_i))^2 + lambda sum_i I_i . $ <eq:blasso>
-$lambda$ est le « prix » d'une unité d'intensité (nous utilisons la norme TV) : une source n'est gardée que si elle explique assez de signal pour le payer. $N$ découle de cette minimisation. On résout ce problème par une variante de l'algorithme de Frank–Wolfe @frank1956.
+$lambda$ est le « prix » d'une unité d'intensité (nous utilisons la norme TV) : une source n'est gardée que si elle explique assez de signal pour le payer. $N$ découle de cette minimisation. On résout ce problème par une variante de l'algorithme de Frank–Wolfe @denoyelle2020.
 
 \
 
