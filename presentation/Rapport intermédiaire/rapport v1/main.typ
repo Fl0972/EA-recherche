@@ -336,7 +336,45 @@ Sur le cercle seul, toutes les méthodes réussissent moins souvent, car le brui
 
 = Ouverture
 
-densité, temps de détection (réduire le bruit), modèle 3D, changer le prior du modèle une fois que l'on aura les résultats, noyau de Poisson pour la source, expliquer pourquoi cela ne marche pas si l'on ajoute plus de capteurs  
+densité, temps de détection (réduire le bruit), modèle 3D, changer le prior du modèle une fois que l'on aura les résultats, noyau de Poisson pour la source, expliquer pourquoi cela ne marche pas si l'on ajoute plus de capteurs
+
+== Mesurer plus longtemps pour réduire le bruit
+// Figure : images/fig_moyenne_captures.png, copie de resultats/tests/moyenne_comparaison/figure.png
+// (python main_test_moyenne.py, depuis la racine du dépôt).
+
+Les capteurs peuvent mesurer pendant un temps donné. Si l'on fait la moyenne de $T$ mesures indépendantes d'une même configuration, l'écart type du bruit est divisé par $sqrt(T)$. Nous avons testé cette idée avec $sigma = 10^(-3)$, une source centrale $I_c = 100 S$, $T = 1$, 10 et 100 mesures, et 50 tirages par cas (@fig:moyenne, @tab:moyenne).
+
+#figure(
+  image("images/fig_moyenne_captures.png", width: 100%),
+  caption: [Moyenne de $T$ mesures d'une même configuration ($sigma = 10^(-3)$, $I_c = 100 S$), 50 tirages par point. De haut en bas : part des sources détectées à moins de 0,5 puis de 0,1, part des tirages où le nombre de sources $N$ est bien estimé, et erreur de position. Traits pleins : cercle + grille ; pointillés : cercle.],
+) <fig:moyenne>
+
+#[
+#set text(size: 9pt)
+#figure(
+  table(
+    columns: (auto, 1fr, 1fr, 1fr, 1fr),
+    align: (left, center, center, center, center),
+    stroke: none, inset: 4pt,
+    table.hline(),
+    table.header(
+      [*Méthode, capteurs*], [$N = 2$], [$N = 4$], [$N = 6$], [$N = 10$],
+    ),
+    table.hline(stroke: 0.5pt),
+    [*ML + BIC, grille*], [*100 → 100*], [*98 → 99*], [*99 → 100*], [*98 → 99*],
+    [Frank–Wolfe, grille], [100 → 100], [95 → 98], [94 → 100], [91 → 99],
+    [*ML + BIC, cercle*], [*76 → 93*], [*46 → 72*], [*33 → 53*], [*19 → 32*],
+    [Frank–Wolfe, cercle], [50 → 91], [30 → 48], [19 → 32], [13 → 20],
+    [Prony, cercle], [44 → 90], [28 → 57], [18 → 37], [11 → 21],
+    table.hline(),
+  ),
+  caption: [Part des sources détectées à moins de 0,5 (en %), pour $T = 1$ → $T = 100$ mesures moyennées ; 50 tirages par case.],
+) <tab:moyenne>
+]
+
+*Mesurer plus longtemps améliore les résultats.* Toutes les méthodes détectent plus de sources, et avec la grille l'erreur de position diminue comme $1 \/ sqrt(T)$. ML + BIC reste la meilleure méthode.
+
+*Mais cela ne règle pas l'estimation du nombre de sources.* Sur le cercle, même avec 100 mesures, $N$ n'est bien estimé que dans moins de 60 % des tirages dès $N = 4$, et presque jamais à $N = 10$. Avec la grille, le Frank–Wolfe ne fait pas mieux avec 100 mesures qu'avec une seule (62 % à $N = 4$, 18 % à $N = 10$). Réduire le bruit ne suffit donc pas : l'estimation de $N$ est la vraie limite, et il faudra approfondir ce point.
 
 
 
