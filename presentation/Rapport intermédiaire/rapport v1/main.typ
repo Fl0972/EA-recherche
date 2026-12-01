@@ -84,7 +84,7 @@ Cette difficulté se retrouve pourtant dans d'autres domaines, par exemple en as
 #pagebreak()
 
 
-= Methodes implementées #highlight[(a finir la bib)]
+= Methodes implementées
 
 ==  Cadre <sec:cadre>
 
@@ -110,7 +110,7 @@ _Trois difficultés distinguent ce problème d'un simple ajustement de courbe. L
 
 == Descente de gradient
 
-Comme vous l'avez compris nous cherchons un minimum : la solution la plus classique, et celle qui vient directement en tête, est une simple descente de gradient sur la fonction coût. C'est d'ailleurs ce que l'industriel a implémenté, et c'est une des méthode à laquelle nous comparerons les nôtres.
+Comme vous l'avez compris nous cherchons un minimum : la solution la plus classique, et celle qui vient directement en tête, est une simple descente de gradient sur la fonction coût @cauchy1847. C'est d'ailleurs ce que l'industriel a implémenté, et c'est une des méthode à laquelle nous comparerons les nôtres.
 
 *Idée.* On fixe le nombre de sources $N$, que l'on suppose connu, et on part d'une position initiale $theta_0$. À chaque pas, on fait un petit déplacement dans la direction où le critère descend le plus vite, c'est-à-dire l'opposé du gradient, jusqu'à ce que plus rien ne bouge. L'industriel utilise l'écart quadratique non pondéré, où tous les capteurs comptent pareil :
 $ L(theta) = 1/2 sum_(k=1)^K (Phi_theta (s_k) - y_k)^2 . $ <eq:perte-industriel>
@@ -140,7 +140,7 @@ Cette méthode présente donc de nombreuses limites, et nous verrons en @sec:res
 
  
 == Prony #highlight[( \@flo a toi d'expliquer mieux jcp comment faire sythetique ) (donner les limitaion et l'algo)]
-*Idée.* On décompose les mesures en série de Fourier selon l'angle du capteur. Chaque source y contribue par une suite géométrique, si bien que les coefficients sont une somme de $N$ exponentielles dont les bases codent les positions des sources.
+*Idée.* On décompose les mesures en série de Fourier selon l'angle du capteur. Chaque source y contribue par une suite géométrique, si bien que les coefficients sont une somme de $N$ exponentielles dont les bases codent les positions des sources : c'est la méthode de Prony @prony1795.
 
 *Esquisse de la preuve* (calculs sautés).
 
@@ -162,7 +162,7 @@ Cette méthode présente donc de nombreuses limites, et nous verrons en @sec:res
 
 *Idée.* Au lieu de chercher $N$ et les positions minimisant @eq:probleme : (ce qui est très difficile car problème non convexe), on cherche une distribution de sources représenté sous la forme de mesures $mu = sum_i I_i thin delta_(z_i)$ qui minimise un critère *convexe* :
 $ min_(mu >= 0) thin 1/2 sum_(k=1)^K (y_k - sum_i I_i thin phi(s_k, z_i))^2 + lambda sum_i I_i . $ <eq:blasso>
-$lambda$ est le « prix » d'une unité d'intensité (Nous utilisont la norme TV) : une source n'est gardée que si elle explique assez de signal pour le payer. $N$ en découle de cette minimisation.
+$lambda$ est le « prix » d'une unité d'intensité (Nous utilisont la norme TV) : une source n'est gardée que si elle explique assez de signal pour le payer. $N$ en découle de cette minimisation. On résout ce problème par une variante de l'algorithme de Frank–Wolfe @frank1956.
 
 \
 
@@ -187,7 +187,7 @@ la ressemblance entre le résidu et le signal d'une source placée en $z$ .Nous 
 *Limitations.* Le résultat dépend du paramètre $lambda$, à régler selon le niveau de bruit : trop petit, des sources parasites apparaissent près des vraies ; trop grand, les sources faibles sont perdues. La pénalité biaise aussi les intensités vers le bas, d'où le débiaisage final, et la méthode décroche quand le bruit devient fort ($sigma gt.tilde 2 dot 10^(-3)$) du au fait que les hypothèses ne sont pas vérifiées. 
 
 == ML + BIC
-*Idée.* On sépare les deux questions que le Frank–Wolfe mélange dans $lambda$ : où sont les sources (maximum de vraisemblance, sans pénalité) et combien il y en a (critère BIC, sans paramètre à régler). Les deux découlent de la loi $p(y | dot)$ des mesures.
+*Idée.* On sépare les deux questions que le Frank–Wolfe mélange dans $lambda$ : où sont les sources (maximum de vraisemblance, sans pénalité) et combien il y en a (critère BIC @schwarz1978, sans paramètre à régler). Les deux découlent de la loi $p(y | dot)$ des mesures.
 
 *D'où vient le $chi^2$.* D'après le modèle de bruit, $y_k tilde cal(N)(Phi_theta (s_k), sigma_k^2)$, indépendamment pour chaque capteur. La vraisemblance est donc
 $ p(y | theta) = product_(k=1)^K 1 / (sqrt(2 pi) thin sigma_k) exp(-1/2 ((y_k - Phi_theta (s_k)) / sigma_k)^2) prop e^(-chi^2(theta) \/ 2), quad chi^2(theta) = sum_(k=1)^K ((y_k - Phi_theta (s_k)) / sigma_k)^2 . $
