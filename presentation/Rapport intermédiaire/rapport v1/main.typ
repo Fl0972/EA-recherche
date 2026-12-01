@@ -70,6 +70,8 @@ Si l'on connaît la loi du bruit, la meilleure estimation est celle qui rend les
 
 Nos trois méthodes viennent de ces trois familles : Prony des méthodes algébriques, le Frank–Wolfe de la super-résolution, ML + BIC de l'approche statistique. En revanche, aucun des travaux que nous avons lus ne traite vraiment notre difficulté principale : retrouver des sources faibles à côté d'une source centrale très intense.
 
+Cette difficulté se retrouve pourtant dans d'autres domaines, par exemple en astronomie, pour apercevoir une planète tout près de son étoile @mawet2014. Trois enseignements s'en dégagent. D'abord, des capteurs qui comptent des particules voient le bruit de la source forte croître comme la racine de son intensité : la plus petite source détectable se calcule à partir de ce bruit @currie1968, et elle diminue quand on mesure plus longtemps. Ensuite, la source forte n'est jamais connue parfaitement : une erreur d'un pourcent sur son intensité laisse un résidu aussi grand qu'une source cent fois plus faible ; il vaut donc mieux la réestimer en même temps que les autres que la soustraire telle quelle. Enfin, c'est près de la source forte que la difficulté est la plus grande, là où les signaux se confondent.
+
 #block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
   *Pistes pour la seconde moitié du projet.*
   + *Un bruit plus réaliste* : les capteurs comptent des particules, ce que décrit mieux une loi de Poisson que le bruit gaussien utilisé jusqu'ici.

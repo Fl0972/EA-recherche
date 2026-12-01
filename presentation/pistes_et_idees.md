@@ -1,0 +1,82 @@
+# Pistes et idées pour la suite du projet
+
+Recueil des idées issues des états de l'art (recherches Perplexity, articles sur Fukushima) et de nos propres analyses. Ce sont des pistes, pas des résultats : rien ici n'a encore été testé, sauf mention contraire.
+
+Notre modélisation actuelle (noyau en 1/r², bruit gaussien relatif) n'est qu'un choix de notre part : les idées sont formulées pour le problème réel.
+
+---
+
+## 1. Voir une source faible à côté d'une source très intense
+
+C'est la difficulté principale du projet. Elle apparaît aussi en astronomie (planète près d'une étoile), en radioastronomie (sources faibles près d'une source brillante), en télécommunications (effet « near-far ») et en mesure nucléaire (source faible sur un fond intense).
+
+- **Le bruit réel est un bruit de comptage (Poisson).** Son écart-type croît comme la racine du nombre de coups dus à la source forte, et non proportionnellement. Notre bruit relatif fixe est donc pessimiste : multiplier la source centrale par 10 n'augmente le bruit que d'un facteur √10 ≈ 3.
+  - Limites de détection de Currie (1968), standard en mesure nucléaire, pour un fond de B coups : seuil de décision ≈ 2,33 √B, plus petite source détectable ≈ 2,71 + 4,65 √B (risques de 5 %).
+  - **Le vrai paramètre de réglage est le temps de comptage** : le bruit relatif baisse comme 1/√t.
+  - Traduction utile pour l'industriel : un bruit relatif σ correspond à environ 1/σ² coups par capteur. σ = 10⁻³ donne environ 10⁶ coups ; multiplié par le taux de comptage réel, on obtient un temps d'acquisition.
+
+- **La source forte n'est jamais connue parfaitement, et c'est probablement la vraie limite.** Une erreur relative ε sur son intensité (ou sur sa position, l'efficacité des capteurs, les blindages) laisse un résidu proportionnel à son signal. Avec ε = 1 %, le résidu est aussi grand qu'une source 100 fois plus faible.
+  - En radioastronomie, la plage d'intensités visible dans une image est limitée par les erreurs de calibration bien plus que par le bruit thermique.
+  - Parade connue : l'**auto-calibration**, c'est-à-dire estimer la source forte (et quelques paramètres des capteurs) en même temps que les sources faibles, plutôt que de la soustraire telle quelle. ML + BIC s'y prête directement.
+
+- **La difficulté se concentre près de la source forte.** Tous les domaines le constatent : plage visible plus faible près de la source brillante, pénalité maximale à petite séparation en astronomie à haut contraste, conditionnement qui explose pour des sources groupées en super-résolution. Cohérent avec nos sources manquées autour de la source centrale.
+
+- **Soustraire d'abord la source forte, puis chercher les faibles** (algorithme CLEAN, annulation successive d'interférences). Notre ML + BIC fait mieux : il réajuste toutes les sources ensemble à chaque étape, ce qui évite que l'erreur sur la forte se propage.
+
+- **Calibrer le seuil de détection par simulation.** Décider s'il y a « une source de plus » ne relève pas des théorèmes habituels : sans source, sa position n'a pas de sens. Le BIC est donc approximatif pour les sources très faibles. Mieux : un test du rapport de vraisemblance dont le seuil est fixé par Monte-Carlo pour un taux de fausses alarmes choisi (5 % par exemple). En astronomie, un seuil mal calibré peut se tromper d'un facteur 10 près de l'étoile (Mawet et al., 2014).
+
+- **Borne de Cramér-Rao de la source faible, avec la source forte connue puis estimée.** La comparaison mesure ce que nous apporte la connaissance de la source centrale. En estimation de directions d'arrivée, la borne d'une source faible se dégrade quand la source forte, inconnue, devient plus intense.
+
+## 2. Une physique plus réaliste
+
+- **Réponse des capteurs calculée par simulation** au lieu de 1/r² : murs, blindages, diffusion.
+  - Sugaya et al. (M&C 2017) : un calcul de transport adjoint par détecteur donne sa réponse à une source placée n'importe où.
+  - Dumazert et al. (NIMA 2020, CEA) : réponse simulée par Monte-Carlo (MCNP), validée par une mesure, puis ajustée par une fonction lisse.
+  - Nos trois méthodes restent valables : seul le modèle direct change. Une fonction lisse fournit aussi les dérivées dont ont besoin ML + BIC et le Frank-Wolfe.
+- **Vraisemblance de Poisson** dans ML + BIC, et attache de Kullback-Leibler dans le BLASSO (qui le rapproche de MLEM).
+- **Sources étendues** (dépôts répartis sur une surface) : paramètre de taille par source, choix point ou étendu par critère statistique. Attention : un disque uniforme peut produire le même signal qu'un point de même masse ; les travaux sur la reconstruction de formes à partir de moments (Golub, Milanfar, Varah) et les domaines de quadrature décrivent ces ambiguïtés.
+
+## 3. Placement des capteurs
+
+- Nos résultats montrent que la disposition des capteurs compte plus que la méthode (cercle seul : environ la moitié des sources détectées ; avec une grille : presque toutes).
+- **Plan d'expérience** : choisir les positions qui maximisent l'information de Fisher sur les sources faibles. Les capteurs proches de la source centrale sont peu informatifs.
+- Les deux articles sur Fukushima confirment : la localisation ne marche que parce que le détecteur balaie la zone de près.
+
+## 4. Méthodes à essayer
+
+- **Matrix pencil / ESPRIT** à la place de Prony brut : même idée, mais beaucoup moins sensible au bruit (troncature de la SVD).
+- **Approximation rationnelle (algorithme AAA)** : les sources sont les pôles d'une fonction rationnelle ; les pôles parasites dus au bruit forment des doublets de Froissart, ce qui donne une façon d'estimer N.
+- **Gauss-Newton ou Levenberg-Marquardt** plutôt que la descente de gradient : invariants par changement d'échelle, donc insensibles au rapport d'intensité qui fait échouer la descente.
+- **Descente de gradient préconditionnée** (gradient de la position de chaque source divisé par I²) : compenserait en théorie le facteur x² du conditionnement. Non testé.
+- **Approches bayésiennes** (MCMC à sauts réversibles) : estiment N et donnent des incertitudes, au prix d'un calcul plus long.
+- **Inférence par simulation** (réseau entraîné sur notre générateur de données) : cartes de probabilité de présence des sources, utiles pour décider où intervenir. Un réseau ne peut pas battre la borne de Cramér-Rao quand ML + BIC l'atteint déjà ; son intérêt serait la vitesse et la robustesse à un modèle imparfait.
+
+## 5. Arguments pour la soutenance et le rapport
+
+- **MLEM sur une grille de cases est la version discrète de notre BLASSO** ; le Frank-Wolfe en est la version sans grille, donc non limitée par la taille des cases.
+- **Les articles sur Fukushima résolvent la partie linéaire du problème** (positions connues ou sur une grille) ; nous traitons la partie non linéaire : positions, nombre de sources, sources faibles.
+- **Notre théorème d'unicité** évite le piège des systèmes sous-déterminés (plus d'inconnues que de mesures), où la solution dépend du point de départ (Sugaya et al.).
+- **L'échec de la descente de gradient de l'industriel** s'explique par le conditionnement de la perte, qui croît comme le carré du rapport d'intensité ; ce n'est pas un défaut de mise en œuvre.
+
+## 6. Expériences proposées, par ordre d'intérêt
+
+1. **Erreur sur la source centrale** : fausser son intensité et sa position de 1 %, 5 %, 10 %, puis comparer « soustraite telle quelle » et « réestimée avec les autres ».
+2. **Bruit de Poisson et temps de comptage** : taux de détection des sources faibles en fonction du temps d'acquisition.
+3. **Seuil calibré par Monte-Carlo** contre BIC, à 5 % de fausses alarmes.
+4. **Borne de Cramér-Rao de la source faible**, source centrale connue contre estimée.
+5. **Placement des capteurs** par information de Fisher.
+
+## Références utiles (à vérifier par leur DOI avant citation)
+
+- Currie L. A., *Limits for qualitative detection and quantitative determination*, Anal. Chem. 40(3), 586–593 (1968).
+- Mawet D. et al., *Fundamental limitations of high contrast imaging set by small sample statistics*, Astrophys. J. 792(2), 97 (2014), DOI 10.1088/0004-637X/792/2/97.
+- Hellfeld D. et al., *Gamma-ray point-source localization and sparse image reconstruction using Poisson likelihood*, IEEE Trans. Nucl. Sci. 66(9), 2088–2099 (2019).
+- Morelande M. R., Ristic B., *Radiological source detection and localisation using Bayesian techniques*, IEEE Trans. Signal Process. (2009), DOI 10.1109/TSP.2009.2026618.
+- Sugaya S., Endo T., Yamamoto A., *Inverse estimation of unknown radioactive source using detection probability and adjoint calculation*, M&C 2017.
+- Dumazert J. et al., *Inverse problem approach for the underwater localization of Fukushima Daiichi fuel debris with fission chambers*, NIMA 954, 161347 (2020), DOI 10.1016/j.nima.2018.10.025.
+- Batenkov D. et al., *Super-resolution of near-colliding point sources*, Inf. Inference 10(2), 515 (2021).
+- Denoyelle Q., Duval V., Peyré G., Soubies E., *The sliding Frank-Wolfe algorithm*, Inverse Problems 36(1), 014001 (2020).
+- Nakatsukasa Y., Sète O., Trefethen L. N., *The AAA algorithm for rational approximation*, SIAM J. Sci. Comput. 40(3) (2018).
+- Cranmer K., Brehmer J., Louppe G., *The frontier of simulation-based inference*, PNAS 117(48) (2020).
+
+Les rapports Perplexity contiennent des liens qui ne correspondent pas toujours à la référence citée : toujours repartir du DOI.
