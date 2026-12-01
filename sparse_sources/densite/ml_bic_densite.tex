@@ -1,0 +1,256 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm,top=2cm,bottom=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow}
+\usepackage{framed}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelsep=endash,labelfont=bf}
+\renewcommand{\figurename}{Fig.}
+\renewcommand{\tablename}{Tableau}
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlist{itemsep=2pt,topsep=3pt}
+\renewcommand{\FrameSep}{7pt}
+\setlength{\FrameRule}{0.5pt}
+\newenvironment{enonce}[1]{\begin{framed}\noindent\textbf{#1.}\ }{\end{framed}}
+\newenvironment{preuve}{\noindent\emph{Preuve.}\ }{\hfill$\square$\par}
+\newcommand{\point}{\mathrm{point}}
+\newcommand{\disque}{\mathrm{disque}}
+\newcommand{\brut}{\mathrm{brut}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Sources à densité~: maximum de vraisemblance et BIC}\\[4pt]
+{\large Choisir entre source ponctuelle et disque, et mesurer le rayon}\\[4pt]
+{\small Novembre 2026 \textperiodcentered{} Cyril Flury-Hérard}
+\end{center}
+
+\begin{framed}
+\noindent\textbf{Ce qu'il faut retenir.}
+\begin{enumerate}[leftmargin=*]
+\item La méthode du maximum de vraisemblance associée au critère BIC se généralise sans changer de principe aux sources à densité~: seul le modèle direct change. Pour un disque radial, le signal a une forme fermée, valable pour tout capteur situé hors du disque.
+\item Le même critère choisit à la fois le nombre de sources et la forme de chacune~: un paramètre de plus coûte $\log K$, donc un disque uniforme n'est retenu que s'il fait baisser $\chi^2$ de plus de $\log K$ par rapport à une source ponctuelle.
+\item En $\rho = 0$, le problème est singulier~: un disque est une source ponctuelle apparente à l'ordre $\rho^4$ près. Le BIC reste une règle de décision utilisable, mais sa justification par l'approximation de Laplace tombe~; le test rigoureux est un test du rapport de vraisemblance au bord.
+\item Avec le cercle de capteurs du projet, le gain attendu en $\chi^2$ ne dépasse pas $10^{-4}$~: le critère garde toujours la source ponctuelle, et la borne de Cramér-Rao sur le rayon dépasse 50~m. Les méthodes ponctuelles suffisent, à condition de lire leur sortie comme une source apparente.
+\item Avec une grille de capteurs dans le hangar, le disque est reconnu dès un rayon de 0,5~m dans 100~\% des tirages simulés, et son rayon est estimé à environ 1~cm près.
+\end{enumerate}
+\end{framed}
+
+\section{Cadre}
+
+\subsection{Le problème}
+Le hangar est modélisé par le domaine plan $D = [0, 10] \times [0, 20]$, de centre $c = (5, 10)$. Les mesures sont fournies par $K$ capteurs placés en $s_1, \dots, s_K$~: dans le dispositif du projet, $K = 64$ capteurs régulièrement répartis sur le cercle de centre $c$ et de rayon $R = \sqrt{125} \approx 11{,}2$~m, qui passe par les coins de $D$. Une source connue d'intensité $I_c = 5000$ occupe le centre $c$~; l'intensité totale des sources recherchées vaut 100.
+
+Jusqu'ici, les sources recherchées étaient ponctuelles~: la source $j$ est décrite par sa position $a_j \in D$ et son intensité $M_j > 0$, et le capteur $k$ mesure, une fois retirée la contribution de la source centrale,
+\begin{equation}
+\Phi(s_k) = \sum_{j=1}^N \frac{M_j}{\|s_k - a_j\|^2} .
+\end{equation}
+Les mesures sont entachées d'un bruit relatif gaussien~: la mesure brute $y_k^{\brut}$, source centrale comprise, est lue $y_k^{\brut}(1 + \sigma \varepsilon_k)$, avec des $\varepsilon_k \sim \mathcal{N}(0, 1)$ indépendants. Le capteur $k$ a donc un bruit d'écart type $\sigma_k = \sigma\, y_k^{\brut}$, dominé par la source centrale.
+
+\subsection{Sources à densité}
+Une source réelle (un dépôt, une contamination étalée) occupe une surface. On la décrit par une densité d'intensité $f \ge 0$, intégrable et à support compact. Chaque élément de surface $dA(z)$ rayonne comme une source ponctuelle d'intensité $f(z)\,dA(z)$, et le capteur $k$ mesure
+\begin{equation}\label{eq:densite}
+\Phi(s_k) = \int \frac{f(z)}{\|s_k - z\|^2 + h_k^2}\, dA(z), \qquad M = \int f\, dA ,
+\end{equation}
+où $M$ est la masse (intensité totale) de la source et $h_k$ la hauteur du capteur au-dessus du sol ($h_k = 0$ pour les capteurs du cercle). Une source ponctuelle est le cas $f = M \delta_a$.
+
+La question de ce rapport~: \emph{la méthode du maximum de vraisemblance associée au critère BIC, qui donne nos meilleurs résultats pour des sources ponctuelles, peut-elle retrouver des sources à densité, et en particulier leur taille~?}
+
+\section{Modèles de densité}
+
+\subsection{Densités radiales}
+Une densité quelconque n'est pas identifiable~: pour toute fonction $\psi$ régulière à support compact, la densité signée $(R^2 - |z|^2)\,\Delta\psi$ produit un signal nul sur le cercle~[1]. On se restreint donc aux densités radiales autour d'un centre $a$~: $f(z) = g(\|z - a\|)$, nulle hors du disque de rayon $\rho$. Le tableau~\ref{tab:modeles} donne les modèles usuels.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{llll}
+\toprule
+\textbf{Modèle} & \textbf{Profil} & \textbf{Paramètres par source} & \textbf{Situation physique}\\
+\midrule
+Ponctuel & $M\delta_a$ & 3~: $a$, $M$ & source compacte\\
+Disque uniforme & $M/(\pi\rho^2)$ sur le disque & 4~: $a$, $M$, $\rho$ & dépôt homogène à bord net\\
+Bêta & $\propto (1 - s^2/\rho^2)^\beta$ & 5~: $a$, $M$, $\rho$, $\beta$ & étalement plus ou moins concentré\\
+\bottomrule
+\end{tabular}
+\caption{Modèles radiaux. La famille Bêta contient le disque uniforme ($\beta = 0$) et s'approche d'une gaussienne quand $\beta$ grandit.}
+\label{tab:modeles}
+\end{table}
+
+\subsection{Signal d'un disque radial}
+
+\begin{enonce}{Lemme 1 (moyenne du noyau sur un cercle)}
+Pour $w \in \mathbb{R}^2$ et $0 \le r < \|w\|$,
+\[ \frac{1}{2\pi}\int_0^{2\pi} \frac{d\theta}{\|w - r e^{i\theta}\|^2} = \frac{1}{\|w\|^2 - r^2} . \]
+\end{enonce}
+\begin{preuve}
+En complexe, $(\|w\|^2 - r^2)/|w - re^{i\theta}|^2$ est le noyau de Poisson du disque de rayon $\|w\|$ évalué au point intérieur $r$~; sa moyenne sur le cercle vaut 1.
+\end{preuve}
+
+\begin{enonce}{Proposition 1 (disque radial)}
+Soit un capteur $s$ au sol ($h = 0$) situé hors du disque, $d^2 = \|s - a\|^2 > \rho^2$. Pour le disque uniforme de centre $a$, de masse $M$ et de rayon $\rho$,
+\begin{equation}\label{eq:uniforme}
+\Phi(s) = \frac{M}{\rho^2} \ln \frac{d^2}{d^2 - \rho^2} ,
+\end{equation}
+et pour le profil Bêta, $\Phi(s) = \dfrac{M}{d^2}\, {}_2F_1\!\left(1, 1; \beta + 2; \rho^2/d^2\right)$.
+\end{enonce}
+\begin{preuve}
+En coordonnées polaires autour de $a$, on intègre d'abord en angle avec le lemme~1 appliqué à $w = s - a$, ce qui donne $\int_0^\rho 2\pi r g(r)\,dr/(d^2 - r^2)$. Pour le disque uniforme, $2\pi r g(r) = 2Mr/\rho^2$ et l'intégrale vaut~\eqref{eq:uniforme}. Pour le profil Bêta, on pose $r^2 = \rho^2 u$ et on reconnaît la représentation d'Euler de la fonction hypergéométrique.
+\end{preuve}
+
+Le lemme~1 n'utilise que $\|w\| > r$~: \emph{la proposition~1 vaut pour tout capteur au sol situé hors du disque}, pas seulement pour les capteurs du cercle. Pour des capteurs en hauteur ($h_k > 0$), il n'y a pas de forme aussi simple~; nous calculons alors~\eqref{eq:densite} par quadrature (Gauss-Legendre en rayon, 24 points, et 96 angles), qui coïncide avec~\eqref{eq:uniforme} à $7 \cdot 10^{-15}$ près au sol.
+
+\subsection{Le disque vu de loin}
+
+\begin{enonce}{Proposition 2 (source ponctuelle apparente [1])}
+Pour un disque radial de centre $a$, de masse $M$ et de rayon quadratique moyen $\langle s^2\rangle$ ($\rho^2/2$ pour le disque uniforme), vu depuis le cercle de capteurs, posons $\kappa = \langle s^2\rangle/(R^2 - \|a - c\|^2)$. Alors le disque produit le même signal que la source ponctuelle de masse $(1+\kappa)M$ placée en $c + (1 + \kappa)(a - c)$, à $O(\rho^4)$ près.
+\end{enonce}
+
+Au premier ordre en $\rho^2$, un rayon non nul se confond donc avec un léger déplacement de la source vers les capteurs et une légère augmentation de sa masse. Toute l'information propre au rayon est d'ordre $\rho^4$.
+
+\section{Maximum de vraisemblance et BIC pour des sources à densité}
+
+\subsection{Le critère ne change pas}
+Notons $\theta$ l'ensemble des paramètres de toutes les sources et $\Phi_\theta(s_k)$ le signal prédit, calculé par la proposition~1 ou par quadrature. Le bruit étant gaussien, les sources les plus probables minimisent, exactement comme pour des sources ponctuelles,
+\begin{equation}
+\chi^2(\theta) = \sum_{k=1}^K \left( \frac{y_k - \Phi_\theta(s_k)}{\sigma_k} \right)^2 .
+\end{equation}
+Pour le disque uniforme, avec $q = \rho^2$, le gradient est explicite~:
+\[ \frac{\partial \Phi}{\partial d^2} = -\frac{M}{d^2(d^2 - q)}, \qquad \frac{\partial \Phi}{\partial q} = \frac{1}{q}\left( \frac{M}{d^2 - q} - \Phi \right) . \]
+Pour $q$ petit, on utilise plutôt le développement $\Phi = \frac{M}{d^2}\sum_{n \ge 0} \frac{(q/d^2)^n}{n+1}$, qui donne $\partial\Phi/\partial q \to M/(2d^4)$ en $q = 0$.
+
+\subsection{Le BIC choisit le nombre et la forme des sources}
+La dérivation du critère BIC (vraisemblance gaussienne, approximation de Laplace, $\log|H| \approx p\log K$) ne suppose rien sur la forme des sources. Pour une configuration où la source $j$ a $p_j$ paramètres ($p_j = 3$ pour un point, 4 pour un disque uniforme, 5 pour un profil Bêta), le critère vaut
+\begin{equation}
+C = \chi^2(\hat\theta) + \Big( \sum_j p_j \Big) \log K .
+\end{equation}
+On compare toutes les configurations envisagées (nombre de sources et forme de chacune) et on retient celle de plus petit $C$.
+
+\begin{enonce}{Proposition 3 (règle de décision point / disque)}
+Toutes choses égales par ailleurs, remplacer une source ponctuelle par un disque uniforme fait baisser $C$ si et seulement si
+\[ \Delta\chi^2 = \chi^2_{\point} - \chi^2_{\disque} > \log K , \]
+soit $4{,}16$ pour les 64 capteurs du cercle et $6{,}36$ pour le cercle complété d'une grille de 512 capteurs.
+\end{enonce}
+\begin{preuve}
+Le disque ajoute un paramètre, donc $\log K$ à la pénalité~; il est retenu si la baisse de $\chi^2$ la compense.
+\end{preuve}
+
+\subsection{Que vaut $\Delta\chi^2$~?}
+Près de la vraie configuration, le modèle est presque linéaire en ses paramètres, et $\Delta\chi^2$ suit approximativement une loi du $\chi^2$ à un degré de liberté décentrée, de paramètre
+\begin{equation}\label{eq:lambda}
+\lambda = \min_{a', M'} \sum_{k=1}^K \left( \frac{\Phi_{\disque}(s_k) - \Phi_{\point(a', M')}(s_k)}{\sigma_k} \right)^2 ,
+\end{equation}
+l'écart, en unités de bruit, entre le disque et la meilleure source ponctuelle qui l'imite. La probabilité de choisir le disque vaut alors $P(\chi^2_1(\lambda) > \log K)$~; pour un vrai point ($\lambda = 0$), c'est le taux de fausse alarme, environ 4~\% pour 64 capteurs.
+
+\begin{enonce}{Remarque (le point $\rho = 0$ est singulier)}
+D'après la proposition~2, en $\rho = 0$ la direction «~rayon~» est contenue dans les directions «~position~» et «~masse~»~: la jacobienne de $(a, M, \rho^2) \mapsto \Phi$ est de rang 3 et non 4, et la contrainte $\rho^2 \ge 0$ place le point au bord du domaine. Les hypothèses de l'approximation de Laplace (courbure non nulle dans chaque direction, point intérieur) ne sont donc pas satisfaites. Le BIC reste une règle de décision raisonnable, mais un test rigoureux «~point contre disque~» est le test du rapport de vraisemblance, dont la loi sous l'hypothèse «~point~» est le mélange $\frac12\chi^2_0 + \frac12\chi^2_1$ (paramètre au bord,~[2]).
+\end{enonce}
+
+\subsection{Algorithme}
+\begin{enumerate}
+\item \textbf{Sources ponctuelles.} On applique la méthode ponctuelle (glouton, maximum de vraisemblance, BIC)~: elle donne le nombre de sources et leurs positions apparentes.
+\item \textbf{Test de chaque source.} Pour chaque source, on ajuste un disque en partant de la source ponctuelle trouvée ($\rho^2$ petit), en réajustant toutes les sources ensemble sous les contraintes $\rho_j^2 \ge 0$ et $\rho_j < \min_k \|s_k - a_j\|$.
+\item \textbf{Décision.} On garde le disque si $\Delta\chi^2 > \log K$ (proposition~3), et on recommence avec le profil Bêta si l'on veut tester un paramètre de forme de plus.
+\item \textbf{Précision.} On calcule la borne de Cramér-Rao sur $\rho$ à partir de la matrice de Fisher en $(a, M, \rho)$, pour savoir si le rayon est mesurable avec le dispositif.
+\end{enumerate}
+
+\section{Ce que voient les capteurs}
+
+\subsection{Scénario}
+Un disque uniforme de masse $M = 20$, centré à 3~m ou à 6~m du centre $c$ dans la direction $(0{,}6\,;\,0{,}8)$, avec la source centrale et un bruit relatif $\sigma = 10^{-3}$. Deux dispositifs~: le cercle de 64 capteurs du projet, et ce cercle complété d'une grille de $16 \times 32$ capteurs dans le hangar, placés à $h = 0{,}5$~m de hauteur (ce qui évite qu'un capteur se trouve sur le disque). La source ponctuelle de comparaison utilise le même modèle de hauteur.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{delta_chi2_disque.png}
+\caption{Écart attendu $\lambda$ entre le disque et la meilleure source ponctuelle~\eqref{eq:lambda}, selon le rayon. Traits pleins~: cercle seul, qui croît comme $\rho^8$~; tirets~: cercle et grille, qui croît comme $\rho^4$. Lignes grises~: seuils de décision $\log K$.}
+\end{figure}
+
+Sur le cercle, $\lambda$ croît comme $\rho^8$~: c'est le carré du résidu en $\rho^4$ de la proposition~2. Avec la grille, des capteurs voient le disque de près, la proposition~2 ne s'applique plus, et $\lambda$ ne croît que comme $\rho^4$, à partir d'un niveau bien plus élevé.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Dispositif} & $\|a - c\|$ & $\rho$ & $\lambda$ & \textbf{Seuil} & $P$\textbf{(disque)} & \textbf{CRB sur} $\rho$\\
+\midrule
+\multirow{4}{*}{cercle (64)} & 3 m & 1 m & $7\cdot10^{-10}$ & 4,16 & 4 \% & 9\,300 m\\
+ & 3 m & 2 m & $2\cdot10^{-7}$ & 4,16 & 4 \% & 1\,100 m\\
+ & 6 m & 1 m & $2\cdot10^{-7}$ & 4,16 & 4 \% & 540 m\\
+ & 6 m & 2 m & $8\cdot10^{-5}$ & 4,16 & 4 \% & 56 m\\
+\midrule
+\multirow{4}{*}{cercle + grille (576)} & 3 m & 0,25 m & 7 & 6,36 & 57 \% & 0,04 m\\
+ & 3 m & 0,5 m & 160 & 6,36 & 100 \% & 0,016 m\\
+ & 6 m & 0,25 m & 310 & 6,36 & 100 \% & 0,007 m\\
+ & 6 m & 1 m & 28\,000 & 6,36 & 100 \% & 0,004 m\\
+\bottomrule
+\end{tabular}
+\caption{Prédictions. $P$(disque)~: probabilité que le BIC retienne le disque, $P(\chi^2_1(\lambda) > \log K)$~; sur le cercle, elle se réduit au taux de fausse alarme. CRB~: borne de Cramér-Rao sur le rayon.}
+\end{table}
+
+\subsection{Vérification par simulation}
+Pour chaque cas, 20 tirages du bruit~; on ajuste une source ponctuelle puis un disque uniforme (moindres carrés pondérés, positions, masse et rayon libres), et on applique la règle de la proposition~3.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Dispositif} & $\|a - c\|$ & $\rho$ \textbf{vrai} & \textbf{Disque retenu} & $\hat\rho$ \textbf{(médiane)} & \textbf{Écart type de} $\hat\rho$\\
+\midrule
+cercle & 6 m & 1 m & 0 \% & 0,26 m & 1,1 m\\
+cercle & 6 m & 2 m & 0 \% & 0,29 m & 1,3 m\\
+cercle + grille & 3 m & 0,25 m & 75 \% & 0,27 m & 0,03 m\\
+cercle + grille & 3 m & 0,5 m & 100 \% & 0,50 m & 0,013 m\\
+cercle + grille & 6 m & 1 m & 100 \% & 1,00 m & 0,003 m\\
+\bottomrule
+\end{tabular}
+\caption{Simulation, 20 tirages par cas. Sur le cercle, le rayon estimé est sans rapport avec le vrai~; avec la grille, il est retrouvé à la précision prévue par la borne de Cramér-Rao.}
+\end{table}
+
+Les simulations confirment les prédictions. Sur le cercle, le BIC ne retient jamais le disque, même de 2~m de rayon, et le rayon ajusté ne contient aucune information. Avec la grille, le disque est reconnu dès 0,5~m de rayon, et l'écart type de $\hat\rho$ est de l'ordre de la borne de Cramér-Rao (0,013~m contre 0,016~m~; 0,003~m contre 0,004~m).
+
+\section{Conclusion}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{p{3.2cm}p{5.6cm}p{6.2cm}}
+\toprule
+\textbf{Dispositif} & \textbf{Ce que la méthode retrouve} & \textbf{Ce qu'il faut faire}\\
+\midrule
+Cercle de capteurs & la source ponctuelle apparente de chaque dépôt~; ni le rayon ni le profil & garder la méthode ponctuelle et lire sa sortie comme une source apparente (proposition~2)\\
+\addlinespace
+Capteurs dans le hangar & la position, la masse et le rayon de chaque disque, au centimètre près & utiliser le modèle disque et laisser le BIC choisir entre point et disque\\
+\bottomrule
+\end{tabular}
+\caption{Bilan.}
+\end{table}
+
+\begin{enumerate}
+\item \textbf{La généralisation est directe.} Le maximum de vraisemblance n'exige qu'un modèle direct~; la proposition~1 le fournit en forme fermée pour les disques radiaux, et le BIC choisit la forme de chaque source avec le même seuil $\log K$ par paramètre.
+\item \textbf{Le critère décide de lui-même ce qui est mesurable.} Avec le cercle, il refuse le disque, car le rayon n'agit sur le signal qu'à l'ordre $\rho^4$~; avec des capteurs proches, il le retient. Il n'y a aucun seuil à régler pour cela.
+\item \textbf{Le rayon d'un dépôt n'est accessible qu'avec des capteurs proches des sources}, comme le nombre de sources séparables. C'est un argument de plus pour placer des capteurs dans le hangar, ou pour utiliser un capteur mobile.
+\item \textbf{Limites.} Les profils non radiaux ne sont pas identifiables sans hypothèse supplémentaire~; deux dépôts alignés avec le centre et qui se recouvrent vus du cercle peuvent être confondus~; et le test «~point contre disque~» demande, pour être exact, la loi de mélange de la remarque ci-dessus plutôt que le seuil du BIC.
+\end{enumerate}
+
+\vspace{0.6em}
+{\small
+\noindent\textbf{Références.}
+\begin{enumerate}[label={[\arabic*]},leftmargin=*]
+\item Sources surfaciques en disque~: modèles de densité, signal, identifiabilité. Document de travail de l'équipe, novembre 2026.
+\item S.\,G. Self, K.-Y. Liang. Asymptotic properties of maximum likelihood estimators and likelihood ratio tests under nonstandard conditions. \emph{Journal of the American Statistical Association}, 82(398)~:605--610, 1987.
+\item G. Schwarz. Estimating the dimension of a model. \emph{The Annals of Statistics}, 6(2)~:461--464, 1978.
+\end{enumerate}
+\noindent\textbf{Reproduire.} \texttt{python calculs\_disque.py} (prédictions), \texttt{python montecarlo\_disque.py} (simulations), \texttt{python figure\_disque.py} (figure).
+}
+
+\end{document}

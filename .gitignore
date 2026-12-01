@@ -25,3 +25,5 @@ resultats/tests/
 # ... sauf les images du rapport et les 3 images de resultats/
 !rapport/images/*.png
 !resultats/images/*.png
+# ... et celles du rapport intermédiaire
+!presentation/Rapport interm*diaire/rapport v1/images/*.png
