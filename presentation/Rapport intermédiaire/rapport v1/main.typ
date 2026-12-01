@@ -50,6 +50,8 @@ Retrouver des sources à partir de mesures faites à distance est un problème c
 
 En imagerie médicale (tomographie par émission), on reconstruit la répartition d'un produit radioactif dans le corps à partir de comptages de particules. L'approche de référence découpe l'espace en petites cases et cherche l'intensité de chaque case qui explique le mieux les mesures @shepp1982. Elle fonctionne quelle que soit la position des capteurs, mais sa précision est limitée par la taille des cases.
 
+Le démantèlement de la centrale de Fukushima Daiichi pose un problème voisin : localiser les débris de combustible, qui émettent des neutrons. Sugaya et al. @sugaya2017 estiment l'intensité de sources dont la position est connue à l'avance, situées derrière un mur de béton ; la réponse des détecteurs est calculée par une simulation du trajet des neutrons, ce qui permet de tenir compte des obstacles. Dumazert et al. @dumazert2020 déplacent un petit détecteur sous l'eau, juste au-dessus des débris, et retrouvent l'activité de cases de 5 cm de côté : plus le comptage est long, plus la localisation est fine, de quelques centaines de cm² en 30 secondes à une seule case en 24 heures. Dans ces deux travaux, les positions possibles sont fixées à l'avance et le problème devient linéaire ; il reste à trouver les positions elles-mêmes, ce que font nos méthodes.
+
 Lorsqu'il n'y a que quelques sources bien localisées, il est plus naturel de chercher directement leurs positions et leurs intensités. C'est ce que fait l'industriel avec une descente de gradient. En détection de rayonnement, des travaux récents ajoutent les sources une à une, tant que chaque nouvelle source explique nettement mieux les mesures @hellfeld2019 : c'est le principe de notre méthode ML + BIC. Tous ces travaux butent sur la même difficulté que nous : une source faible proche d'une source forte est très difficile à voir.
 
 == Lire les sources dans les mesures : la méthode de Prony
@@ -71,7 +73,7 @@ Nos trois méthodes viennent de ces trois familles : Prony des méthodes algébr
 #block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
   *Pistes pour la seconde moitié du projet.*
   + *Un bruit plus réaliste* : les capteurs comptent des particules, ce que décrit mieux une loi de Poisson que le bruit gaussien utilisé jusqu'ici.
-  + *Une physique plus réaliste* : tenir compte des murs et des protections du hangar, qui atténuent le rayonnement.
+  + *Une physique plus réaliste* : tenir compte des murs et des protections du hangar, qui atténuent le rayonnement, en calculant la réponse des capteurs par simulation comme à Fukushima @sugaya2017 @dumazert2020.
   + *Mieux placer les capteurs* : nos résultats montrent que leur disposition compte plus que la méthode ; on peut chercher les positions qui apportent le plus d'information.
   + *Des sources étendues* : modéliser des dépôts répartis sur une surface, et non plus des points.
 ]
