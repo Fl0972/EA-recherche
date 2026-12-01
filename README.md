@@ -192,3 +192,20 @@ tout  ←  scripts
 - **Nouvelle géométrie de capteurs** : une classe dans `sensors/layouts.py`
   avec un attribut `positions` de forme (K, d), et son nom dans `registry.py`.
 - **Aucun paramètre en dur dans les scripts** : tout passe par `config/`.
+
+## Comparaison des méthodes : `localisation/`, `main.py`, `main_test.py`
+
+Partie indépendante du paquet `particle_sources` : un fichier par méthode
+(`localisation/prony.py`, `ml_bic.py`, `blasso.py`, `descente.py`), une métrique
+commune (détection, précision, erreur E) et deux points d'entrée, à lancer depuis la
+racine du dépôt (aucune installation nécessaire) :
+
+```bash
+python main.py --N 6 --capteurs cercle --ic 0 --methodes ml_bic blasso --afficher   # une simulation → une image
+python main_test.py --N 2 4 --tirages 10 --nom essai                                # comparaison → CSV + figure
+python main_test.py --preset nombre_sources                                         # étude du rapport, sans recalcul
+python -m pytest tests/test_localisation.py
+```
+
+Résultats dans `resultats/` (sources estimées, CSV des études, 3 images), compte rendu
+dans `rapport/`. Mode d'emploi complet : [`localisation/README.md`](localisation/README.md).

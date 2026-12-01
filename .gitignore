@@ -18,3 +18,10 @@ outputs/
 data/
 # ... sauf les figures de la synthèse deux sources (nécessaires pour compiler le .typ)
 !presentation/figures_deux_sources/*.png
+
+# Comparaison des méthodes (localisation/) : sorties régénérables de main.py et main_test.py
+resultats/simulations/
+resultats/tests/
+# ... sauf les images du rapport et les 3 images de resultats/
+!rapport/images/*.png
+!resultats/images/*.png
