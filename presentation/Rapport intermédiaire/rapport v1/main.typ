@@ -19,7 +19,7 @@
 
 = Introduction
 
-La localisation de sources radioactives à partir de mesures à distance est un enjeu important pour la sûreté des installations nucléaires, qu'il s'agisse de contrôler un entreposage ou de vérifier un inventaire de matières. Ce travail, mené en collaboration avec l'entreprise Orano qui en a proposé le sujet, porte sur la localisation de sources de plutonium dans un hangar. Il présente une contrainte particulière : une source massive et connue est placée au centre du hangar, et son rayonnement domine celui de toutes les autres sources.
+La localisation de sources radioactives à partir de mesures à distance est un enjeu important pour la sûreté des installations nucléaires, qu'il s'agisse de contrôler un entreposage ou de vérifier un inventaire de matières. Ce travail, mené en collaboration avec un industriel du nucléaire qui en a proposé le sujet, porte sur la localisation de sources de plutonium dans un hangar. Il présente une contrainte particulière : une source massive et connue est placée au centre du hangar, et son rayonnement domine celui de toutes les autres sources.
 
 Nous considérons $K$ sources ponctuelles inconnues, de positions $z_1, dots, z_K$ et d'intensités $I_1, dots, I_K > 0$, observées par $M$ capteurs placés en $x_1, dots, x_M$. Le capteur $i$ mesure
 $ y_i = sum_(k=1)^K I_k / norm(x_i - z_k)^2 + I_c / norm(x_i - c)^2 + epsilon_i , $
@@ -36,7 +36,7 @@ Ce rapport s'organise en trois temps.
 
 Dans une première partie, aprés une courte presentation de l’état de l'art et du cadre nous présentons trois méthodes de reconstruction.
 
-Dans une deuxième partie, nous comparons ces méthodes. Nous confrontons leurs résultats sur des simulations reproduisant le dispositif du projet, et nous analysons leurs limites théoriques et pratiques. Nous comparons également ces méthodes à celle actuellement mise en œuvre par Orano.
+Dans une deuxième partie, nous comparons ces méthodes. Nous confrontons leurs résultats sur des simulations reproduisant le dispositif du projet, et nous analysons leurs limites théoriques et pratiques. Nous comparons également ces méthodes à celle actuellement mise en œuvre par l'industriel.
 
 Dans une troisième partie, nous proposons des améliorations visant à rendre la reconstruction plus réaliste .
 #pagebreak()
@@ -50,7 +50,7 @@ Notre problème se situe à la croisée de quatre littératures : la localisatio
 
 *Reconstruction sur grille.* L'approche historique vient de la tomographie d'émission : on discrétise le domaine en cellules d'intensités inconnues et l'on maximise la vraisemblance de Poisson des comptages par l'algorithme MLEM de Shepp et Vardi @shepp1982, accéléré par sous-ensembles ordonnés (OSEM) @hudson1994, et connu en astronomie sous le nom de Richardson–Lucy @richardson1972 @lucy1974. Il préserve la positivité et s'adapte à toute géométrie de capteurs, mais sa résolution est limitée par la grille. Il a été appliqué au démantèlement de Fukushima Daiichi, avec une matrice de détection calculée par transport adjoint, ce qui permet de dépasser le modèle en $1 \/ r^2$ et d'intégrer murs et blindages @sugaya2017 @fukushimaFission.
 
-*Approches paramétriques.* D'autres travaux décrivent directement chaque source par sa position et son intensité. Miller et Charlton @miller2010 déplacent la source par descente de gradient sur l'écart quadratique, comme le fait Orano. Hykes et Azmy @hykes2015 adoptent un cadre bayésien qui fournit aussi une incertitude sur la carte. Pour plusieurs sources, Morelande et Ristic @morelande2009 traitent le choix du nombre de sources comme une sélection de modèle bayésienne, et Hellfeld et al. @hellfeld2019 ajoutent les sources ponctuelles une à une sous vraisemblance de Poisson. Ce dernier schéma, glouton et paramétrique, est très proche de notre méthode ML + BIC.
+*Approches paramétriques.* D'autres travaux décrivent directement chaque source par sa position et son intensité. Miller et Charlton @miller2010 déplacent la source par descente de gradient sur l'écart quadratique, comme le fait l'industriel. Hykes et Azmy @hykes2015 adoptent un cadre bayésien qui fournit aussi une incertitude sur la carte. Pour plusieurs sources, Morelande et Ristic @morelande2009 traitent le choix du nombre de sources comme une sélection de modèle bayésienne, et Hellfeld et al. @hellfeld2019 ajoutent les sources ponctuelles une à une sous vraisemblance de Poisson. Ce dernier schéma, glouton et paramétrique, est très proche de notre méthode ML + BIC.
 
 *Le point faible commun.* Les travaux récents réussissent pour les sources fortes, mais les sources faibles voisines de sources fortes restent mal localisées, à cause du recouvrement des signaux et des fluctuations de comptage @sato2025 @lazna2025. C'est précisément la difficulté que pose la source centrale du hangar.
 
@@ -70,7 +70,7 @@ Le BLASSO de De Castro et Gamboa @decastro2012 cherche une mesure positive $mu =
 
 == Positionnement et pistes
 
-Nos trois méthodes relèvent de ces familles : Prony des méthodes algébriques, le Frank–Wolfe de la super-résolution sans grille, ML + BIC de l'estimation paramétrique. La méthode d'Orano correspond à l'approche paramétrique la plus simple, une descente de gradient @miller2010. La littérature laisse ouverte la question qui nous occupe le plus : détecter des sources faibles à côté d'une source dominante.
+Nos trois méthodes relèvent de ces familles : Prony des méthodes algébriques, le Frank–Wolfe de la super-résolution sans grille, ML + BIC de l'estimation paramétrique. La méthode de l'industriel correspond à l'approche paramétrique la plus simple, une descente de gradient @miller2010. La littérature laisse ouverte la question qui nous occupe le plus : détecter des sources faibles à côté d'une source dominante.
 
 #block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
   *Pistes pour la seconde moitié du projet.*
@@ -83,7 +83,7 @@ Nos trois méthodes relèvent de ces familles : Prony des méthodes algébriques
 #pagebreak()
 
 
-= Methodes implementées (a finir la bib)
+= Methodes implementées #highlight[(a finir la bib)]
 
 ==  Cadre <sec:cadre>
 
@@ -109,10 +109,10 @@ _Trois difficultés distinguent ce problème d'un simple ajustement de courbe. L
 
 == Descente de gradient
 
-Comme vous l'avez compris nous cherchons un minimum : la solution la plus classique, et celle qui vient directement en tête, est une simple descente de gradient sur la fonction coût. C'est d'ailleurs ce qu'Orano a implémenté, et c'est une des méthode à laquelle nous comparerons les nôtres.
+Comme vous l'avez compris nous cherchons un minimum : la solution la plus classique, et celle qui vient directement en tête, est une simple descente de gradient sur la fonction coût. C'est d'ailleurs ce que l'industriel a implémenté, et c'est une des méthode à laquelle nous comparerons les nôtres.
 
-*Idée.* On fixe le nombre de sources $N$, que l'on suppose connu, et on part d'une position initiale $theta_0$. À chaque pas, on fait un petit déplacement dans la direction où le critère descend le plus vite, c'est-à-dire l'opposé du gradient, jusqu'à ce que plus rien ne bouge. Orano utilise l'écart quadratique non pondéré, où tous les capteurs comptent pareil :
-$ L(theta) = 1/2 sum_(k=1)^K (Phi_theta (s_k) - y_k)^2 . $ <eq:perte-orano>
+*Idée.* On fixe le nombre de sources $N$, que l'on suppose connu, et on part d'une position initiale $theta_0$. À chaque pas, on fait un petit déplacement dans la direction où le critère descend le plus vite, c'est-à-dire l'opposé du gradient, jusqu'à ce que plus rien ne bouge. L'industriel utilise l'écart quadratique non pondéré, où tous les capteurs comptent pareil :
+$ L(theta) = 1/2 sum_(k=1)^K (Phi_theta (s_k) - y_k)^2 . $ <eq:perte-industriel>
 
 *Résolution.* Le gradient se calcule à la main à partir du modèle @eq:modele :
 $ (partial L) / (partial I_i) = sum_k r_k thin phi(s_k, z_i), quad (partial L) / (partial z_i) = sum_k r_k thin I_i thin (2 (s_k - z_i)) / norm(s_k - z_i)^4 , $
@@ -138,7 +138,7 @@ où $r_k = Phi_theta (s_k) - y_k$ est le résidu du capteur $k$. On le retrouve 
 Cette méthode présente donc de nombreuses limites, et nous verrons en @sec:resultats qu'elle échoue dès deux sources. Nous présentons maintenant des méthodes qui estiment simultanément le nombre de sources $N$, plus rapides et plus fiables dans l'obtention des résultats.
 
  
-== Prony ( \@flo a toi d'expliquer mieux jcp comment faire sythetique ) (donner les limitaion et l'algo) 
+== Prony #highlight[( \@flo a toi d'expliquer mieux jcp comment faire sythetique ) (donner les limitaion et l'algo)]
 *Idée.* On décompose les mesures en série de Fourier selon l'angle du capteur. Chaque source y contribue par une suite géométrique, si bien que les coefficients sont une somme de $N$ exponentielles dont les bases codent les positions des sources.
 
 *Esquisse de la preuve* (calculs sautés).
@@ -181,7 +181,7 @@ la ressemblance entre le résidu et le signal d'une source placée en $z$ .Nous 
 
 *Remarque* En pratique nous devons remplacer $phi(z)$ par $phi(z) \/ norm(phi(z))$. Sinon les sources près des capteurs, qui donnent 215 fois plus de signal on toujours $mu>1 $ ici, et des sources parasites apparaissent aux coins.
 
-*Garantie* (Duval–Peyré, 2015) #text(fill:red)[ a faire bib]. Succès exact si les $3N$ colonnes $phi(z_i), partial_x phi(z_i), partial_y phi(z_i)$ sont indépendantes (il faut $K >= 3N$) et si le certificat idéal reste sous 1 hors des sources.
+*Garantie* (Duval–Peyré, 2015) #highlight[a faire bib]. Succès exact si les $3N$ colonnes $phi(z_i), partial_x phi(z_i), partial_y phi(z_i)$ sont indépendantes (il faut $K >= 3N$) et si le certificat idéal reste sous 1 hors des sources.
 
 *Limitations.* Le résultat dépend du paramètre $lambda$, à régler selon le niveau de bruit : trop petit, des sources parasites apparaissent près des vraies ; trop grand, les sources faibles sont perdues. La pénalité biaise aussi les intensités vers le bas, d'où le débiaisage final, et la méthode décroche quand le bruit devient fort ($sigma gt.tilde 2 dot 10^(-3)$) du au fait que les hypothèses ne sont pas vérifiées. 
 
@@ -222,17 +222,17 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
   - Calculs sur un processeur Intel Core i5-10210U (4 cœurs), environ 3 h 30 au total.
 ]
 
-== Deux sources : la méthode d'Orano ne fonctionne pas
+== Deux sources : la méthode de l'industriel ne fonctionne pas
 
 #block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
-  *À retenir.* La descente de gradient d'Orano échoue dès deux sources, même sans bruit et en connaissant leur nombre. La cause est le conditionnement du problème, auquel la descente est sensible et pas nos méthodes.
+  *À retenir.* La descente de gradient de l'industriel échoue dès deux sources, même sans bruit et en connaissant leur nombre. La cause est le conditionnement du problème, auquel la descente est sensible et pas nos méthodes.
 ]
 
-*Le test.* Orano a testé une descente de gradient sur *deux sources*, dont l'une est $x$ fois plus intense que l'autre ($I_1 = x I_2$), en lui donnant le vrai nombre de sources. Nous avons refait ce test pour $x$ allant de 1 à 300, dans les conditions d'Orano (sans bruit ni source centrale) puis dans le cadre du projet. Un tirage est *réussi* si les deux sources sont détectées. Le critère plus strict d'Orano (0,1 au lieu de 0,5) donne les mêmes conclusions (@fig:deux-sources, en haut).
+*Le test.* L'industriel a testé une descente de gradient sur *deux sources*, dont l'une est $x$ fois plus intense que l'autre ($I_1 = x I_2$), en lui donnant le vrai nombre de sources. Nous avons refait ce test pour $x$ allant de 1 à 300, dans les conditions de l'industriel (sans bruit ni source centrale) puis dans le cadre du projet. Un tirage est *réussi* si les deux sources sont détectées. Le critère plus strict de l'industriel (0,1 au lieu de 0,5) donne les mêmes conclusions (@fig:deux-sources, en haut).
 
 #figure(
   image("images/fig_deux_sources_fusion.png", width: 100%),
-  caption: [Cas à deux sources, 100 tirages par point : part des tirages où les deux sources sont retrouvées à moins de 0,1 (en haut) ou de 0,5 (en bas), avec l'intervalle de confiance à 95 %. (a, d) Conditions d'Orano ; croix : résultats d'Orano. (b, e) Cadre du projet, cercle seul (traits pleins) et cercle + grille (pointillés). (c) Conditionnement $kappa$ à la solution.],
+  caption: [Cas à deux sources, 100 tirages par point : part des tirages où les deux sources sont retrouvées à moins de 0,1 (en haut) ou de 0,5 (en bas), avec l'intervalle de confiance à 95 %. (a, d) Conditions de l'industriel ; croix : résultats de l'industriel. (b, e) Cadre du projet, cercle seul (traits pleins) et cercle + grille (pointillés). (c) Conditionnement $kappa$ à la solution.],
 ) <fig:deux-sources>
 
 #[
@@ -244,12 +244,12 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
     stroke: none, inset: 4pt,
     table.hline(),
     table.header(
-      [], table.cell(colspan: 3)[*Conditions d'Orano*], table.cell(colspan: 3)[*Projet, cercle*],
+      [], table.cell(colspan: 3)[*Conditions de l'industriel*], table.cell(colspan: 3)[*Projet, cercle*],
       table.cell(colspan: 3)[*Projet, cercle + grille*],
       [*Méthode*], [$x = 1$], [$30$], [$300$], [$x = 1$], [$30$], [$300$], [$x = 1$], [$30$], [$300$],
     ),
     table.hline(stroke: 0.5pt),
-    [Descente (Orano, $N$ connu)], [82], [33], [*2*], [78], [27], [1], [*0*], [*0*], [*0*],
+    [Descente (industriel, $N$ connu)], [82], [33], [*2*], [78], [27], [1], [*0*], [*0*], [*0*],
     [Gauss–Newton ($N$ connu)], [100], [100], [99], [89], [35], [10], [0], [0], [0],
     [*ML + BIC*], [*100*], [*100*], [*100*], [*88*], [*36*], [*10*], [*100*], [*100*], [*96*],
     [Frank–Wolfe], [100], [100], [100], [49], [23], [4], [100], [97], [54],
@@ -260,14 +260,14 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
 ) <tab:deux-sources>
 ]
 
-*La descente échoue même dans le cas le plus favorable* (@tab:deux-sources). Sans bruit et en connaissant le nombre de sources, elle ne réussit plus qu'un tirage sur trois dès $x = 30$, et presque jamais à $x = 300$. Nos méthodes réussissent dans tous les tirages. On retrouve la tendance observée par Orano (@fig:deux-sources d).
+*La descente échoue même dans le cas le plus favorable* (@tab:deux-sources). Sans bruit et en connaissant le nombre de sources, elle ne réussit plus qu'un tirage sur trois dès $x = 30$, et presque jamais à $x = 300$. Nos méthodes réussissent dans tous les tirages. On retrouve la tendance observée par l'industriel (@fig:deux-sources d).
 
 *La cause est le conditionnement, pas le problème.* Le conditionnement $kappa$ mesure à quel point la perte est « allongée » autour de la solution : c'est le rapport entre sa courbure dans la direction la plus raide et dans la direction la plus plate. Il croît très vite avec $x$ (@fig:deux-sources c). Or une descente de gradient demande de l'ordre de $kappa$ itérations (voir l'encadré ci-dessous) : plus de la moitié des descentes s'arrêtent sur leur budget d'itérations sans avoir convergé, et d'autres « éteignent » une source, dont l'intensité tombe à 0. Gauss–Newton, qui part du même point avec le même critère mais tient compte de la courbure, réussit presque toujours. L'échec vient donc de l'algorithme de descente.
 
 #block(fill: luma(248), stroke: 0.4pt + luma(200), inset: 10pt, radius: 4pt, width: 100%)[
   *Comment on calcule $kappa$, et d'où il vient.*
 
-  _Calcul._ On se place à la solution, c'est-à-dire aux vraies sources $theta^*$, avec les paramètres normalisés de la descente (positions ramenées à $[0, 1]^2$, intensités divisées par $S$). La perte d'Orano s'écrit $L(theta) = 1/2 norm(r(theta))^2$, où $r_k (theta) = (Phi_theta (s_k) - y_k) \/ norm(y)$ est le résidu au capteur $k$. On calcule la matrice jacobienne $J$ du résidu, dont la colonne $j$ contient les dérivées $partial r_k \/ partial theta_j$ ($3 N$ colonnes : deux coordonnées et une intensité par source). Près de la solution, la hessienne de la perte vaut $H = J^top J + sum_k r_k nabla^2 r_k$ ; sans bruit, le résidu est nul à la solution et $H = J^top J$ exactement. Le conditionnement est
+  _Calcul._ On se place à la solution, c'est-à-dire aux vraies sources $theta^*$, avec les paramètres normalisés de la descente (positions ramenées à $[0, 1]^2$, intensités divisées par $S$). La perte de l'industriel s'écrit $L(theta) = 1/2 norm(r(theta))^2$, où $r_k (theta) = (Phi_theta (s_k) - y_k) \/ norm(y)$ est le résidu au capteur $k$. On calcule la matrice jacobienne $J$ du résidu, dont la colonne $j$ contient les dérivées $partial r_k \/ partial theta_j$ ($3 N$ colonnes : deux coordonnées et une intensité par source). Près de la solution, la hessienne de la perte vaut $H = J^top J + sum_k r_k nabla^2 r_k$ ; sans bruit, le résidu est nul à la solution et $H = J^top J$ exactement. Le conditionnement est
   $ kappa = lambda_max(J^top J) / lambda_min(J^top J) = (s_max / s_min)^2 , $
   où $s_max$ et $s_min$ sont la plus grande et la plus petite valeur singulière de $J$. On le calcule pour chacun des 100 tirages, et la figure en donne la médiane.
 
@@ -345,40 +345,5 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
 
 
 
-= Introduction
-
-#lorem(80)
-
-#lorem(60)
-
-== Une sous-section
-
-Texte avec des mathématiques en ligne, $integral_0^1 f(x) dif x = sum_n a_n$, et une équation numérotée :
-$ E = m c^2 . $ <eq:energie>
-On peut y faire référence : @eq:energie.
-
-=== Une sous-sous-section
-
-#theoreme[Tout espace contractile a un groupe fondamental trivial.]
-
-#preuve[Évident.]
-
-#definition(titre: "lacet")[Un lacet est une application continue $gamma : [0, 1] -> X$ telle que $gamma(0) = gamma(1)$.]
-
-#rappel[Un rappel s'écrit en caractères droits.]
-
-Voici une liste :
-- un premier élément ;
-- un second élément.
-
-On peut aussi faire une liste numérotée :
-+ de 1 ;
-+ de 2.
-
-
-
-= Deuxième section avec un titre plus long
-
-#lorem(50)
 
 #bibliography("biblio.bib", title: "Références", style: "ieee")
