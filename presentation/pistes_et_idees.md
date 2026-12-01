@@ -36,6 +36,21 @@ C'est la difficulté principale du projet. Elle apparaît aussi en astronomie (p
 - **Vraisemblance de Poisson** dans ML + BIC, et attache de Kullback-Leibler dans le BLASSO (qui le rapproche de MLEM).
 - **Sources étendues** (dépôts répartis sur une surface) : paramètre de taille par source, choix point ou étendu par critère statistique. Attention : un disque uniforme peut produire le même signal qu'un point de même masse ; les travaux sur la reconstruction de formes à partir de moments (Golub, Milanfar, Varah) et les domaines de quadrature décrivent ces ambiguïtés.
 
+## 2 bis. Idées tirées de la tomographie par émission (Shepp et Vardi, 1982)
+
+L'article de référence de la tomographie par émission (algorithme MLEM) pose le même principe que nous : comptages de Poisson, intensités positives, maximum de vraisemblance. Ce qu'on peut en reprendre :
+
+- **Le modèle par cases.** Découper le hangar en une grille, avec une intensité q_j ≥ 0 par case, rend le problème linéaire : λ_k = Σ_j a_kj q_j + b_k, où b_k est la contribution connue de la source centrale (MLEM gère directement un tel fond connu).
+  - **Avantage :** la log-vraisemblance devient concave, donc plus de faux optimum (sources fusionnées, échec de la descente de gradient).
+  - **Condition :** il faut assez de mesures par rapport au nombre de cases, sinon plusieurs images expliquent les mêmes données. D'où l'intérêt d'ajouter des capteurs, en particulier hors du plan, qui apportent une information de direction.
+- **L'algorithme MLEM.** Mise à jour multiplicative simple : chaque itération garde les intensités positives et fait croître la vraisemblance. Il ne demande ni le nombre de sources ni une initialisation proche de la solution.
+  - **Défaut connu (semi-convergence) :** les premières itérations reconstruisent les sources, les suivantes commencent à ajuster le bruit. Il faut arrêter tôt ou ajouter une pénalité.
+  - **Accélération :** OSEM (sous-ensembles ordonnés de mesures) gagne environ un ordre de grandeur en vitesse ; c'est le standard en imagerie médicale.
+- **Une chaîne en deux temps.** 1) MLEM sur la grille donne une image ; 2) on repère les taches, ce qui est un problème simple (seuillage, regroupement) ; 3) on affine positions et intensités par maximum de vraisemblance continu (ML + BIC). L'image sert d'initialisation robuste, sans dépendre de la géométrie en cercle comme Prony.
+- **Méthode de référence pour la comparaison.** MLEM utilise exactement la même vraisemblance que ML + BIC, mais sur une grille : le comparer à nos méthodes montrerait ce que l'on gagne (ou perd) à chercher quelques sources ponctuelles plutôt qu'une image.
+- **Lien avec le BLASSO.** Le BLASSO est la version sans grille du même problème (positivité, problème convexe) ; avec une attache de Kullback-Leibler au lieu des moindres carrés, il correspond exactement à la vraisemblance de Poisson de MLEM.
+- **Passage en 3D.** Le modèle par cases s'étend directement à des voxels en volume, avec des capteurs à plusieurs hauteurs.
+
 ## 3. Placement des capteurs
 
 - Nos résultats montrent que la disposition des capteurs compte plus que la méthode (cercle seul : environ la moitié des sources détectées ; avec une grille : presque toutes).

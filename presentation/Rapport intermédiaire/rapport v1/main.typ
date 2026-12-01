@@ -78,6 +78,7 @@ Cette difficulté se retrouve pourtant dans d'autres domaines, par exemple en as
   + *Une physique plus réaliste* : tenir compte des murs et des protections du hangar, qui atténuent le rayonnement, en calculant la réponse des capteurs par simulation comme à Fukushima @sugaya2017 @dumazert2020.
   + *Mieux placer les capteurs* : nos résultats montrent que leur disposition compte plus que la méthode ; on peut chercher les positions qui apportent le plus d'information.
   + *Des sources étendues* : modéliser des dépôts répartis sur une surface, et non plus des points.
+  + *Passer en trois dimensions* : les sources ne sont pas toutes au sol, et des capteurs placés à différentes hauteurs apporteraient une information que le plan seul ne donne pas.
 ]
 
 #pagebreak()
