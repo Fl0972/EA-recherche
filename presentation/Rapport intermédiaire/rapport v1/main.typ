@@ -44,40 +44,36 @@ Dans une troisième partie, nous proposons des améliorations visant à rendre l
 
 = État de l'art
 
-Notre problème se situe à la croisée de quatre littératures : la localisation de sources radioactives, les méthodes algébriques de type Prony, la super-résolution sans grille et l'estimation statistique. Chacune éclaire une partie des méthodes que nous avons implémentées, et aucune ne traite exactement notre cas : un flux statique en $1 \/ r^2$, quelques dizaines de capteurs et une source connue qui domine toutes les autres.
+Retrouver des sources à partir de mesures faites à distance est un problème classique, étudié dans plusieurs domaines. Nous présentons les trois familles d'approches dont viennent nos méthodes, puis ce qui reste ouvert.
 
-== Localisation de sources radioactives
+== Localiser des sources radioactives
 
-*Reconstruction sur grille.* L'approche historique vient de la tomographie d'émission : on discrétise le domaine en cellules d'intensités inconnues et l'on maximise la vraisemblance de Poisson des comptages par l'algorithme MLEM de Shepp et Vardi @shepp1982, accéléré par sous-ensembles ordonnés (OSEM) @hudson1994, et connu en astronomie sous le nom de Richardson–Lucy @richardson1972 @lucy1974. Il préserve la positivité et s'adapte à toute géométrie de capteurs, mais sa résolution est limitée par la grille. Il a été appliqué au démantèlement de Fukushima Daiichi, avec une matrice de détection calculée par transport adjoint, ce qui permet de dépasser le modèle en $1 \/ r^2$ et d'intégrer murs et blindages @sugaya2017 @fukushimaFission.
+En imagerie médicale (tomographie par émission), on reconstruit la répartition d'un produit radioactif dans le corps à partir de comptages de particules. L'approche de référence découpe l'espace en petites cases et cherche l'intensité de chaque case qui explique le mieux les mesures @shepp1982. Elle fonctionne quelle que soit la position des capteurs, mais sa précision est limitée par la taille des cases.
 
-*Approches paramétriques.* D'autres travaux décrivent directement chaque source par sa position et son intensité. Miller et Charlton @miller2010 déplacent la source par descente de gradient sur l'écart quadratique, comme le fait l'industriel. Hykes et Azmy @hykes2015 adoptent un cadre bayésien qui fournit aussi une incertitude sur la carte. Pour plusieurs sources, Morelande et Ristic @morelande2009 traitent le choix du nombre de sources comme une sélection de modèle bayésienne, et Hellfeld et al. @hellfeld2019 ajoutent les sources ponctuelles une à une sous vraisemblance de Poisson. Ce dernier schéma, glouton et paramétrique, est très proche de notre méthode ML + BIC.
+Lorsqu'il n'y a que quelques sources bien localisées, il est plus naturel de chercher directement leurs positions et leurs intensités. C'est ce que fait l'industriel avec une descente de gradient. En détection de rayonnement, des travaux récents ajoutent les sources une à une, tant que chaque nouvelle source explique nettement mieux les mesures @hellfeld2019 : c'est le principe de notre méthode ML + BIC. Tous ces travaux butent sur la même difficulté que nous : une source faible proche d'une source forte est très difficile à voir.
 
-*Le point faible commun.* Les travaux récents réussissent pour les sources fortes, mais les sources faibles voisines de sources fortes restent mal localisées, à cause du recouvrement des signaux et des fluctuations de comptage @sato2025 @lazna2025. C'est précisément la difficulté que pose la source centrale du hangar.
+== Lire les sources dans les mesures : la méthode de Prony
 
-== Méthodes algébriques et sous-espaces
+Quand les capteurs sont répartis sur un cercle, on peut décomposer les mesures en série de Fourier, et chaque source y laisse une signature très simple. Un calcul algébrique permet alors de lire directement le nombre de sources, leurs positions et leurs intensités : c'est la méthode de Prony. Elle est exacte sans bruit et instantanée, mais très sensible au bruit. Des variantes plus robustes existent, comme la méthode du faisceau de matrices @hua1990, mais toutes demandent des capteurs régulièrement répartis sur un cercle.
 
-Le problème inverse de sources à partir de mesures au bord a une longue histoire. Pour des sources ponctuelles et un potentiel harmonique, El Badia et Ha-Duong @elbadia2000 retrouvent nombre, positions et intensités par une méthode algébrique. Pour des densités, l'unicité est en général perdue sans a priori supplémentaire @novikov1938 @isakov1990. Sur un cercle, notre noyau en $1 \/ r^2$ se ramène au noyau de Poisson : les coefficients de Fourier des mesures sont une somme d'exponentielles dont les bases codent les positions, ce qui ouvre la voie à la méthode de Prony. Ses variantes stabilisées par décomposition en valeurs singulières, MUSIC @schmidt1986, ESPRIT @roy1989 et le matrix pencil @hua1990, sont nettement moins sensibles au bruit. Les sources sont aussi les pôles d'une fonction rationnelle, que l'algorithme AAA @nakatsukasa2018 approche sans fixer le degré à l'avance ; les pôles parasites dus au bruit forment des doublets de Froissart, ce qui permet d'estimer $N$ @baker1996. Toutes ces méthodes exigent cependant des capteurs régulièrement répartis sur un cercle.
+== Chercher peu de sources : la super-résolution
 
-== Super-résolution sans grille
+Une autre idée consiste à chercher, parmi toutes les répartitions de sources compatibles avec les mesures, la plus simple, c'est-à-dire celle qui utilise le moins d'intensité au total. Ce problème, appelé BLASSO, a un grand avantage : il est convexe, donc sans faux minimum, et le nombre de sources en découle naturellement. La théorie garantit que les vraies sources sont retrouvées si elles sont assez éloignées les unes des autres et assez intenses par rapport au bruit @candes2014 @duval2015. L'algorithme de Frank–Wolfe glissant @denoyelle2020 résout ce problème pour n'importe quelle disposition de capteurs : c'est notre deuxième méthode.
 
-Le BLASSO de De Castro et Gamboa @decastro2012 cherche une mesure positive $mu = sum_i I_i delta_(z_i)$ en pénalisant sa variation totale, sans grille de discrétisation. Candès et Fernandez-Granda @candes2014 montrent que des sources assez séparées sont retrouvées exactement à partir de mesures de Fourier basse fréquence. Duval et Peyré @duval2015 caractérisent la stabilité du support en présence de bruit sous une hypothèse de non-dégénérescence, Denoyelle @denoyelle2018 étudie le cas de sources positives proches, et Poon, Keriven et Peyré @poon2018 mesurent la séparation avec une métrique de Fisher, adaptée à une résolution qui varie dans le domaine. L'algorithme Sliding Frank–Wolfe @denoyelle2020 résout le BLASSO pour des opérateurs non convolutifs, ce qui couvre notre noyau en $1 \/ r^2$ et une géométrie de capteurs quelconque. Les hypothèses de ces théorèmes (séparation, intensité minimale, bruit faible) rejoignent celles sous lesquelles notre problème est bien posé au sens de Tikhonov ; en revanche, nous n'avons pas trouvé de garantie qui tienne compte d'un fort écart d'intensité entre sources.
+== Le point de vue statistique
 
-== Estimation statistique et apprentissage
+Si l'on connaît la loi du bruit, la meilleure estimation est celle qui rend les mesures observées les plus probables : c'est le maximum de vraisemblance. Pour choisir le nombre de sources, le critère BIC @schwarz1978 compare les modèles à une, deux, trois sources, etc., en faisant payer chaque source ajoutée. Enfin, la borne de Cramér–Rao donne la meilleure précision qu'une méthode puisse atteindre : elle sert de référence pour juger nos résultats.
 
-*Vraisemblance et bornes.* Le maximum de vraisemblance est l'estimateur de référence lorsque le modèle de bruit est connu : Stoica et Nehorai @stoica1989 comparent ses performances à celles de MUSIC et à la borne de Cramér–Rao, qui donne la meilleure précision possible d'un estimateur sans biais. Le nombre de sources se choisit alors par un critère d'information comme le BIC @schwarz1978, ou dans un cadre bayésien par des méthodes de Monte-Carlo à sauts réversibles, qui explorent conjointement $N$ et les paramètres @green1995.
+== Ce qui reste ouvert
 
-*Apprentissage.* Les réseaux déroulés reprennent un nombre fixé d'itérations d'un algorithme classique, MLEM par exemple, en n'apprenant que l'a priori @gong2019 @mehranian2021 ; ils conservent la physique du modèle, alors que les réseaux de reconstruction purement appris peuvent être instables @antun2020. L'inférence par simulation @cranmer2020 apprend directement la loi a posteriori des paramètres à partir de simulations, ce que permet notre générateur de jeux de données.
-
-== Positionnement et pistes
-
-Nos trois méthodes relèvent de ces familles : Prony des méthodes algébriques, le Frank–Wolfe de la super-résolution sans grille, ML + BIC de l'estimation paramétrique. La méthode de l'industriel correspond à l'approche paramétrique la plus simple, une descente de gradient @miller2010. La littérature laisse ouverte la question qui nous occupe le plus : détecter des sources faibles à côté d'une source dominante.
+Nos trois méthodes viennent de ces trois familles : Prony des méthodes algébriques, le Frank–Wolfe de la super-résolution, ML + BIC de l'approche statistique. En revanche, aucun des travaux que nous avons lus ne traite vraiment notre difficulté principale : retrouver des sources faibles à côté d'une source centrale très intense.
 
 #block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
   *Pistes pour la seconde moitié du projet.*
-  + *Vraisemblance de Poisson* : remplacer le bruit gaussien par la loi exacte des comptages, dans ML + BIC ou dans le BLASSO avec une attache de Kullback–Leibler, qui le rapproche de MLEM.
-  + *Modèle physique réaliste* : calculer la réponse des capteurs par transport adjoint @sugaya2017 pour intégrer les murs et les blindages du hangar.
-  + *Placement des capteurs* : choisir leurs positions en maximisant l'information de Fisher, puisque la disposition des capteurs limite plus que la méthode.
-  + *Sources étendues* : modéliser les dépôts par des densités, via la reconstruction de formes à partir de moments @golub1999 @elad2004 et les domaines de quadrature @gustafsson2005.
+  + *Un bruit plus réaliste* : les capteurs comptent des particules, ce que décrit mieux une loi de Poisson que le bruit gaussien utilisé jusqu'ici.
+  + *Une physique plus réaliste* : tenir compte des murs et des protections du hangar, qui atténuent le rayonnement.
+  + *Mieux placer les capteurs* : nos résultats montrent que leur disposition compte plus que la méthode ; on peut chercher les positions qui apportent le plus d'information.
+  + *Des sources étendues* : modéliser des dépôts répartis sur une surface, et non plus des points.
 ]
 
 #pagebreak()
