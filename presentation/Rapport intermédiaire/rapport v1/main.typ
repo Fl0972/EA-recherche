@@ -12,7 +12,7 @@
   sous-titre: "Rapport 1 EA recherche long",
   auteurs: ("Florian Guillaumay ", "Solal Benhaim", "Cyril Flury-herard"),
   date: auto,                 // date du jour en français ; ou bien "17 novembre 2026"
-  titre-court: "Rapport 1 ea recherhce long", // titre affiché dans l'en-tête de chaque page
+  titre-court: "Rapport 1 ea recherche long", // titre affiché dans l'en-tête de chaque page
   sommaire: true,
 )
 
