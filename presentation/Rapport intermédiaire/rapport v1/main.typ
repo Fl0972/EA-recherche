@@ -110,7 +110,7 @@ _Trois difficultés distinguent ce problème d'un simple ajustement de courbe. L
 
 == Descente de gradient
 
-Comme vous l'avez compris, nous cherchons un minimum : la solution la plus classique, et celle qui vient directement en tête, est une simple descente de gradient sur la fonction coût. C'est d'ailleurs ce que l'industriel a implémenté, et c'est l'une des méthodes auxquelles nous comparerons les nôtres.
+Comme vous l'avez compris, nous cherchons un minimum : la solution la plus classique, et celle qui vient directement en tête, est une simple descente de gradient sur la fonction coût @cauchy1847. C'est d'ailleurs ce que l'industriel a implémenté, et c'est l'une des méthodes auxquelles nous comparerons les nôtres.
 
 *Idée.* On fixe le nombre de sources $N$, que l'on suppose connu, et on part d'une position initiale $theta_0$. À chaque pas, on fait un petit déplacement dans la direction où le critère descend le plus vite, c'est-à-dire l'opposé du gradient, jusqu'à ce que plus rien ne bouge. L'industriel utilise l'écart quadratique non pondéré, où tous les capteurs comptent autant :
 $ L(theta) = 1/2 sum_(k=1)^K (Phi_theta (s_k) - y_k)^2 . $ <eq:perte-industriel>
@@ -170,7 +170,7 @@ Instantanée mais fragile, la méthode de Prony sert surtout de point de départ
 
 *Idée.* Au lieu de chercher $N$ et les positions minimisant @eq:probleme (ce qui est très difficile, car le problème n'est pas convexe), on cherche une distribution de sources, représentée sous la forme d'une mesure $mu = sum_i I_i thin delta_(z_i)$ qui minimise un critère *convexe* :
 $ min_(mu >= 0) thin 1/2 sum_(k=1)^K (y_k - sum_i I_i thin phi(s_k, z_i))^2 + lambda sum_i I_i . $ <eq:blasso>
-$lambda$ est le « prix » d'une unité d'intensité (nous utilisons la norme TV) : une source n'est gardée que si elle explique assez de signal pour le payer. $N$ découle de cette minimisation. On résout ce problème par une variante de l'algorithme de Frank–Wolfe @denoyelle2020.
+$lambda$ est le « prix » d'une unité d'intensité (nous utilisons la norme TV) : une source n'est gardée que si elle explique assez de signal pour le payer. $N$ découle de cette minimisation. On la résout par une variante de l'algorithme de Frank–Wolfe @frank1956. On résout ce problème par une variante de l'algorithme de Frank–Wolfe @denoyelle2020.
 
 \
 
