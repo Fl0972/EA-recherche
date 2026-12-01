@@ -208,7 +208,8 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
 
 
 = Resultats <sec:resultats>
-// Figures : images/fig_deux_sources_fusion, images/cr_exemple, images/fig_comparaison.
+// Figures : images/fig_deux_sources_fusion, images/cr_exemple, images/fig_comparaison_bruit et
+// images/fig_comparaison_faibles (python figures_resultats.py, depuis les sources de resultats/).
 // Chiffres des tableaux : resultats/sources/*.jsonl (main_test.py --preset …, seuil 0,5).
 
 #block(fill: luma(248), stroke: 0.4pt + luma(200), inset: 10pt, radius: 4pt, width: 100%)[
@@ -261,7 +262,19 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
 
 *La descente échoue même dans le cas le plus favorable* (@tab:deux-sources). Sans bruit et en connaissant le nombre de sources, elle ne réussit plus qu'un tirage sur trois dès $x = 30$, et presque jamais à $x = 300$. Nos méthodes réussissent dans tous les tirages. On retrouve la tendance observée par Orano (@fig:deux-sources d).
 
-*La cause est le conditionnement, pas le problème.* La source faible n'agit sur les mesures qu'à travers son intensité : la perte est environ $x^2$ fois plus plate dans sa direction que dans celle de la source forte. Le conditionnement $kappa$ croît donc très vite avec $x$ (@fig:deux-sources c). Or une descente de gradient demande de l'ordre de $kappa$ itérations : plus de la moitié des descentes s'arrêtent sur leur budget d'itérations sans avoir convergé, et d'autres « éteignent » une source, dont l'intensité tombe à 0. Gauss–Newton, qui part du même point avec le même critère mais tient compte de la courbure, réussit presque toujours. L'échec vient donc de l'algorithme de descente.
+*La cause est le conditionnement, pas le problème.* Le conditionnement $kappa$ mesure à quel point la perte est « allongée » autour de la solution : c'est le rapport entre sa courbure dans la direction la plus raide et dans la direction la plus plate. Il croît très vite avec $x$ (@fig:deux-sources c). Or une descente de gradient demande de l'ordre de $kappa$ itérations (voir l'encadré ci-dessous) : plus de la moitié des descentes s'arrêtent sur leur budget d'itérations sans avoir convergé, et d'autres « éteignent » une source, dont l'intensité tombe à 0. Gauss–Newton, qui part du même point avec le même critère mais tient compte de la courbure, réussit presque toujours. L'échec vient donc de l'algorithme de descente.
+
+#block(fill: luma(248), stroke: 0.4pt + luma(200), inset: 10pt, radius: 4pt, width: 100%)[
+  *Comment on calcule $kappa$, et d'où il vient.*
+
+  _Calcul._ On se place à la solution, c'est-à-dire aux vraies sources $theta^*$, avec les paramètres normalisés de la descente (positions ramenées à $[0, 1]^2$, intensités divisées par $S$). La perte d'Orano s'écrit $L(theta) = 1/2 norm(r(theta))^2$, où $r_k (theta) = (Phi_theta (s_k) - y_k) \/ norm(y)$ est le résidu au capteur $k$. On calcule la matrice jacobienne $J$ du résidu, dont la colonne $j$ contient les dérivées $partial r_k \/ partial theta_j$ ($3 N$ colonnes : deux coordonnées et une intensité par source). Près de la solution, la hessienne de la perte vaut $H = J^top J + sum_k r_k nabla^2 r_k$ ; sans bruit, le résidu est nul à la solution et $H = J^top J$ exactement. Le conditionnement est
+  $ kappa = lambda_max(J^top J) / lambda_min(J^top J) = (s_max / s_min)^2 , $
+  où $s_max$ et $s_min$ sont la plus grande et la plus petite valeur singulière de $J$. On le calcule pour chacun des 100 tirages, et la figure en donne la médiane.
+
+  _Pourquoi il compte._ Près du minimum, une descente de gradient réduit l'erreur d'un facteur d'environ $1 - 1\/kappa$ à chaque pas : il lui faut de l'ordre de $kappa$ itérations pour progresser dans la direction la plus plate. Gauss–Newton résout $J^top J thin delta = -J^top r$ à chaque pas, ce qui compense exactement cet écart de courbure : il converge en quelques dizaines d'itérations, quel que soit $kappa$.
+
+  _D'où vient sa croissance._ La dérivée des mesures par rapport à la position $z_i$ d'une source vaut $I_i thin nabla_z phi(s_k, z_i)$ : elle est proportionnelle à l'intensité de la source. Avec $I_1 = x I_2$, les colonnes de $J$ associées à la position de la source faible sont donc environ $x$ fois plus petites que celles de la source forte, et la valeur propre correspondante de $J^top J$ est environ $x^2$ fois plus petite. On mesure $kappa approx 7 dot 10^3$ à $x = 1$ et $4 dot 10^5$ à $x = 100$, soit une croissance en $x^(1","8)$, proche du $x^2$ attendu. À $x = 100$, la descente aurait besoin de centaines de milliers d'itérations, bien au-delà de son budget de 20 000.
+]
 
 *Dans le cadre du projet, l'écart se creuse* (@fig:deux-sources e). Avec la grille de capteurs, la descente échoue toujours : son critère non pondéré présente un pic sur chaque capteur, et elle s'arrête dans un minimum local. ML + BIC réussit au moins 96 % des tirages. Sur le cercle seul, ML + BIC fait aussi bien que Gauss–Newton : il atteint la limite de ce que les données permettent.
 
@@ -286,9 +299,9 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
 *Ce que « détecter » veut dire* (@fig:exemple). Sur le cercle seul, les trois méthodes retrouvent les sources proches des coins, mais manquent les autres : les deux sources les plus proches de la source centrale sont confondues en une seule. Avec la grille, ML + BIC et le Frank–Wolfe retrouvent les 6 sources ; Prony, qui n'utilise que le cercle, reste à 3.
 
 #figure(
-  image("images/fig_comparaison.png", width: 100%),
-  caption: [Comparaison des trois méthodes, 100 tirages par point. (a–c) Part $tau$ des sources détectées et (e–g) erreur de position $e$ en fonction du bruit $sigma$, pour $N = 4$, 6 et 10. (d) $tau$ selon l'intensité de la source. (h) Temps de calcul. Traits pleins : cercle ; pointillés : cercle + grille.],
-) <fig:comparaison>
+  image("images/fig_comparaison_bruit.png", width: 100%),
+  caption: [Effet du bruit, 100 tirages par point. (a–c) Part $tau$ des sources détectées et (d–f) erreur de position $e$ des sources détectées, en fonction du bruit $sigma$, pour $N = 4$, 6 et 10 ($I_c = 50 S$). Traits pleins : cercle ; pointillés : cercle + grille ; trait mixte : cadre du projet.],
+) <fig:bruit>
 
 #[
 #set text(size: 9pt)
@@ -313,17 +326,22 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
 ) <tab:comparaison>
 ]
 
-*Sur le cercle, on rate au moins la moitié des sources dès $N = 4$* (@tab:comparaison). Même la meilleure méthode, ML + BIC, n'en détecte que la moitié, et moins d'une sur quatre à $N = 10$. Diviser le bruit par dix ne suffit pas : il plafonne alors aux trois quarts (@fig:comparaison a–c). Les sources détectées le sont à environ 0,1 près : le cercle situe certaines sources à peu près, mais en manque beaucoup.
+*Sur le cercle, on rate au moins la moitié des sources dès $N = 4$* (@tab:comparaison). Même la meilleure méthode, ML + BIC, n'en détecte que la moitié, et moins d'une sur quatre à $N = 10$. Diviser le bruit par dix ne suffit pas : il plafonne alors aux trois quarts (@fig:bruit a–c). Les sources détectées le sont à environ 0,1 près : le cercle situe certaines sources à peu près, mais en manque beaucoup.
 
-*Avec la grille, ML + BIC détecte presque tout.* Il retrouve 99 % des sources, même à $N = 10$, avec une erreur de l'ordre de $10^(-3)$. Cette erreur est proportionnelle au bruit (@fig:comparaison e–g) : c'est le comportement attendu d'un estimateur du maximum de vraisemblance.
+*Avec la grille, ML + BIC détecte presque tout.* Il retrouve 99 % des sources, même à $N = 10$, avec une erreur de l'ordre de $10^(-3)$. Cette erreur est proportionnelle au bruit (@fig:bruit d–f) : c'est le comportement attendu d'un estimateur du maximum de vraisemblance.
 
 *Le Frank–Wolfe suit, mais décroche quand le bruit augmente.* À faible bruit, il détecte presque autant de sources que ML + BIC, avec une erreur environ trois fois plus grande. À $sigma = 10^(-2)$ et $N = 10$, il manque près d'une source sur trois, quand ML + BIC en retrouve encore 94 %.
 
 *La source centrale agit comme du bruit.* Le bruit de chaque capteur est proportionnel au signal qu'il reçoit, et ce signal est dominé par la source centrale : multiplier son intensité par dix revient à peu près à multiplier le bruit par dix. Sans source centrale, ML + BIC détecte 88 % des sources à $N = 4$ sur le cercle, au lieu de la moitié.
 
-*Ce sont les sources faibles qu'on rate* (@fig:comparaison d). Sur le cercle, ML + BIC ne détecte que 9 % des sources qui portent moins de 2 % de l'intensité totale. Avec la grille, il en détecte 93 %, alors qu'elles sont 2 500 fois moins intenses que la source centrale.
+#figure(
+  image("images/fig_comparaison_faibles.png", width: 100%),
+  caption: [Cadre du projet ($sigma = 10^(-3)$, $I_c = 50 S$), 100 tirages par point. (a) Part des sources détectées selon leur intensité, rapportée à l'intensité totale $S$ des sources recherchées ($N = 4$, 6 et 10, soit 2 000 sources par méthode). (b) Temps de calcul médian par tirage. Traits pleins : cercle ; pointillés : cercle + grille.],
+) <fig:faibles>
 
-*Le temps de calcul n'est pas un obstacle.* Prony répond en une milliseconde. ML + BIC prend au plus une dizaine de secondes avec la grille et 10 sources, et le Frank–Wolfe deux fois moins : c'est négligeable devant la durée d'une campagne de mesures.
+*Ce sont les sources faibles qu'on rate* (@fig:faibles a). Sur le cercle, ML + BIC ne détecte que 9 % des sources qui portent moins de 2 % de l'intensité totale. Avec la grille, il en détecte 93 %, alors qu'elles sont 2 500 fois moins intenses que la source centrale.
+
+*Le temps de calcul n'est pas un obstacle* (@fig:faibles b). Prony répond en une milliseconde. ML + BIC prend au plus une dizaine de secondes avec la grille et 10 sources, et le Frank–Wolfe deux fois moins : c'est négligeable devant la durée d'une campagne de mesures.
 
 
 
