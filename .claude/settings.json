@@ -1,0 +1,21 @@
+{
+  "permissions": {
+  "allow": [
+    "Bash(bash .claude/skills/sync-presentation/sync.sh)",
+    "Bash(bash .claude/skills/sync-presentation/sync.sh *)"
+  ]
+},
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/skills/sync-presentation/sync.sh\" --if-changed",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}
