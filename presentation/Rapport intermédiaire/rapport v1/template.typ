@@ -159,7 +159,7 @@
   // Géométrie : top 40 mm, bottom 35 mm, marges latérales 2,5 cm
   set page(
     paper: "a4",
-    margin: (left: 20mm, right: 20mm, top: 40mm, bottom: 30mm),
+    margin: (left: 25mm, right: 25mm, top: 40mm, bottom: 30mm),
     header-ascent: 12mm,
     footer-descent: 13.75mm,
     // En-tête : titre court en petites capitales à gauche, logo horizontal à droite
@@ -181,12 +181,21 @@
 
   // Texte courant
   set text(font: police-texte, size: normalsize, lang: "fr")
-  set par(justify: true, leading: 0.553em, spacing: 0.553em, first-line-indent: 17pt)
+  // Mise en page aérée : interligne plus grand et vrai espace entre paragraphes
+  set par(justify: true, leading: 0.78em, spacing: 1.25em, first-line-indent: 0pt)
   show math.equation: set text(font: police-maths)
   set math.equation(numbering: "(1)")
-  set list(marker: [—], indent: 0pt, body-indent: 0.5em)
-  set enum(indent: 0.5em, body-indent: 0.5em)
-  set figure(gap: 10pt)
+  // équations centrées : de l'air au-dessus et au-dessous
+  show math.equation.where(block: true): set block(above: 1.3em, below: 1.3em)
+  // listes : retrait et espace entre les points
+  set list(marker: [—], indent: 0.8em, body-indent: 0.6em, spacing: 0.9em)
+  set enum(indent: 0.8em, body-indent: 0.6em, spacing: 0.9em)
+  show list: set block(above: 1.1em, below: 1.1em)
+  show enum: set block(above: 1.1em, below: 1.1em)
+  // figures et tableaux : bien détachés du texte
+  set figure(gap: 12pt)
+  show figure: set block(above: 2em, below: 2em)
+  show figure.caption: set par(leading: 0.65em)
   set figure.caption(separator: [ -- ])
   show figure.where(kind: table): set figure.caption(position: bottom)
   show link: set text(fill: black)  // hyperref [hidelinks]
@@ -197,7 +206,7 @@
   // \section : centré, rouge, sans-serif gras, numéro au-dessus, MAJUSCULES, filet long rouge
   show heading.where(level: 1): it => {
     counter("thm").update(0)
-    block(width: 100%, above: 9.4mm, below: 6.5mm, {
+    block(width: 100%, above: 14mm, below: 9mm, {
       set align(center)
       set par(first-line-indent: 0pt, justify: false, leading: 10.5pt)
       block(below: 0pt, text(font: police-sans, size: LARGE, weight: "bold", fill: rouge485, {
@@ -212,7 +221,7 @@
   }
 
   // \subsection : petites capitales, bleu 315, filet court en dessous
-  show heading.where(level: 2): it => block(width: 100%, above: 8.2mm, below: 5.0mm, {
+  show heading.where(level: 2): it => block(width: 100%, above: 12mm, below: 6.5mm, {
     set par(first-line-indent: 0pt, justify: false)
     block(below: 0pt, text(font: police-petites-caps, size: Large, weight: "regular", fill: bleu315, {
       if it.numbering != none {
@@ -225,7 +234,7 @@
   })
 
   // \subsubsection : petites capitales, bleu 303, puce avant le titre
-  show heading.where(level: 3): it => block(width: 100%, above: 7.6mm, below: 4.75mm, {
+  show heading.where(level: 3): it => block(width: 100%, above: 9.5mm, below: 5.5mm, {
     set par(first-line-indent: 0pt, justify: false)
     text(font: police-petites-caps, size: large, weight: "regular", fill: bleu303, {
       if it.numbering != none {
