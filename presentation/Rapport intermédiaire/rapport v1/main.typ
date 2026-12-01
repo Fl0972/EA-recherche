@@ -333,7 +333,7 @@ Sur le cercle seul, toutes les méthodes réussissent moins souvent, car le brui
 
 = ouverture 
 
-densité , temps de detection (reduire le bruit) , modele 3D 
+densité , temps de detection (reduire le bruit) , modele 3D , changer le prior du model une fois que l'on auras les resulats 
 
 
 
