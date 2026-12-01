@@ -10,9 +10,9 @@
 #show: rapport.with(
   titre: "Détection de sources de plutonium",
   sous-titre: "Rapport 1 EA recherche long",
-  auteurs: ("Florian Guillaumay ", "Solal Benhaim", "Cyril Flury-herard"),
+  auteurs: ("Florian Guillaumey", "Solal Benhaim", "Cyril Flury-herard"),
   date: auto,                 // date du jour en français ; ou bien "17 novembre 2026"
-  titre-court: "Rapport 1 ea recherche long", // titre affiché dans l'en-tête de chaque page
+  titre-court: "Rapport 1 EA recherche long", // titre affiché dans l'en-tête de chaque page
   sommaire: true,
 )
 
@@ -34,11 +34,11 @@ Plusieurs familles de méthodes permettent néanmoins d'aborder ce problème : l
 
 Ce rapport s'organise en trois temps.
 
-Dans une première partie, aprés une courte presentation de l’état de l'art et du cadre nous présentons trois méthodes de reconstruction.
+Dans une première partie, après une courte présentation de l'état de l'art et du cadre, nous présentons trois méthodes de reconstruction.
 
 Dans une deuxième partie, nous comparons ces méthodes. Nous confrontons leurs résultats sur des simulations reproduisant le dispositif du projet, et nous analysons leurs limites théoriques et pratiques. Nous comparons également ces méthodes à celle actuellement mise en œuvre par l'industriel.
 
-Dans une troisième partie, nous proposons des améliorations visant à rendre la reconstruction plus réaliste .
+Dans une troisième partie, nous proposons des améliorations visant à rendre la reconstruction plus réaliste.
 #pagebreak()
 
 
@@ -84,7 +84,7 @@ Cette difficulté se retrouve pourtant dans d'autres domaines, par exemple en as
 #pagebreak()
 
 
-= Methodes implementées
+= Méthodes implémentées
 
 ==  Cadre <sec:cadre>
 
@@ -110,9 +110,9 @@ _Trois difficultés distinguent ce problème d'un simple ajustement de courbe. L
 
 == Descente de gradient
 
-Comme vous l'avez compris nous cherchons un minimum : la solution la plus classique, et celle qui vient directement en tête, est une simple descente de gradient sur la fonction coût @cauchy1847. C'est d'ailleurs ce que l'industriel a implémenté, et c'est une des méthode à laquelle nous comparerons les nôtres.
+Comme vous l'avez compris, nous cherchons un minimum : la solution la plus classique, et celle qui vient directement en tête, est une simple descente de gradient sur la fonction coût @cauchy1847. C'est d'ailleurs ce que l'industriel a implémenté, et c'est l'une des méthodes auxquelles nous comparerons les nôtres.
 
-*Idée.* On fixe le nombre de sources $N$, que l'on suppose connu, et on part d'une position initiale $theta_0$. À chaque pas, on fait un petit déplacement dans la direction où le critère descend le plus vite, c'est-à-dire l'opposé du gradient, jusqu'à ce que plus rien ne bouge. L'industriel utilise l'écart quadratique non pondéré, où tous les capteurs comptent pareil :
+*Idée.* On fixe le nombre de sources $N$, que l'on suppose connu, et on part d'une position initiale $theta_0$. À chaque pas, on fait un petit déplacement dans la direction où le critère descend le plus vite, c'est-à-dire l'opposé du gradient, jusqu'à ce que plus rien ne bouge. L'industriel utilise l'écart quadratique non pondéré, où tous les capteurs comptent autant :
 $ L(theta) = 1/2 sum_(k=1)^K (Phi_theta (s_k) - y_k)^2 . $ <eq:perte-industriel>
 
 *Résolution.* Le gradient se calcule à la main à partir du modèle @eq:modele :
@@ -157,41 +157,41 @@ Cette méthode présente donc de nombreuses limites, et nous verrons en @sec:res
 
 *Résultat.* Sans bruit, reconstruction exacte du nombre de sources, des positions et des intensités, dès $K >= 4N - 1$ capteurs équirépartis. Calcul direct, environ 1 ms.
 
-== Franck-Wolf / Blasso 
+== Frank–Wolfe / BLASSO 
 
 
-*Idée.* Au lieu de chercher $N$ et les positions minimisant @eq:probleme : (ce qui est très difficile car problème non convexe), on cherche une distribution de sources représenté sous la forme de mesures $mu = sum_i I_i thin delta_(z_i)$ qui minimise un critère *convexe* :
+*Idée.* Au lieu de chercher $N$ et les positions minimisant @eq:probleme (ce qui est très difficile, car le problème n'est pas convexe), on cherche une distribution de sources, représentée sous la forme d'une mesure $mu = sum_i I_i thin delta_(z_i)$ qui minimise un critère *convexe* :
 $ min_(mu >= 0) thin 1/2 sum_(k=1)^K (y_k - sum_i I_i thin phi(s_k, z_i))^2 + lambda sum_i I_i . $ <eq:blasso>
-$lambda$ est le « prix » d'une unité d'intensité (Nous utilisont la norme TV) : une source n'est gardée que si elle explique assez de signal pour le payer. $N$ en découle de cette minimisation. On résout ce problème par une variante de l'algorithme de Frank–Wolfe @frank1956.
+$lambda$ est le « prix » d'une unité d'intensité (nous utilisons la norme TV) : une source n'est gardée que si elle explique assez de signal pour le payer. $N$ découle de cette minimisation. On résout ce problème par une variante de l'algorithme de Frank–Wolfe @frank1956.
 
 \
 
-*Résolution* On pose le résidu $r_k = y_k - sum_i I_i thin phi(s_k, z_i)$, et
+*Résolution.* On pose le résidu $r_k = y_k - sum_i I_i thin phi(s_k, z_i)$, et
 $ eta(z) = 1/lambda sum_k phi(s_k, z) thin r_k , $
-la ressemblance entre le résidu et le signal d'une source placée en $z$ .Nous nommons critère la fonctionnel que nous voulons minimiser dans  @eq:blasso Ajouter une petite source $epsilon$ en $z$ change  le critère de $epsilon lambda (1 - eta(z))$ : si $eta(z) > 1$, ajouter une source en $z$ fait baisser le critère ; si $eta <= 1$ partout, plus rien ne l'améliore, et comme le problème est convexe, on est au minimum global.
+la ressemblance entre le résidu et le signal d'une source placée en $z$. Nous nommons critère la fonctionnelle que nous voulons minimiser dans @eq:blasso. Ajouter une petite source $epsilon$ en $z$ change le critère de $epsilon lambda (1 - eta(z))$ : si $eta(z) > 1$, ajouter une source en $z$ fait baisser le critère ; si $eta <= 1$ partout, plus rien ne l'améliore, et comme le problème est convexe, on est au minimum global.
 
 \ 
 
 *Algorithme.* On part de zéro source ($r = y$) et on répète :
 + *Où ajouter ?* On cherche le maximum $z^star$ de $eta$ (grille fine du domaine, puis affinage). C'est là que le résidu ressemble le plus à une source, donc là qu'un ajout fait le plus baisser le critère.
 + *Faut-il ajouter ?* Si $eta(z^star) <= 1$, aucune source ne paie plus son prix : on s'arrête, la solution est certifiée optimale et $N$ est le nombre de sources placées.
-+ *Ajouter.* Sinon, on place une source en $z^star$ et on recalcule toutes les intensités, positions fixées. À positions fixées, le problème est convexe en $I$et se résout exactement. 
++ *Ajouter.* Sinon, on place une source en $z^star$ et on recalcule toutes les intensités, positions fixées. À positions fixées, le problème est convexe en $I$ et se résout exactement. 
 + *Glisser.* On ajuste ensemble positions et intensités par descente de gradient. Ce n'est pas convexe en $z$, mais on part de très près : c'est une correction locale.
 + *Nettoyer.* On supprime les sources d'intensité nulle, on fusionne celles qui se superposent, et on revient en 1 avec le nouveau résidu.
 À la fin, on recalcule les intensités sans pénalité (débiaisage), car $lambda$ les a tirées vers le bas.
 
-*Remarque* En pratique nous devons remplacer $phi(z)$ par $phi(z) \/ norm(phi(z))$. Sinon les sources près des capteurs, qui donnent 215 fois plus de signal on toujours $mu>1 $ ici, et des sources parasites apparaissent aux coins.
+*Remarque.* En pratique nous devons remplacer $phi(z)$ par $phi(z) \/ norm(phi(z))$. Sinon les sources près des capteurs, qui donnent 215 fois plus de signal, ont toujours $eta > 1$, et des sources parasites apparaissent aux coins.
 
-*Garantie* (Duval–Peyré, 2015) #highlight[a faire bib]. Succès exact si les $3N$ colonnes $phi(z_i), partial_x phi(z_i), partial_y phi(z_i)$ sont indépendantes (il faut $K >= 3N$) et si le certificat idéal reste sous 1 hors des sources.
+*Garantie.* (Duval–Peyré, 2015) #highlight[a faire bib]. Succès exact si les $3N$ colonnes $phi(z_i), partial_x phi(z_i), partial_y phi(z_i)$ sont indépendantes (il faut $K >= 3N$) et si le certificat idéal reste sous 1 hors des sources.
 
-*Limitations.* Le résultat dépend du paramètre $lambda$, à régler selon le niveau de bruit : trop petit, des sources parasites apparaissent près des vraies ; trop grand, les sources faibles sont perdues. La pénalité biaise aussi les intensités vers le bas, d'où le débiaisage final, et la méthode décroche quand le bruit devient fort ($sigma gt.tilde 2 dot 10^(-3)$) du au fait que les hypothèses ne sont pas vérifiées. 
+*Limitations.* Le résultat dépend du paramètre $lambda$, à régler selon le niveau de bruit : trop petit, des sources parasites apparaissent près des vraies ; trop grand, les sources faibles sont perdues. La pénalité biaise aussi les intensités vers le bas, d'où le débiaisage final, et la méthode décroche quand le bruit devient fort ($sigma gt.tilde 2 dot 10^(-3)$) dû au fait que les hypothèses ne sont plus vérifiées. 
 
 == ML + BIC
 *Idée.* On sépare les deux questions que le Frank–Wolfe mélange dans $lambda$ : où sont les sources (maximum de vraisemblance, sans pénalité) et combien il y en a (critère BIC @schwarz1978, sans paramètre à régler). Les deux découlent de la loi $p(y | dot)$ des mesures.
 
 *D'où vient le $chi^2$.* D'après le modèle de bruit, $y_k tilde cal(N)(Phi_theta (s_k), sigma_k^2)$, indépendamment pour chaque capteur. La vraisemblance est donc
 $ p(y | theta) = product_(k=1)^K 1 / (sqrt(2 pi) thin sigma_k) exp(-1/2 ((y_k - Phi_theta (s_k)) / sigma_k)^2) prop e^(-chi^2(theta) \/ 2), quad chi^2(theta) = sum_(k=1)^K ((y_k - Phi_theta (s_k)) / sigma_k)^2 . $
-Maximiser la vraisemblance revient donc exactement à résoudre @eq:probleme : on minimise l'écart aux mesures en unités de bruit, chaque capteur étant pondéré par sa fiabilité $1 \/ sigma_k$8.
+Maximiser la vraisemblance revient donc exactement à résoudre @eq:probleme : on minimise l'écart aux mesures en unités de bruit, chaque capteur étant pondéré par sa fiabilité $1 \/ sigma_k$.
 
 *D'où vient le BIC.* Pour choisir $N$, on calcule la probabilité des mesures s'il y a $N$ sources, toutes configurations confondues, avec un a priori $pi(theta)$ :
 $ p(y | N) = integral p(y | theta) thin pi(theta) dif theta . $
@@ -208,7 +208,7 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
 *Limitations.* L'ajustement de @eq:probleme n'est pas convexe : la méthode repose sur une bonne initialisation et peut s'arrêter dans un minimum local. Elle suppose connu le niveau de bruit $sigma_k$ de chaque capteur, et c'est la plus lente des trois, car chaque nombre de sources testé demande une optimisation complète.
 
 
-= Resultats <sec:resultats>
+= Résultats <sec:resultats>
 // Figures : images/fig_deux_sources_fusion, images/cr_exemple, images/fig_comparaison_bruit et
 // images/fig_comparaison_faibles (python figures_resultats.py, depuis les sources de resultats/).
 // Chiffres des tableaux : resultats/sources/*.jsonl (main_test.py --preset …, seuil 0,5).
@@ -274,7 +274,7 @@ Sur le cercle seul, toutes les méthodes réussissent moins souvent, car le brui
 == Plus de deux sources : comparaison de nos trois méthodes
 
 #block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
-  *À retenir. (Je le laisse ou pas cela semble pas serieux?)*
+  *À retenir.* #highlight[(Je le laisse ou pas ? Cela ne semble pas sérieux ?)]
   + *ML + BIC est la meilleure méthode dans tous les cas*, sans réglage : il détecte le plus de sources, en particulier les plus faibles, et les localise avec une erreur proportionnelle au bruit.
   + *Le facteur limitant est la disposition des capteurs, pas la méthode.* Sur le cercle seul, la source centrale masque au moins la moitié des sources dès 4 sources ; avec des capteurs dans le hangar, ML + BIC détecte presque toutes les sources.
   + Le Frank–Wolfe est un bon second, deux fois plus rapide, mais moins précis et plus fragile au bruit. Prony est instantané, mais ne sert que de point de départ.
@@ -334,9 +334,9 @@ Sur le cercle seul, toutes les méthodes réussissent moins souvent, car le brui
 
 *Le temps de calcul n'est pas un obstacle* (@fig:faibles b). Prony répond en une milliseconde. ML + BIC prend au plus une dizaine de secondes avec la grille et 10 sources, et le Frank–Wolfe deux fois moins : c'est négligeable devant la durée d'une campagne de mesures.
 
-= ouverture 
+= Ouverture
 
-densité , temps de detection (reduire le bruit) , modele 3D , changer le prior du model une fois que l'on auras les resulats, noyeau de poisson pour la source explication pourqiuoi si on ajoute plus de capteur cela ne marche pas  
+densité, temps de détection (réduire le bruit), modèle 3D, changer le prior du modèle une fois que l'on aura les résultats, noyau de Poisson pour la source, expliquer pourquoi cela ne marche pas si l'on ajoute plus de capteurs  
 
 
 
