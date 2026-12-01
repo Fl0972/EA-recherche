@@ -344,7 +344,7 @@ Sur le cercle seul, toutes les méthodes réussissent moins souvent, car le brui
 
 = Ouverture
 
-densité, temps de détection (réduire le bruit), modèle 3D, changer le prior du modèle une fois que l'on aura les résultats, noyau de Poisson pour la source, expliquer pourquoi cela ne marche pas si l'on ajoute plus de capteurs
+#text(fill: red)[densité, temps de détection (réduire le bruit), modèle 3D, changer le prior du modèle une fois que l'on aura les résultats, noyau de Poisson pour la source, expliquer pourquoi cela ne marche pas si l'on ajoute plus de capteurs]
 
 == Mesurer plus longtemps pour réduire le bruit
 // Figure : images/fig_moyenne_captures.png, copie de resultats/tests/moyenne_comparaison/figure.png
