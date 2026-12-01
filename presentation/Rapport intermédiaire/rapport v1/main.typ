@@ -286,7 +286,7 @@ Sur le cercle seul, toutes les méthodes réussissent moins souvent, car le brui
   caption: [Un tirage à $N = 6$ dans le cadre du projet. Cercles noirs : vraies sources (nombres : intensités) ; pointillés : zone de détection de rayon 0,5 ; symboles colorés : sources estimées.],
 ) <fig:exemple>
 
-*Ce que « détecter » veut dire* (@fig:exemple). Sur le cercle seul, les trois méthodes retrouvent les sources proches des coins, mais manquent les autres : les deux sources les plus proches de la source centrale sont confondues en une seule. Avec la grille, ML + BIC et le Frank–Wolfe retrouvent les 6 sources ; Prony, qui n'utilise que le cercle, reste à 3.
+
 
 #figure(
   image("images/fig_comparaison_bruit.png", width: 100%),
