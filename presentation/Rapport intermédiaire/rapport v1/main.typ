@@ -230,7 +230,7 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
 
 #figure(
   image("images/fig_deux_sources_fusion.png", width: 100%),
-  caption: [Cas à deux sources, 100 tirages par point : part des tirages où les deux sources sont retrouvées à moins de 0,1 (en haut) ou de 0,5 (en bas), avec l'intervalle de confiance à 95 %. (a, d) Conditions de l'industriel ; croix : résultats de l'industriel. (b, e) Cadre du projet, cercle seul (traits pleins) et cercle + grille (pointillés). (c) Conditionnement $kappa$ à la solution.],
+  caption: [Cas à deux sources, 100 tirages par point : part des tirages où les deux sources sont retrouvées à moins de 0,1 (en haut) ou de 0,5 (en bas), avec l'intervalle de confiance à 95 %. (a, d) Sans bruit ni source centrale (conditions de l'industriel) ; croix : résultats de l'industriel. (b, e) Avec bruit ($sigma = 10^(-3)$) et source centrale ($I_c = 50 S$), cercle seul (traits pleins) et cercle + grille (pointillés). (c) Conditionnement $kappa$ à la solution.],
 ) <fig:deux-sources>
 
 #[
@@ -262,7 +262,9 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
 
 *La cause est le conditionnement, pas le problème.* Le conditionnement est $kappa = lambda_max \/ lambda_min$, calculé sur $J^top J$, où $J$ est la jacobienne du résidu aux vraies sources : il mesure à quel point la perte est plus plate dans une direction que dans une autre. La dérivée des mesures par rapport à la position d'une source étant proportionnelle à son intensité, la source faible rend la perte environ $x^2$ fois plus plate dans sa direction : $kappa$ passe de $7 dot 10^3$ à $x = 1$ à $4 dot 10^5$ à $x = 100$ (@fig:deux-sources c). Or une descente de gradient demande de l'ordre de $kappa$ itérations : plus de la moitié s'arrêtent sur leur budget de 20 000 sans avoir convergé. Gauss–Newton, avec le même critère et le même départ mais en corrigeant la courbure, réussit presque toujours : l'échec vient de l'algorithme.
 
-*Dans le cadre du projet, l'écart se creuse* (@fig:deux-sources e). Avec la grille de capteurs, la descente échoue toujours : son critère non pondéré présente un pic sur chaque capteur, et elle s'arrête dans un minimum local. ML + BIC réussit au moins 96 % des tirages. Sur le cercle seul, ML + BIC fait aussi bien que Gauss–Newton : il atteint la limite de ce que les données permettent.
+*Avec bruit, l'écart se creuse* (@fig:deux-sources e). Avec la grille, la descente échoue dans tous les tirages. Son critère donne le même poids à tous les capteurs, or un capteur proche d'une source reçoit un signal énorme, en $1 \/ r^2$. Dès que la source estimée passe près d'un capteur, l'écart sur ce capteur explose : le critère présente un pic sur chaque capteur de la grille, avec des creux entre eux, et la descente reste bloquée dans un de ces creux, loin des vraies sources. ML + BIC évite ce piège : il divise l'écart de chaque capteur par son niveau de bruit, ce qui efface ces pics, et il place chaque source par une recherche sur une grille de positions avant de l'ajuster. Il réussit au moins 96 % des tirages.
+
+Sur le cercle seul, toutes les méthodes réussissent moins souvent, car le bruit de la source centrale brouille les mesures. Pour savoir si c'est la méthode ou les mesures qui limitent, on compare à Gauss–Newton, à qui l'on donne le vrai nombre de sources : ML + BIC, qui doit pourtant le trouver lui-même, réussit aussi souvent que lui (88 % contre 89 % à $x = 1$, @tab:deux-sources). Il tire donc de ces mesures à peu près tout ce qu'elles contiennent : pour faire mieux, il faut d'autres capteurs, pas une autre méthode.
 
 *Les échecs de la descente ne sont pas des imprécisions.* Passer d'une tolérance de 0,1 à 0,5 ne la sauve pas quand $x$ est grand (2 % de réussite à $x = 300$ dans les deux cas) : ses sources restent loin de leur cible.
 
