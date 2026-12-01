@@ -8,11 +8,11 @@
 #import "template.typ": *
 
 #show: rapport.with(
-  titre: "Détection de sources de plutonium",
-  sous-titre: "Rapport 1 EA recherche long",
+  titre: "Localiser des sources faibles à côté d'une source intense",
+  sous-titre: "Un problème inverse de localisation de sources radioactives. Rapport intermédiaire",
   auteurs: ("Florian Guillaumey", "Solal Benhaim", "Cyril Flury-herard"),
-  date: auto,                 // date du jour en français ; ou bien "17 novembre 2026"
-  titre-court: "Rapport 1 EA recherche long", // titre affiché dans l'en-tête de chaque page
+  date: "",                   // pas de date sur la page de titre
+  titre-court: "Localisation de sources radioactives", // titre affiché dans l'en-tête de chaque page
   sommaire: true,
 )
 
@@ -21,24 +21,24 @@
 
 La localisation de sources radioactives à partir de mesures à distance est un enjeu important pour la sûreté des installations nucléaires, qu'il s'agisse de contrôler un entreposage ou de vérifier un inventaire de matières. Ce travail, mené en collaboration avec un industriel du nucléaire qui en a proposé le sujet, porte sur la localisation de sources de plutonium dans un hangar. Il présente une contrainte particulière : une source massive et connue est placée au centre du hangar, et son rayonnement domine celui de toutes les autres sources.
 
-Nous considérons $K$ sources ponctuelles inconnues, de positions $z_1, dots, z_K$ et d'intensités $I_1, dots, I_K > 0$, observées par $M$ capteurs placés en $x_1, dots, x_M$. Le capteur $i$ mesure
-$ y_i = sum_(k=1)^K I_k / norm(x_i - z_k)^2 + I_c / norm(x_i - c)^2 + epsilon_i , $
-où le second terme est la contribution de la source centrale, d'intensité $I_c$ et de position $c$ connues, et $epsilon_i$ un bruit de mesure gaussien. Il s'agit d'estimer conjointement le nombre de sources $K$, leurs positions et leurs intensités à partir des mesures $y_1, dots, y_M$ : c'est un problème inverse.
+Nous considérons $N$ sources ponctuelles inconnues, de positions $z_1, dots, z_N$ et d'intensités $I_1, dots, I_N > 0$, observées par $K$ capteurs placés en $s_1, dots, s_K$. Le capteur $k$ mesure
+$ y_k = sum_(i=1)^N I_i / norm(s_k - z_i)^2 + I_c / norm(s_k - c)^2 + epsilon_k , $
+où le second terme est la contribution de la source centrale, d'intensité $I_c$ et de position $c$ connues, et $epsilon_k$ un bruit de mesure. Il s'agit d'estimer conjointement le nombre de sources $N$, leurs positions et leurs intensités à partir des mesures $y_1, dots, y_K$ : c'est un problème inverse.
 
 Ce problème présente des difficultés à la fois théoriques et pratiques. Sur le plan théorique, l'existence et l'unicité de la solution ne sont pas acquises, et une méthode de reconstruction doit s'accompagner de garanties de succès et d'une analyse de sa précision. Sur le plan pratique, le problème est mal conditionné : de faibles perturbations des mesures peuvent entraîner de fortes erreurs sur les sources. Le bruit est en outre dominé par la source centrale : son signal peut être retranché puisqu'il est connu, mais pas les fluctuations qu'il induit, si bien que le rapport signal sur bruit des sources recherchées est faible.
 
-Les travaux que nous avons étudiés portent principalement sur des sources dont l'intensité varie de façon sinusoïdale au cours du temps. La dimension temporelle fournit alors une information supplémentaire : par des décompositions en séries de Fourier, le problème devient bien posé et se résout par des algorithmes classiques. Notre situation diffère sur deux points. D'une part, le signal émis est constant dans le temps, de sorte que toute l'information provient de la répartition spatiale des capteurs. D'autre part, la décroissance du signal en $1\/r^2$ rend le modèle non linéaire en les positions et très régulier vu de loin, ce qui rend difficile la séparation de sources proches.
+Une partie des travaux existants porte sur des sources dont l'intensité varie de façon sinusoïdale au cours du temps. La dimension temporelle fournit alors une information supplémentaire : par des décompositions en séries de Fourier, le problème devient bien posé et se résout par des algorithmes classiques. Notre situation diffère sur deux points. D'une part, le signal émis est constant dans le temps, de sorte que toute l'information provient de la répartition spatiale des capteurs. D'autre part, la décroissance du signal en $1\/r^2$ rend le modèle non linéaire en les positions et très régulier vu de loin, ce qui rend difficile la séparation de sources proches.
 
 
-Plusieurs familles de méthodes permettent néanmoins d'aborder ce problème : les méthodes algébriques, qui reconstruisent les sources à partir des moments de leur distribution, Prony ; les méthodes de reconstruction parcimonieuse sur les mesures, BLASSO ; et les méthodes statistiques fondées sur la vraisemblance des mesures. 
+Plusieurs familles de méthodes permettent néanmoins d'aborder ce problème : les méthodes algébriques comme celle de Prony, qui reconstruisent les sources à partir des moments de leur distribution ; les méthodes de reconstruction parcimonieuse comme le BLASSO ; et les méthodes statistiques fondées sur la vraisemblance des mesures.
 
 Ce rapport s'organise en trois temps.
 
-Dans une première partie, après une courte présentation de l'état de l'art et du cadre, nous présentons trois méthodes de reconstruction.
+Dans une première partie, après une courte présentation de l'état de l'art et du cadre, nous présentons la méthode de l'industriel et nos trois méthodes de reconstruction.
 
 Dans une deuxième partie, nous comparons ces méthodes. Nous confrontons leurs résultats sur des simulations reproduisant le dispositif du projet, et nous analysons leurs limites théoriques et pratiques. Nous comparons également ces méthodes à celle actuellement mise en œuvre par l'industriel.
 
-Dans une troisième partie, nous proposons des améliorations visant à rendre la reconstruction plus réaliste.
+Dans une troisième partie, nous proposons des pistes d'amélioration : mesurer plus longtemps pour réduire le bruit, et mieux estimer le nombre de sources.
 #pagebreak()
 
 
@@ -91,7 +91,7 @@ Cette difficulté se retrouve pourtant dans d'autres domaines, par exemple en as
 
 
 
-*Dispositif.* Le hangar est modélisé par le domaine plan $D = [0, 10] times [0, 20]$. Il contient un nombre inconnu $N$ de sources ponctuelles de plutonium ; la source $i$ est caractérisée par sa position $z_i in D$ et son intensité $I_i > 0$. On regroupe ces $3N$ inconnues dans le vecteur de paramètres $theta = (z_1, I_1, dots, z_N, I_N)$. Une source supplémentaire, connue et très intense ($I_c = 5000$, contre une intensité totale de 100 pour les sources recherchées), occupe le centre $c = (5, 10)$ du hangar. Les mesures sont fournies par $K $ capteurs, placés en des points $s_1, dots, s_K$ régulièrement répartis sur le cercle de centre $c$ et de rayon $R$, qui passe par les coins de $D$.
+*Dispositif.* Le hangar est modélisé par le domaine plan $D = [0, 10] times [0, 20]$. Il contient un nombre inconnu $N$ de sources ponctuelles de plutonium ; la source $i$ est caractérisée par sa position $z_i in D$ et son intensité $I_i > 0$. On regroupe ces $3N$ inconnues dans le vecteur de paramètres $theta = (z_1, I_1, dots, z_N, I_N)$. Une source supplémentaire, connue et très intense, occupe le centre $c = (5, 10)$ du hangar : son intensité vaut $I_c = 50 S = 5000$, où $S = 100$ est l'intensité totale des sources recherchées. Les mesures sont fournies par $K = 64$ capteurs, placés en des points $s_1, dots, s_K$ régulièrement répartis sur le cercle de centre $c$ et de rayon $R$, qui passe par les coins de $D$. Nous étudions aussi une seconde disposition, où ce cercle est complété par une grille de capteurs à l'intérieur du hangar (576 capteurs au total).
 
 *Modèle de mesure.* Le signal reçu d'une source décroît comme l'inverse du carré de la distance : une source d'intensité unité placée en $z$ produit au point $s$ le signal
 $ phi(s, z) = 1 / norm(s - z)^2 . $
@@ -110,14 +110,14 @@ _Trois difficultés distinguent ce problème d'un simple ajustement de courbe. L
 
 == Descente de gradient
 
-Comme vous l'avez compris, nous cherchons un minimum : la solution la plus classique, et celle qui vient directement en tête, est une simple descente de gradient sur la fonction coût @cauchy1847. C'est d'ailleurs ce que l'industriel a implémenté, et c'est l'une des méthodes auxquelles nous comparerons les nôtres.
+Comme vous l'avez compris, nous cherchons un minimum : la solution la plus classique, et celle qui vient directement en tête, est une simple descente de gradient sur la fonction coût. C'est d'ailleurs ce que l'industriel a implémenté, et c'est l'une des méthodes auxquelles nous comparerons les nôtres.
 
 *Idée.* On fixe le nombre de sources $N$, que l'on suppose connu, et on part d'une position initiale $theta_0$. À chaque pas, on fait un petit déplacement dans la direction où le critère descend le plus vite, c'est-à-dire l'opposé du gradient, jusqu'à ce que plus rien ne bouge. L'industriel utilise l'écart quadratique non pondéré, où tous les capteurs comptent autant :
 $ L(theta) = 1/2 sum_(k=1)^K (Phi_theta (s_k) - y_k)^2 . $ <eq:perte-industriel>
 
 *Résolution.* Le gradient se calcule à la main à partir du modèle @eq:modele :
 $ (partial L) / (partial I_i) = sum_k r_k thin phi(s_k, z_i), quad (partial L) / (partial z_i) = sum_k r_k thin I_i thin (2 (s_k - z_i)) / norm(s_k - z_i)^4 , $
-où $r_k = Phi_theta (s_k) - y_k$ est le résidu du capteur $k$. On le retrouve à chaque pas, et on reste dans le domaine physique en projetant : les positions sont ramenées dans $D$ et les intensités négatives remises à 0.
+où $r_k = Phi_theta (s_k) - y_k$ est le résidu du capteur $k$. On le recalcule à chaque pas, et on reste dans le domaine physique en projetant : les positions sont ramenées dans $D$ et les intensités négatives remises à 0.
 
 *Algorithme.* On part de $N$ positions tirées au hasard dans $D$ et d'intensités égales, puis on répète :
 + *Direction.* Calculer le gradient $nabla L(theta)$.
@@ -136,7 +136,7 @@ où $r_k = Phi_theta (s_k) - y_k$ est le résidu du capteur $k$. On le retrouve 
 
 \
 
-Cette méthode présente donc de nombreuses limites, et nous verrons en @sec:resultats qu'elle échoue dès deux sources. Nous présentons maintenant des méthodes qui estiment simultanément le nombre de sources $N$, plus rapides et plus fiables dans l'obtention des résultats.
+Cette méthode présente donc de nombreuses limites, et nous verrons en @sec:resultats qu'elle échoue dès deux sources. Nous présentons maintenant des méthodes qui estiment simultanément le nombre de sources $N$, et qui sont plus fiables.
 
  
 == Méthode de Prony
@@ -163,14 +163,14 @@ Chaque source contribue par la suite géométrique $w_i u_i^n$. Comme $abs(u_i) 
 - *Sources faibles perdues* : la valeur singulière associée à une source est proportionnelle à son intensité. Une source cent fois plus faible que les autres tombe sous le niveau du bruit, fixé par la source centrale, et n'est pas comptée. La source centrale, elle, ne contribue qu'à $c_0$, mais son bruit touche tous les coefficients.
 - *Pas de pondération par le bruit* : tous les coefficients comptent autant, alors que les capteurs proches de la source centrale sont bien plus bruités que les autres.
 
-Instantanée mais fragile, la méthode de Prony sert surtout de point de départ aux deux méthodes suivantes.
+Instantanée mais fragile, la méthode de Prony peut surtout servir de point de départ à des méthodes plus précises.
 
 == Frank–Wolfe / BLASSO 
 
 
 *Idée.* Au lieu de chercher $N$ et les positions minimisant @eq:probleme (ce qui est très difficile, car le problème n'est pas convexe), on cherche une distribution de sources, représentée sous la forme d'une mesure $mu = sum_i I_i thin delta_(z_i)$ qui minimise un critère *convexe* :
 $ min_(mu >= 0) thin 1/2 sum_(k=1)^K (y_k - sum_i I_i thin phi(s_k, z_i))^2 + lambda sum_i I_i . $ <eq:blasso>
-$lambda$ est le « prix » d'une unité d'intensité (nous utilisons la norme TV) : une source n'est gardée que si elle explique assez de signal pour le payer. $N$ découle de cette minimisation. On la résout par une variante de l'algorithme de Frank–Wolfe @frank1956. On résout ce problème par une variante de l'algorithme de Frank–Wolfe @denoyelle2020.
+$lambda$ est le « prix » d'une unité d'intensité (nous utilisons la norme TV) : une source n'est gardée que si elle explique assez de signal pour le payer. $N$ découle de cette minimisation. On résout ce problème par une variante de l'algorithme de Frank–Wolfe @denoyelle2020.
 
 \
 
@@ -269,7 +269,7 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
 ) <tab:deux-sources>
 ]
 
-*La descente échoue même dans le cas le plus favorable* (@tab:deux-sources). Sans bruit et en connaissant le nombre de sources, elle ne réussit plus qu'un tirage sur trois dès $x = 30$, et presque jamais à $x = 300$. Nos méthodes réussissent dans tous les tirages. On retrouve la tendance observée par l'industriel (@fig:deux-sources d).
+*La descente échoue même dans le cas le plus favorable* (@tab:deux-sources). Sans bruit et en connaissant le nombre de sources, elle ne réussit plus qu'un tirage sur trois dès $x = 30$, et presque jamais à $x = 300$. ML + BIC et le Frank–Wolfe réussissent dans tous les tirages. On retrouve la tendance observée par l'industriel (@fig:deux-sources d).
 
 *La cause est le conditionnement, pas le problème.* Le conditionnement est $kappa = lambda_max \/ lambda_min$, calculé sur $J^top J$, où $J$ est la jacobienne du résidu aux vraies sources : il mesure à quel point la perte est plus plate dans une direction que dans une autre. La dérivée des mesures par rapport à la position d'une source étant proportionnelle à son intensité, la source faible rend la perte environ $x^2$ fois plus plate dans sa direction : $kappa$ passe de $7 dot 10^3$ à $x = 1$ à $4 dot 10^5$ à $x = 100$ (@fig:deux-sources c). Or une descente de gradient demande de l'ordre de $kappa$ itérations : plus de la moitié s'arrêtent sur leur budget de 20 000 sans avoir convergé. Gauss–Newton, avec le même critère et le même départ mais en corrigeant la courbure, réussit presque toujours : l'échec vient de l'algorithme.
 
@@ -344,7 +344,7 @@ Sur le cercle seul, toutes les méthodes réussissent moins souvent, car le brui
 
 = Ouverture
 
-#text(fill: red)[densité, temps de détection (réduire le bruit), modèle 3D, changer le prior du modèle une fois que l'on aura les résultats, noyau de Poisson pour la source, expliquer pourquoi cela ne marche pas si l'on ajoute plus de capteurs]
+#highlight[densité, temps de détection (réduire le bruit), modèle 3D, changer le prior du modèle une fois que l'on aura les résultats, noyau de Poisson pour la source, expliquer pourquoi cela ne marche pas si l'on ajoute plus de capteurs]
 
 == Mesurer plus longtemps pour réduire le bruit
 // Figure : images/fig_moyenne_captures.png = resultats/tests/moyenne_comparaison/figure_sans_precision.png
@@ -393,7 +393,7 @@ Les capteurs peuvent mesurer pendant un temps donné. Si l'on fait la moyenne de
   Avec un a priori uniforme, le second terme est constant : il ne reste que $chi^2$, et l'on retrouve exactement le maximum de vraisemblance utilisé dans nos calculs.
 + *Pour choisir $N$.* L'a priori apparaît dans l'intégrale $p(y | N) = integral p(y | theta) thin pi(theta) dif theta$, à travers le facteur $pi(hat(theta)_N)$, ainsi que dans la probabilité $p(N)$ de chaque nombre de sources. Avec un a priori uniforme, ces termes ne dépendent presque pas de la configuration, et le BIC les néglige.
 
-Un a priori plus réaliste pourrait donc améliorer l'estimation. Par exemple, les sources peuvent se trouver plus souvent dans certaines zones du hangar ou le long des murs ; leurs intensités peuvent suivre une loi connue ; le nombre de sources attendu peut être connu à l'avance. Ces informations dépendent du terrain : *il nous faut davantage de contexte et d'informations de la part d'Orano* pour construire un a priori pertinent.
+Un a priori plus réaliste pourrait donc améliorer l'estimation. Par exemple, les sources peuvent se trouver plus souvent dans certaines zones du hangar ou le long des murs ; leurs intensités peuvent suivre une loi connue ; le nombre de sources attendu peut être connu à l'avance. Ces informations dépendent du terrain : *il nous faut davantage de contexte et d'informations de la part de l'industriel* pour construire un a priori pertinent.
 
 *Le BIC est une estimation grossière de l'intégrale.* Pour obtenir le critère $C(N) = chi^2(hat(theta)_N) + 3N log K$, nous avons fait deux approximations successives dans le calcul de $p(y | N)$.
 
