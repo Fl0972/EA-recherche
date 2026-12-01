@@ -42,6 +42,47 @@ Dans une troisième partie, nous proposons des améliorations visant à rendre l
 #pagebreak()
 
 
+= État de l'art
+
+Notre problème se situe à la croisée de quatre littératures : la localisation de sources radioactives, les méthodes algébriques de type Prony, la super-résolution sans grille et l'estimation statistique. Chacune éclaire une partie des méthodes que nous avons implémentées, et aucune ne traite exactement notre cas : un flux statique en $1 \/ r^2$, quelques dizaines de capteurs et une source connue qui domine toutes les autres.
+
+== Localisation de sources radioactives
+
+*Reconstruction sur grille.* L'approche historique vient de la tomographie d'émission : on discrétise le domaine en cellules d'intensités inconnues et l'on maximise la vraisemblance de Poisson des comptages par l'algorithme MLEM de Shepp et Vardi @shepp1982, accéléré par sous-ensembles ordonnés (OSEM) @hudson1994, et connu en astronomie sous le nom de Richardson–Lucy @richardson1972 @lucy1974. Il préserve la positivité et s'adapte à toute géométrie de capteurs, mais sa résolution est limitée par la grille. Il a été appliqué au démantèlement de Fukushima Daiichi, avec une matrice de détection calculée par transport adjoint, ce qui permet de dépasser le modèle en $1 \/ r^2$ et d'intégrer murs et blindages @sugaya2017 @fukushimaFission.
+
+*Approches paramétriques.* D'autres travaux décrivent directement chaque source par sa position et son intensité. Miller et Charlton @miller2010 déplacent la source par descente de gradient sur l'écart quadratique, comme le fait Orano. Hykes et Azmy @hykes2015 adoptent un cadre bayésien qui fournit aussi une incertitude sur la carte. Pour plusieurs sources, Morelande et Ristic @morelande2009 traitent le choix du nombre de sources comme une sélection de modèle bayésienne, et Hellfeld et al. @hellfeld2019 ajoutent les sources ponctuelles une à une sous vraisemblance de Poisson. Ce dernier schéma, glouton et paramétrique, est très proche de notre méthode ML + BIC.
+
+*Le point faible commun.* Les travaux récents réussissent pour les sources fortes, mais les sources faibles voisines de sources fortes restent mal localisées, à cause du recouvrement des signaux et des fluctuations de comptage @sato2025 @lazna2025. C'est précisément la difficulté que pose la source centrale du hangar.
+
+== Méthodes algébriques et sous-espaces
+
+Le problème inverse de sources à partir de mesures au bord a une longue histoire. Pour des sources ponctuelles et un potentiel harmonique, El Badia et Ha-Duong @elbadia2000 retrouvent nombre, positions et intensités par une méthode algébrique. Pour des densités, l'unicité est en général perdue sans a priori supplémentaire @novikov1938 @isakov1990. Sur un cercle, notre noyau en $1 \/ r^2$ se ramène au noyau de Poisson : les coefficients de Fourier des mesures sont une somme d'exponentielles dont les bases codent les positions, ce qui ouvre la voie à la méthode de Prony. Ses variantes stabilisées par décomposition en valeurs singulières, MUSIC @schmidt1986, ESPRIT @roy1989 et le matrix pencil @hua1990, sont nettement moins sensibles au bruit. Les sources sont aussi les pôles d'une fonction rationnelle, que l'algorithme AAA @nakatsukasa2018 approche sans fixer le degré à l'avance ; les pôles parasites dus au bruit forment des doublets de Froissart, ce qui permet d'estimer $N$ @baker1996. Toutes ces méthodes exigent cependant des capteurs régulièrement répartis sur un cercle.
+
+== Super-résolution sans grille
+
+Le BLASSO de De Castro et Gamboa @decastro2012 cherche une mesure positive $mu = sum_i I_i delta_(z_i)$ en pénalisant sa variation totale, sans grille de discrétisation. Candès et Fernandez-Granda @candes2014 montrent que des sources assez séparées sont retrouvées exactement à partir de mesures de Fourier basse fréquence. Duval et Peyré @duval2015 caractérisent la stabilité du support en présence de bruit sous une hypothèse de non-dégénérescence, Denoyelle @denoyelle2018 étudie le cas de sources positives proches, et Poon, Keriven et Peyré @poon2018 mesurent la séparation avec une métrique de Fisher, adaptée à une résolution qui varie dans le domaine. L'algorithme Sliding Frank–Wolfe @denoyelle2020 résout le BLASSO pour des opérateurs non convolutifs, ce qui couvre notre noyau en $1 \/ r^2$ et une géométrie de capteurs quelconque. Les hypothèses de ces théorèmes (séparation, intensité minimale, bruit faible) rejoignent celles sous lesquelles notre problème est bien posé au sens de Tikhonov ; en revanche, nous n'avons pas trouvé de garantie qui tienne compte d'un fort écart d'intensité entre sources.
+
+== Estimation statistique et apprentissage
+
+*Vraisemblance et bornes.* Le maximum de vraisemblance est l'estimateur de référence lorsque le modèle de bruit est connu : Stoica et Nehorai @stoica1989 comparent ses performances à celles de MUSIC et à la borne de Cramér–Rao, qui donne la meilleure précision possible d'un estimateur sans biais. Le nombre de sources se choisit alors par un critère d'information comme le BIC @schwarz1978, ou dans un cadre bayésien par des méthodes de Monte-Carlo à sauts réversibles, qui explorent conjointement $N$ et les paramètres @green1995.
+
+*Apprentissage.* Les réseaux déroulés reprennent un nombre fixé d'itérations d'un algorithme classique, MLEM par exemple, en n'apprenant que l'a priori @gong2019 @mehranian2021 ; ils conservent la physique du modèle, alors que les réseaux de reconstruction purement appris peuvent être instables @antun2020. L'inférence par simulation @cranmer2020 apprend directement la loi a posteriori des paramètres à partir de simulations, ce que permet notre générateur de jeux de données.
+
+== Positionnement et pistes
+
+Nos trois méthodes relèvent de ces familles : Prony des méthodes algébriques, le Frank–Wolfe de la super-résolution sans grille, ML + BIC de l'estimation paramétrique. La méthode d'Orano correspond à l'approche paramétrique la plus simple, une descente de gradient @miller2010. La littérature laisse ouverte la question qui nous occupe le plus : détecter des sources faibles à côté d'une source dominante.
+
+#block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
+  *Pistes pour la seconde moitié du projet.*
+  + *Vraisemblance de Poisson* : remplacer le bruit gaussien par la loi exacte des comptages, dans ML + BIC ou dans le BLASSO avec une attache de Kullback–Leibler, qui le rapproche de MLEM.
+  + *Modèle physique réaliste* : calculer la réponse des capteurs par transport adjoint @sugaya2017 pour intégrer les murs et les blindages du hangar.
+  + *Placement des capteurs* : choisir leurs positions en maximisant l'information de Fisher, puisque la disposition des capteurs limite plus que la méthode.
+  + *Sources étendues* : modéliser les dépôts par des densités, via la reconstruction de formes à partir de moments @golub1999 @elad2004 et les domaines de quadrature @gustafsson2005.
+]
+
+#pagebreak()
+
+
 = Methodes implementées (a finir la bib)
 
 ==  Cadre <sec:cadre>
