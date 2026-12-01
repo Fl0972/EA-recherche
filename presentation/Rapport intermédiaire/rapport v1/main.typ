@@ -290,7 +290,7 @@ Sur le cercle seul, toutes les méthodes réussissent moins souvent, car le brui
 
 #figure(
   image("images/fig_comparaison_bruit.png", width: 100%),
-  caption: [Effet du bruit, 100 tirages par point. (a–c) Part $tau$ des sources détectées et (d–f) erreur de position $e$ des sources détectées, en fonction du bruit $sigma$, pour $N = 4$, 6 et 10 ($I_c = 50 S$). Traits pleins : cercle ; pointillés : cercle + grille ; trait mixte : cadre du projet.],
+  caption: [Effet du bruit, 100 tirages par point. (a–c) Part $tau$ des sources détectées et (d–f) erreur de position $e$, en fonction du bruit $sigma$, pour $N = 4$, 6 et 10 ($I_c = 50 S$). Pour chaque vraie source détectée, on mesure la distance $d_i$ à la source estimée qui lui est appariée ; $e$ est la médiane de ces distances sur les 100 tirages, dans les unités du hangar ($10 times 20$). Traits pleins : cercle ; pointillés : cercle + grille ; trait mixte : cadre du projet.],
 ) <fig:bruit>
 
 #[
