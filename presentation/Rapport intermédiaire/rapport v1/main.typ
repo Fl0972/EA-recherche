@@ -19,7 +19,7 @@
 
 = Introduction
 
-La localisation de sources radioactives à partir de mesures à distance est un enjeu important pour la sûreté des installations nucléaires, qu'il s'agisse de contrôler un entreposage ou de vérifier un inventaire de matières. Ce travail, mené en collaboration avec un industriel du nucléaire qui en a proposé le sujet, porte sur la localisation de sources de plutonium dans un hangar. Il présente une contrainte particulière : une source massive et connue est placée au centre du hangar, et son rayonnement domine celui de toutes les autres sources.
+La localisation de sources radioactives à partir de mesures à distance est un problème aux applications très concrètes : en médecine, elle permet par exemple de détecter des cancers à partir de traceurs radioactifs ; dans le nucléaire, elle sert à l'assainissement et au démantèlement des installations. C'est le cas du problème posé par Orano, qui a proposé ce sujet : localiser des sources de plutonium dans un hangar. Une contrainte particulière rend ce problème unique : une source massive et connue est placée au centre du hangar, et son rayonnement domine celui de toutes les autres sources.
 
 Nous considérons $N$ sources ponctuelles inconnues, de positions $z_1, dots, z_N$ et d'intensités $I_1, dots, I_N > 0$, observées par $K$ capteurs placés en $s_1, dots, s_K$. Le capteur $k$ mesure
 $ y_k = sum_(i=1)^N I_i / norm(s_k - z_i)^2 + I_c / norm(s_k - c)^2 + epsilon_k , $
@@ -27,18 +27,9 @@ où le second terme est la contribution de la source centrale, d'intensité $I_c
 
 Ce problème présente des difficultés à la fois théoriques et pratiques. Sur le plan théorique, l'existence et l'unicité de la solution ne sont pas acquises, et une méthode de reconstruction doit s'accompagner de garanties de succès et d'une analyse de sa précision. Sur le plan pratique, le problème est mal conditionné : de faibles perturbations des mesures peuvent entraîner de fortes erreurs sur les sources. Le bruit est en outre dominé par la source centrale : son signal peut être retranché puisqu'il est connu, mais pas les fluctuations qu'il induit, si bien que le rapport signal sur bruit des sources recherchées est faible.
 
-Une partie des travaux existants porte sur des sources dont l'intensité varie de façon sinusoïdale au cours du temps. La dimension temporelle fournit alors une information supplémentaire : par des décompositions en séries de Fourier, le problème devient bien posé et se résout par des algorithmes classiques. Notre situation diffère sur deux points. D'une part, le signal émis est constant dans le temps, de sorte que toute l'information provient de la répartition spatiale des capteurs. D'autre part, la décroissance du signal en $1\/r^2$ rend le modèle non linéaire en les positions et très régulier vu de loin, ce qui rend difficile la séparation de sources proches.
+Contrairement aux travaux sur des sources d'intensité sinusoïdale, où la dimension temporelle rend le problème bien posé, notre signal est constant : toute l'information vient de la répartition spatiale des capteurs. De plus, la décroissance en $1\/r^2$ rend le modèle non linéaire et très lisse vu de loin, ce qui rend difficile la séparation de sources proches. Nous abordons ce problème avec trois familles de méthodes : algébriques (Prony), parcimonieuses (BLASSO) et statistiques (vraisemblance).
 
-
-Plusieurs familles de méthodes permettent néanmoins d'aborder ce problème : les méthodes algébriques comme celle de Prony, qui reconstruisent les sources à partir des moments de leur distribution ; les méthodes de reconstruction parcimonieuse comme le BLASSO ; et les méthodes statistiques fondées sur la vraisemblance des mesures.
-
-Ce rapport s'organise en trois temps.
-
-Dans une première partie, après une courte présentation de l'état de l'art et du cadre, nous présentons la méthode de l'industriel et nos trois méthodes de reconstruction.
-
-Dans une deuxième partie, nous comparons ces méthodes. Nous confrontons leurs résultats sur des simulations reproduisant le dispositif du projet, et nous analysons leurs limites théoriques et pratiques. Nous comparons également ces méthodes à celle actuellement mise en œuvre par l'industriel.
-
-Dans une troisième partie, nous proposons des pistes d'amélioration : mesurer plus longtemps pour réduire le bruit, et mieux estimer le nombre de sources.
+Après l'état de l'art, nous présentons la méthode de l'industriel et nos trois méthodes de reconstruction, puis nous les comparons sur des simulations reproduisant le dispositif du projet. Nous terminons par des pistes d'amélioration pour la seconde moitié du projet.
 #pagebreak()
 
 
