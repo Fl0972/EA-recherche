@@ -221,7 +221,7 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
   $ tau = (\# {i : d_i < 0","5}) / (100 N), quad e = op("médiane")_(d_i < 0","5) thin d_i . $ <erreur_3_sources>
   - Calculs sur un processeur Intel Core i5-10210U (4 cœurs), environ 3 h 30 au total.
 ]
-== Methodes de mesure 
+== Methodes de mesure <sec:mesure> 
 
 *Idée de départ.* Pour évaluer et comparer les méthodes de reconstruction, on les teste sur des données simulées, où les vraies sources sont connues ; on a alors besoin d'une mesure de l'écart entre la reconstruction et la vérité. Cette mesure ne sert qu'à l'évaluation : sur des mesures réelles, les vraies sources sont inconnues et elle n'est pas calculable. Pour comparer une reconstruction aux vraies sources, on cherche une mesure qui ait un sens pour l'opérateur : quelle quantité de plutonium a-t-on manquée, et quelle surface a-t-on nettoyée pour rien ? Une première idée consiste à représenter chaque source par une tache de densité uniforme, d'aire proportionnelle à son intensité, puis à compter le plutonium resté hors des zones nettoyées et les zones nettoyées sans plutonium. Cette mesure est toutefois du « tout ou rien » : dès que la tache estimée ne recouvre plus la vraie, le score est le même, que l'erreur soit de quelques centimètres ou de plusieurs mètres. C'est le défaut connu des mesures de recouvrement (indices de Dice, de Jaccard) @taha2015.
 
@@ -349,6 +349,142 @@ Sur le cercle seul, toutes les méthodes réussissent moins souvent, car le brui
 *Ce sont les sources faibles qu'on rate* (@fig:faibles a). Sur le cercle, ML + BIC ne détecte que 9 % des sources qui portent moins de 2 % de l'intensité totale. Avec la grille, il en détecte 93 %, alors qu'elles sont 2 500 fois moins intenses que la source centrale.
 
 *Le temps de calcul n'est pas un obstacle* (@fig:faibles b). Prony répond en une milliseconde. ML + BIC prend au plus une dizaine de secondes avec la grille et 10 sources, et le Frank–Wolfe deux fois moins : c'est négligeable devant la durée d'une campagne de mesures.
+
+= Résultats évalués par transport optimal <sec:resultats-ot>
+// Nouvelle partie Résultats, évaluée avec la mesure de la section « Méthodes de mesure » (transport
+// optimal non équilibré). L'ancienne partie Résultats est conservée au-dessus pour comparaison.
+// Calcul : calcul_transport.py (relit resultats/sources/*.jsonl, aucune méthode relancée) ;
+// figures : figures_transport.py -> images/fig_ot_deux_sources, images/fig_ot_nsources.
+
+#block(fill: luma(248), stroke: 0.4pt + luma(200), inset: 10pt, radius: 4pt, width: 100%)[
+  *Protocole commun.*
+  - Les reconstructions sont celles de la partie précédente : mêmes situations, mêmes 100 tirages par cas, identiques pour toutes les méthodes. Aucune méthode n'est relancée ; seul le critère d'évaluation change. Nous avons vérifié sur 16 cas tirés au hasard (toutes les méthodes, les deux dispositions de capteurs) que le code actuel redonne exactement ces reconstructions.
+  - Chaque reconstruction est notée par le score de transport $E_R \/ (R sum_k I_k)$ de la section « Méthodes de mesure » @sec:mesure, avec $R = 0","25$ : deux sources ne sont appariées que si elles sont à moins de $2R = 0","5$, la tolérance déjà utilisée pour la détection.
+  - *Lecture du score.* 0 : reconstruction parfaite ; 1 : on n'a rien annoncé ; *au-delà de 1, la reconstruction est pire que de ne rien annoncer* : l'intensité placée trop loin est comptée deux fois, comme plutonium manqué et comme nettoyage inutile.
+  - Le score se décompose en trois parts : le *plutonium manqué* (part de l'intensité vraie non retrouvée), l'*intensité en trop* (intensité estimée qui ne correspond à rien, en part de l'intensité vraie) et le *déplacement* (distance moyenne de l'intensité appariée, divisée par $R$).
+  - On donne la moyenne sur les 100 tirages ; les figures montrent son intervalle de confiance à 95 %.
+]
+
+== Deux sources : la méthode de l'industriel ne fonctionne pas
+
+#block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
+  *À retenir.* Même sans bruit et en connaissant le nombre de sources, la descente de gradient de l'industriel laisse un écart important, qui grandit avec le rapport d'intensité $x$. Nos méthodes sont exactes sans bruit, et ML + BIC reste la meilleure avec bruit. Avec une grille de capteurs, la descente manque presque tout le plutonium, alors que ML + BIC est parfait.
+]
+
+*Le test.* On reprend le cas test de l'industriel : deux sources dont l'une est $x$ fois plus intense que l'autre ($I_1 = x I_2$), avec $x$ de 1 à 300, d'abord sans bruit ni source centrale, puis dans le cadre du projet (avec bruit), sur le cercle seul et avec la grille. La descente et Gauss–Newton reçoivent le vrai nombre de sources ; Prony, ML + BIC et le Frank–Wolfe l'estiment eux-mêmes.
+
+#figure(
+  image("images/fig_ot_deux_sources.png", width: 100%),
+  caption: [Cas à deux sources : score de transport moyen ($R = 0","25$) en fonction du rapport d'intensité $x$, 100 tirages par point, avec l'intervalle de confiance à 95 %. (a) Sans bruit ni source centrale, cercle. (b) Avec bruit ($sigma = 10^(-3)$) et source centrale ($I_c = 50 S$), cercle. (c) Même cadre, cercle + grille. Pointillés : score d'une reconstruction vide.],
+) <fig:ot-deux-sources>
+
+#[
+#set text(size: 9pt)
+#figure(
+  table(
+    columns: (auto, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr),
+    align: (left, center, center, center, center, center, center, center, center, center),
+    stroke: none, inset: 4pt,
+    table.hline(),
+    table.header(
+      [], table.cell(colspan: 3)[*Sans bruit*], table.cell(colspan: 3)[*Avec bruit, cercle*],
+      table.cell(colspan: 3)[*Avec bruit, cercle + grille*],
+      [*Méthode*], [$x = 1$], [$30$], [$300$], [$x = 1$], [$30$], [$300$], [$x = 1$], [$30$], [$300$],
+    ),
+    table.hline(stroke: 0.5pt),
+    [Descente (industriel, $N$ connu)], [0,37], [0,56], [0,68], [0,71], [0,72], [0,99], [1,09], [1,09], [1,09],
+    [Gauss–Newton ($N$ connu)], [0,00], [0,00], [0,00], [0,54], [0,37], [0,40], [1,15], [1,08], [1,08],
+    [*ML + BIC*], [*0,00*], [*0,00*], [*0,00*], [*0,55*], [*0,32*], [*0,16*], [*0,00*], [*0,00*], [*0,00*],
+    [Frank–Wolfe], [0,00], [0,00], [0,00], [1,09], [0,53], [0,16], [0,01], [0,01], [0,01],
+    [Prony], [0,06], [0,06], [0,04], [1,19], [0,81], [0,68], [1,19], [0,81], [0,68],
+    table.hline(),
+  ),
+  caption: [Score de transport moyen ($R = 0","25$ ; 0 : parfait, 1 : rien annoncé), 100 tirages par case. $x$ : rapport d'intensité entre les deux sources. Prony n'utilise que le cercle.],
+) <tab:ot-deux-sources>
+]
+
+*La descente échoue même dans le cas le plus favorable* (@tab:ot-deux-sources). Sans bruit et en connaissant le nombre de sources, son score vaut déjà 0,37 pour deux sources de même intensité et monte à 0,68 à $x = 300$, quand ML + BIC, le Frank–Wolfe et Gauss–Newton sont exacts. Son erreur ne se limite pas à la source faible : à $x = 300$, celle-ci ne porte que 0,3 % de l'intensité, et pourtant le déplacement moyen de l'intensité atteint 0,1. La source forte elle-même reste mal placée, parce que la descente s'arrête sur son budget d'itérations avant d'avoir convergé : c'est la conséquence du mauvais conditionnement (@fig:deux-sources c).
+
+*Prony est presque exact sans bruit, mais pas tout à fait.* Son score reste sous 0,07 : quand il échoue, c'est en laissant de côté la source faible, qui pèse peu. Ce défaut n'est pas dans la méthode, qui est exacte sans bruit, mais dans son seuil de rang : on ne garde que les valeurs singulières supérieures à 0,5 % de la plus grande, un réglage choisi pour résister au bruit. À $x = 300$, la valeur singulière de la source faible passe sous ce seuil dans les trois quarts des tirages, et Prony la prend pour du bruit. Avec un seuil de $10^(-8)$, adapté à des données exactes, il retrouve les deux sources à 0,1 près dans tous les tirages que nous avons testés.
+
+*Avec bruit, la pondération par le bruit fait la différence* (@fig:ot-deux-sources b). Sur le cercle, aucune méthode n'est exacte : pour deux sources de même intensité, ML + BIC et Gauss–Newton placent l'intensité à 0,1 près en moyenne (score 0,55). Quand $x$ grandit, presque toute l'intensité est portée par la source forte, plus facile à localiser : ML + BIC et le Frank–Wolfe descendent à 0,16. Gauss–Newton, lui, reste à 0,40 bien qu'il connaisse le nombre de sources : il ajuste le même modèle que ML + BIC, mais sans pondérer les capteurs par leur bruit, et place la source forte 2,5 fois moins précisément. La descente, au contraire, se dégrade jusqu'à 0,99, autant que de ne rien annoncer.
+
+*Avec la grille, la descente manque presque tout* (@fig:ot-deux-sources c). Son critère non pondéré présente un pic sur chaque capteur ; elle s'arrête dans un minimum local, loin des sources, et manque 97 % du plutonium, comme Gauss–Newton parti du même point. ML + BIC est exact quel que soit $x$ (score moyen inférieur à 0,005), le Frank–Wolfe presque (0,01).
+
+#block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
+  *Conclusion.* La méthode de l'industriel ne fonctionne pas dès deux sources, à cause du conditionnement du problème et de son critère non pondéré. ML + BIC est la seule méthode à la fois exacte sans bruit, la plus précise avec bruit et insensible au rapport d'intensité. Nous comparons maintenant nos trois méthodes, qui estiment elles-mêmes le nombre de sources, au-delà de deux sources.
+]
+
+== Plus de deux sources : comparaison de nos trois méthodes
+
+#block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
+  *À retenir.*
+  + *Sur le cercle seul, dès quatre sources, toutes les méthodes font pire que de ne rien annoncer* : elles trouvent la bonne quantité totale d'intensité, mais la placent au mauvais endroit.
+  + *Avec la grille, ML + BIC est quasi parfait* jusqu'à dix sources ; le Frank–Wolfe suit, mais se dégrade avec le nombre de sources et le bruit.
+  + Le bruit et la source centrale dégradent toutes les méthodes de la même façon : c'est la disposition des capteurs qui décide du résultat.
+]
+
+*Le test.* On fait varier un paramètre à la fois autour du cadre du projet : le nombre de sources ($N = 2$ à 10), le bruit et l'intensité de la source centrale. Les positions sont tirées au hasard dans le hangar, les intensités aussi (somme $S = 100$) : beaucoup de sources sont donc faibles, et la nouvelle mesure les pèse selon leur intensité.
+
+#figure(
+  image("images/fig_ot_nsources.png", width: 100%),
+  caption: [Plus de deux sources, 100 tirages par point. (a) Score de transport moyen selon le nombre de sources, cadre du projet ($sigma = 10^(-3)$, $I_c = 50 S$). (b) Décomposition du score à $N = 4$ et $N = 10$ : plutonium manqué, intensité en trop et déplacement. (c) Score selon le bruit, $N = 10$. (d) Score selon l'intensité de la source centrale, $N = 4$. Traits pleins : cercle ; pointillés : cercle + grille ; pointillés fins : score d'une reconstruction vide.],
+) <fig:ot-nsources>
+
+#[
+#set text(size: 9pt)
+#figure(
+  table(
+    columns: (auto, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr),
+    align: (left, center, center, center, center, center, center),
+    stroke: none, inset: 4pt,
+    table.hline(),
+    table.header(
+      [], table.cell(colspan: 3)[*Cercle*], table.cell(colspan: 3)[*Cercle + grille*],
+      [*Méthode*], [$N = 2$], [$N = 4$], [$N = 10$], [$N = 2$], [$N = 4$], [$N = 10$],
+    ),
+    table.hline(stroke: 0.5pt),
+    [*ML + BIC*], [*0,47*], [*1,04*], [*1,60*], [*0,00*], [*0,01*], [*0,02*],
+    [Frank–Wolfe], [0,97], [1,42], [1,83], [0,01], [0,03], [0,13],
+    [Prony (cercle seul)], [1,14], [1,42], [1,80], [1,14], [1,42], [1,80],
+    table.hline(),
+  ),
+  caption: [Score de transport moyen ($R = 0","25$ ; 0 : parfait, 1 : rien annoncé) dans le cadre du projet ($sigma = 10^(-3)$, $I_c = 50 S$), 100 tirages par case.],
+) <tab:ot-nsources>
+]
+
+*Sur le cercle, dès quatre sources, toutes les méthodes font pire que de ne rien annoncer* (@tab:ot-nsources). Le score dépasse 1 pour les trois méthodes, et ML + BIC, la moins mauvaise, y passe dans la moitié des tirages. La décomposition (@fig:ot-nsources b) dit pourquoi : le plutonium manqué et l'intensité en trop sont presque égaux. Les méthodes retrouvent la bonne quantité totale d'intensité, mais la placent à plus de 0,5 des vraies sources, si bien qu'elle est comptée deux fois. Le cercle ne voit pas assez bien l'intérieur du hangar pour séparer plus de deux sources.
+
+*Avec la grille, ML + BIC est quasi parfait* (@fig:ot-nsources a). Son score reste sous 0,02 jusqu'à dix sources : il ne manque presque pas de plutonium, n'en invente pas, et place l'intensité à quelques millièmes près. Le Frank–Wolfe suit de près à quatre sources (0,03), mais son score monte à 0,13 à dix sources : il annonce des sources parasites, qui portent de l'intensité en trop, et il place l'intensité quatre fois moins précisément que ML + BIC.
+
+*Le bruit et la source centrale agissent de la même façon* (@fig:ot-nsources c, d). Le bruit de chaque capteur est proportionnel au signal qu'il reçoit, et ce signal est dominé par la source centrale : multiplier son intensité par dix revient à peu près à multiplier le bruit par dix. Avec la grille, ML + BIC résiste (0,14 à $sigma = 10^(-2)$ et $N = 10$), alors que le Frank–Wolfe décroche (0,51). Sur le cercle, il faut supprimer la source centrale pour que ML + BIC retrouve quatre sources correctement (score 0,26) ; une source centrale de seulement dix fois l'intensité des autres suffit à faire monter le score à 0,69.
+
+*Ce que change la nouvelle mesure.* Une source faible manquée ne coûte plus que sa part de l'intensité totale, et une source annoncée en trop coûte son intensité. Le classement des méthodes ne change pas, et il ne dépend pas du choix de $R$ : nous l'avons vérifié pour $R = 0","05$ et $R = 1$. En revanche, la mesure dit plus clairement ce que vaut une reconstruction pour l'opérateur : sur le cercle, au-delà de deux sources, la carte proposée ferait nettoyer les mauvais endroits ; avec la grille, elle indique presque exactement où se trouve le plutonium.
+
+*Le temps de calcul n'est pas un obstacle.* Prony répond en une milliseconde, ML + BIC en au plus une dizaine de secondes avec la grille et dix sources, le Frank–Wolfe en deux fois moins : c'est négligeable devant la durée d'une campagne de mesures.
+
+== Conclusion des résultats <sec:conclusion-resultats>
+
+#block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
+  *ML + BIC est la meilleure méthode, dans tous les cas étudiés.* Il obtient le score le plus faible pour deux sources comme pour dix, avec et sans bruit, sur le cercle comme avec la grille, et il est quasi parfait dès que des capteurs sont placés dans le hangar.
+]
+
+*Pourquoi ML + BIC.* Trois ingrédients expliquent sa supériorité.
+- *Il pondère chaque capteur par son bruit.* Le bruit d'un capteur est proportionnel au signal qu'il reçoit : un capteur proche d'une source ou de la source centrale est moins fiable. Gauss–Newton, qui ajuste le même modèle sans cette pondération, est 2,5 fois moins précis à deux sources, et la descente non pondérée se perd dans les pics du critère dès qu'on ajoute une grille.
+- *Il choisit le nombre de sources sans réglage.* Le critère BIC n'ajoute une source que si elle explique assez de signal par rapport au bruit. Le Frank–Wolfe doit, lui, régler la pénalité $lambda$, ce qui laisse passer de petites sources parasites et le rend fragile quand le bruit augmente.
+- *Il part d'un bon point.* Chaque nouvelle source est placée là où le résidu ressemble le plus à une source, avant d'être ajustée : on évite les minima locaux où s'arrête la descente.
+Son seul défaut est le temps de calcul, de l'ordre de la dizaine de secondes, sans conséquence pour l'application.
+
+*Le classement des autres méthodes.*
+- *Le Frank–Wolfe* est un bon second avec la grille, deux fois plus rapide, mais il se dégrade quand le nombre de sources ou le bruit augmente.
+- *Prony* répond instantanément, mais n'utilise que les capteurs du cercle et ne vaut que comme point de départ.
+- *La descente de l'industriel* échoue dès deux sources, même sans bruit et en connaissant leur nombre.
+
+*Remarques.*
+- *Prony n'est pas toujours exact sans bruit, alors que la théorie le garantit.* Le coupable est son seuil de rang, réglé pour le bruit (0,5 % de la plus grande valeur singulière) : il élimine une source faible comme si c'était du bruit. Un seuil adapté au niveau de bruit, plutôt que fixe, corrigerait ce défaut.
+- *Le facteur limitant est la disposition des capteurs, pas la méthode.* Avec la source centrale du projet, le cercle seul ne permet pas de dépasser deux sources : toutes les méthodes y font pire que de ne rien annoncer. Ajouter des capteurs dans le hangar change complètement le résultat.
+- *Les sources faibles comptent peu dans le score*, puisqu'il est pondéré par l'intensité : c'est voulu pour un inventaire de plutonium, mais une source faible manquée reste une source manquée. Si l'on veut aussi les compter, il faut regarder en plus le taux de détection de la partie précédente.
+
 
 = Ouverture
 
