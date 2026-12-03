@@ -47,11 +47,15 @@ if [ "${1:-}" = "--if-changed" ] && [ -z "$changes" ]; then
 fi
 
 # 0. Compilation des PDF, seulement lors d'une synchro lancée à la main (pas avec --if-changed,
-#    utilisé par le hook Stop) : chaque main.typ dont le dossier contient un .typ modifié.
+#    utilisé par le hook Stop) : chaque main.typ dont le main.pdf existe et est plus ancien qu'un
+#    .typ, .bib ou une image de son dossier (même si ces sources ont déjà été commitées par le hook).
+#    Un dossier sans main.pdf n'est pas compilé (on ne crée pas de PDF qui n'existait pas).
 if [ "${1:-}" != "--if-changed" ] && command -v typst >/dev/null 2>&1; then
-  git status --porcelain -- "$DIR" | sed 's/^...//; s/^"//; s/"$//' | grep '\.typ$' \
-    | while IFS= read -r f; do d="$(dirname "$f")"; [ -f "$d/main.typ" ] && echo "$d"; done \
-    | sort -u | while IFS= read -r d; do
+  find "$DIR" -name main.typ -not -path '*/fonts/*' | while IFS= read -r f; do
+      d="$(dirname "$f")"
+      if [ -f "$d/main.pdf" ] && [ -n "$(find "$d" \( -name '*.typ' -o -name '*.bib' -o -name '*.png' \
+           -o -name '*.svg' -o -name '*.jpg' \) -newer "$d/main.pdf" -print -quit)" ]; then echo "$d"; fi
+    done | while IFS= read -r d; do
       fp=(); [ -d "$d/fonts" ] && fp=(--font-path "$d/fonts")
       if typst compile "${fp[@]}" "$d/main.typ" "$d/main.pdf" 2>/tmp/sync-presentation.typst; then
         echo "sync-presentation : PDF recompilé ($d)"
