@@ -236,7 +236,7 @@ et un cas particulier du transport optimal non équilibré @chizat2018. Continue
   caption: [Lecture du score de transport ($R = 0","5$) sur trois reconstructions de ML + BIC. ],
 ) <fig:lecture-score>
 
-*Pistes écartées.* Le rappel avec tolérance @sage2019 ignore les fausses sources et l'erreur sous le seuil ; les métriques d'appariement de type OSPA et GOSPA @schuhmacher2008 @rahmathullah2017 combinent des termes sans unité commune et comptent une source manquée sans égard à son intensité.
+*Pistes écartées.* hi Le rappel avec tolérance @sage2019 ignore les fausses sources et l'erreur sous le seuil ; les métriques d'appariement de type OSPA et GOSPA @schuhmacher2008 @rahmathullah2017 combinent des termes sans unité commune et comptent une source manquée sans égard à son intensité.
 
 == Deux sources : la méthode de l'industriel ne fonctionne pas
 
