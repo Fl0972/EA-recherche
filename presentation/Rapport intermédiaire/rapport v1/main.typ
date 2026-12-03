@@ -19,7 +19,7 @@
 
 = Introduction
 
-La localisation de sources radioactives à partir de mesures à distance est un problème aux applications très concrètes : en médecine, elle permet par exemple de détecter des cancers à partir de traceurs radioactifs ; dans le nucléaire, elle sert à l'assainissement et au démantèlement des installations. C'est le cas du problème posé par Orano, qui a proposé ce sujet : localiser des sources de plutonium dans un hangar. Une contrainte particulière rend ce problème unique : une source massive et connue est placée au centre du hangar, et son rayonnement domine celui de toutes les autres sources.
+La localisation de sources radioactives à partir de mesures à distance est un problème aux applications très concrètes : en médecine, elle permet par exemple de détecter des cancers à partir de traceurs radioactifs ; dans le nucléaire, elle sert à l'assainissement et au démantèlement des installations. C'est le cas du problème posé par un industriel du nucléaire, qui a proposé ce sujet : localiser des sources de plutonium dans un hangar. Une contrainte particulière rend ce problème unique : une source massive et connue est placée au centre du hangar, et son rayonnement domine celui de toutes les autres sources.
 
 Nous considérons $N$ sources ponctuelles inconnues, de positions $z_1, dots, z_N$ et d'intensités $I_1, dots, I_N > 0$, observées par $K$ capteurs placés en $s_1, dots, s_K$. Le capteur $k$ mesure
 $ y_k = sum_(i=1)^N I_i / norm(s_k - z_i)^2 + I_c / norm(s_k - c)^2 + epsilon_k , $
