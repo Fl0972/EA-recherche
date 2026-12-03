@@ -142,7 +142,7 @@ Chaque source contribue par la suite géométrique $w_i u_i^n$. Comme $abs(u_i) 
 
 *Algorithme.* À partir des mesures $y_1, dots, y_K$ :
 + *Coefficients.* Calculer $c_0, dots, c_(2M-1)$ par transformée de Fourier discrète, avec $M >= N$.
-+ *Nombre de sources.* Former la matrice de Hankel $H = [c_(m+k)]_(0 <= m, k < M)$. Sans bruit, elle est de rang exactement $N$ : on compte ses valeurs singulières qui dépassent le niveau du bruit.
++ *Nombre de sources.* Former la matrice de Hankel $H = [c_(m+k)]_(0 <= m, k < M)$. Sans bruit, elle a exactement $N$ valeurs singulières non nulles, une par source. Avec du bruit, toutes deviennent non nulles : on ne compte que celles qui dépassent un *seuil*, fixé au-dessus du niveau du bruit. Nous prenons 0,5 % de la plus grande valeur singulière.
 + *Positions.* Les $u_i$ sont les racines du polynôme $p(x) = product_i (x - u_i) = x^N + sum_(k < N) a_k x^k$. Ses coefficients vérifient $c_(m+N) + sum_(k < N) a_k c_(m+k) = 0$ pour tout $m$ : on les obtient par moindres carrés sur ce système linéaire, on calcule les racines $u_i$, puis $z_i = R thin overline(u_i)$.
 + *Intensités.* Les poids $w_i$ résolvent par moindres carrés le système linéaire $c_n = sum_i w_i u_i^n$, puis $I_i = w_i (R^2 - rho_i^2)$.
 
@@ -151,7 +151,7 @@ Chaque source contribue par la suite géométrique $w_i u_i^n$. Comme $abs(u_i) 
 *Limitations.*
 - *Géométrie imposée* : la structure en suites géométriques n'existe que pour des capteurs régulièrement répartis sur un cercle et une mesure en $1 \/ r^2$. Avec d'autres capteurs (grille, hauteurs différentes) ou une physique plus réaliste, la méthode ne s'applique plus, et elle ne peut pas profiter de capteurs supplémentaires.
 - *Très sensible au bruit* : l'information sur une source décroît comme $(rho_i \/ R)^n$, alors que le bruit est le même sur tous les coefficients. Seuls les premiers coefficients sont exploitables, et il en faut environ $2N$ ; les sources proches du centre disparaissent les premières.
-- *Sources faibles perdues* : la valeur singulière associée à une source est proportionnelle à son intensité. Une source cent fois plus faible que les autres tombe sous le niveau du bruit, fixé par la source centrale, et n'est pas comptée. La source centrale, elle, ne contribue qu'à $c_0$, mais son bruit touche tous les coefficients.
+- *Sources faibles perdues, à cause du seuil* : la valeur singulière associée à une source est proportionnelle à son intensité, et elle est d'autant plus petite que la source est proche du centre (sa suite $u_i^n$ s'éteint vite) ou d'une autre source. Une source faible et éloignée du cercle passe donc sous le seuil et n'est pas comptée. Sans bruit, un seuil quasi nul suffirait et la méthode resterait exacte ; avec du bruit, le seuil doit dépasser le niveau du bruit, fixé par la source centrale, et ces sources sont perdues quel que soit le réglage. La source centrale, elle, ne contribue qu'à $c_0$, mais son bruit touche tous les coefficients.
 - *Pas de pondération par le bruit* : tous les coefficients comptent autant, alors que les capteurs proches de la source centrale sont bien plus bruités que les autres.
 
 Instantanée mais fragile, la méthode de Prony peut surtout servir de point de départ à des méthodes plus précises.
@@ -287,7 +287,7 @@ et elle appartient à la famille du transport optimal non équilibré, qui éten
 ) <tab:deux-sources>
 ]
 
-*La descente échoue même dans le cas le plus favorable* (@tab:deux-sources). Sans bruit et en connaissant le nombre de sources, elle ne réussit plus qu'un tirage sur trois dès $x = 30$, et presque jamais à $x = 300$. ML + BIC et le Frank–Wolfe réussissent dans tous les tirages. On retrouve la tendance observée par l'industriel (@fig:deux-sources d).
+*La descente échoue même dans le cas le plus favorable* (@tab:deux-sources). Sans bruit et en connaissant le nombre de sources, elle ne réussit plus qu'un tirage sur trois dès $x = 30$, et presque jamais à $x = 300$. ML + BIC et le Frank–Wolfe réussissent dans tous les tirages. On retrouve la tendance observée par l'industriel (@fig:deux-sources d). Prony décline lui aussi sans bruit (@fig:deux-sources a), mais pour une autre raison : son seuil de 0,5 %, réglé pour le bruit, écarte la source faible. Avec un seuil de $10^(-8)$, il retrouve les deux sources dans tous les tirages testés.
 
 *La cause est le conditionnement, pas le problème.* Le conditionnement est $kappa = lambda_max \/ lambda_min$, calculé sur $J^top J$, où $J$ est la jacobienne du résidu aux vraies sources : il mesure à quel point la perte est plus plate dans une direction que dans une autre. La dérivée des mesures par rapport à la position d'une source étant proportionnelle à son intensité, la source faible rend la perte environ $x^2$ fois plus plate dans sa direction : $kappa$ passe de $7 dot 10^3$ à $x = 1$ à $4 dot 10^5$ à $x = 100$ (@fig:deux-sources c). Or une descente de gradient demande de l'ordre de $kappa$ itérations : plus de la moitié s'arrêtent sur leur budget de 20 000 sans avoir convergé. Gauss–Newton, avec le même critère et le même départ mais en corrigeant la courbure, réussit presque toujours : l'échec vient de l'algorithme.
 
