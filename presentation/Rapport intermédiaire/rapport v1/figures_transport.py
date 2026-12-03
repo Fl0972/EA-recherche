@@ -1,5 +1,5 @@
 """
-Figures de la partie « Résultats » évaluée par transport optimal (score E_R normalisé, R = 5).
+Figures de la partie « Résultats » évaluée par transport optimal (score E_R normalisé, R = 0,5).
 Lit resultats/etudes/transport/tirages.csv (produit par calcul_transport.py) ; ne relance rien.
 
     images/fig_ot_deux_sources    score selon le rapport d'intensité x (sans bruit / avec bruit)
@@ -21,7 +21,7 @@ from matplotlib.patches import Patch  # noqa: E402
 
 ICI = Path(__file__).resolve().parent
 RACINE = ICI.parents[2]
-R = "5"
+R = "0.5"
 d = pd.read_csv(RACINE / "resultats" / "etudes" / "transport" / "tirages.csv")
 
 plt.rcParams.update({"font.size": 9, "axes.titlesize": 9.5, "legend.fontsize": 8, "axes.spines.top": False,
@@ -69,7 +69,7 @@ for a, (titre, s, cap) in zip(ax, cas):
     for m in ["descente", "prony", "blasso", "ml_bic", "gauss_newton"]:
         courbe(a, g[g.methode == m], "x", XS, m)
     rien(a)
-    a.set(xscale="log", title=titre, xlabel="rapport d'intensité x = I₁ / I₂", ylim=(-0.03, 1.1))
+    a.set(xscale="log", title=titre, xlabel="rapport d'intensité x = I₁ / I₂", ylim=(-0.04, 1.3))
 ax[0].set_ylabel("score de transport (moyenne)")
 h = [Line2D([], [], color=C[m], marker=M[m], label=NOM[m]) for m in ["descente", "gauss_newton", "ml_bic", "blasso", "prony"]]
 h.append(Line2D([], [], color="k", lw=0.8, ls=":", label="ne rien annoncer (score 1)"))
@@ -90,7 +90,7 @@ for m in METH:
         courbe(a, defaut[(defaut.methode == m) & (defaut.capteurs == cap)], "N", [2, 4, 6, 10], m, ls)
 rien(a)
 a.set(title="(a) Selon le nombre de sources (cadre du projet)", xlabel="nombre de sources N",
-      ylabel="score de transport (moyenne)", xticks=[2, 4, 6, 10], ylim=(-0.03, 1.1))
+      ylabel="score de transport (moyenne)", xticks=[2, 4, 6, 10], ylim=(-0.05, 1.9))
 
 a = ax[0, 1]                                   # décomposition à N = 4 et N = 10
 barres = [(cap, m) for cap in ["cercle", "grille"] for m in METH if not (cap == "grille" and m == "prony")]
@@ -107,7 +107,7 @@ for i, N in enumerate([4, 10]):
         a.text(xpos, bas + 0.03, f"N={N}", ha="center", fontsize=6.5, rotation=90)
 a.set_xticks(range(len(barres)), [f"{NOM[m]}\n{'cercle' if cap == 'cercle' else 'grille'}" for cap, m in barres],
              fontsize=7.5)
-a.set(title="(b) Décomposition du score (N = 4 à gauche, N = 10 à droite)", ylim=(0, 1.1))
+a.set(title="(b) Décomposition du score (N = 4 à gauche, N = 10 à droite)", ylim=(0, 2.0))
 a.legend(handles=[Patch(color="#5a5a5a", label="plutonium manqué"), Patch(color="#a8a8a8", label="intensité en trop"),
                   Patch(color="#dcdcdc", label="déplacement")], loc="upper right", frameon=False)
 rien(a)
@@ -123,7 +123,7 @@ for m in METH:
 rien(a)
 a.axvline(1e-3, color="gray", lw=0.8, ls="-.")
 a.set(xscale="log", title="(c) Selon le bruit (N = 10)", xlabel="bruit relatif σ",
-      ylabel="score de transport (moyenne)", ylim=(-0.03, 1.1))
+      ylabel="score de transport (moyenne)", ylim=(-0.05, 2.1))
 
 a = ax[1, 1]
 s = c[np.isclose(c.sigma, 1e-3) & (c.N == 4)]
@@ -136,7 +136,7 @@ for m in METH:
 rien(a)
 a.axvline(ics.index(50.0), color="gray", lw=0.8, ls="-.")
 a.set_xticks(range(len(ics)), [f"{v:g}" for v in ics])
-a.set(title="(d) Selon la source centrale (N = 4)", xlabel="I_c / S", ylim=(-0.03, 1.1))
+a.set(title="(d) Selon la source centrale (N = 4)", xlabel="I_c / S", ylim=(-0.05, 1.9))
 h = [Line2D([], [], color=C[m], marker=M[m], label=NOM[m]) for m in METH]
 h += [Line2D([], [], color="gray", label="cercle (64 capteurs)"), Line2D([], [], color="gray", ls="--", label="cercle + grille"),
       Line2D([], [], color="k", lw=0.8, ls=":", label="ne rien annoncer"), Line2D([], [], color="gray", lw=0.8, ls="-.", label="cadre du projet")]

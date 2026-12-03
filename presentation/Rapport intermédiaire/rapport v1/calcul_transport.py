@@ -20,7 +20,7 @@ ICI = Path(__file__).resolve().parent
 RACINE = ICI.parents[2]
 sys.path.insert(0, str(RACINE))
 
-R_LISTE = [0.05, 0.25, 1.0, 5.0]     # tolérances 2R = 0,1 ; 0,5 ; 2 ; 10
+R_LISTE = [0.05, 0.25, 0.5, 1.0, 5.0]   # tolérances 2R = 0,1 ; 0,5 ; 1 ; 2 ; 10
 CHAMPS = ["score", "deplacement", "manque", "inutile", "distance"]
 
 
