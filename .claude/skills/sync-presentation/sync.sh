@@ -46,6 +46,22 @@ if [ "${1:-}" = "--if-changed" ] && [ -z "$changes" ]; then
   exit 0
 fi
 
+# 0. Compilation des PDF, seulement lors d'une synchro lancée à la main (pas avec --if-changed,
+#    utilisé par le hook Stop) : chaque main.typ dont le dossier contient un .typ modifié.
+if [ "${1:-}" != "--if-changed" ] && command -v typst >/dev/null 2>&1; then
+  git status --porcelain -- "$DIR" | sed 's/^...//; s/^"//; s/"$//' | grep '\.typ$' \
+    | while IFS= read -r f; do d="$(dirname "$f")"; [ -f "$d/main.typ" ] && echo "$d"; done \
+    | sort -u | while IFS= read -r d; do
+      fp=(); [ -d "$d/fonts" ] && fp=(--font-path "$d/fonts")
+      if typst compile "${fp[@]}" "$d/main.typ" "$d/main.pdf" 2>/tmp/sync-presentation.typst; then
+        echo "sync-presentation : PDF recompilé ($d)"
+      else
+        err "échec de compilation de $d/main.typ :"; grep -A6 '^error' /tmp/sync-presentation.typst >&2
+      fi
+    done
+  changes="$(git status --porcelain -- "$DIR")"
+fi
+
 # 1. Commit des modifications locales de presentation/ uniquement
 if [ -n "$changes" ]; then
   git add -A -- "$DIR"

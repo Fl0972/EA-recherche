@@ -71,3 +71,54 @@ def erreur(z, I, z_est, I_est, delta: float = DELTA, seuil: float = SEUIL) -> di
             "d_moy": float(d.mean()), "r_moy": float(r.mean()), "d_max": float(d.max()),
             "n_est": int(len(np.asarray(I_est).reshape(-1))), "n_fusion": n, "N_fusion": N,
             "fausses": int(n - apparie.sum()), "d": d}
+
+
+# ---- transport optimal non équilibré (norme de Kantorovich–Rubinstein) -------------------
+R_TRANSPORT = 0.5        # coût de création / destruction d'une unité d'intensité ; tolérance 2R = 1
+
+
+def transport(z, I, z_est, I_est, R: float = R_TRANSPORT) -> dict:
+    """
+    Écart E_R entre les vraies sources μ = Σ I_k δ_{z_k} et la reconstruction μ̂ = Σ Î_j δ_{ẑ_j} :
+
+        E_R = min_{γ ≥ 0} Σ γ_kj |z_k − ẑ_j| + R (Σ I_k − Σ γ) + R (Σ Î_j − Σ γ),
+        sous Σ_j γ_kj ≤ I_k et Σ_k γ_kj ≤ Î_j.
+
+    Déplacer une unité d'intensité coûte la distance parcourue, la créer ou la détruire coûte R :
+    apparier deux sources n'est avantageux que si elles sont à moins de 2R. Comme le terme
+    constant R (Σ I + Σ Î) ne dépend pas de γ, on minimise Σ γ_kj (|z_k − ẑ_j| − 2R) : un petit
+    programme linéaire, résolu exactement. Les intensités estimées négatives sont mises à 0.
+
+    Renvoie, tout étant rapporté à R Σ I_k (0 : reconstruction parfaite ; 1 : rien trouvé) :
+        score         E_R / (R Σ I)
+        deplacement   Σ γ |z − ẑ| / (R Σ I)     (erreur de position, pondérée par l'intensité)
+        manque        (Σ I − Σ γ) / Σ I          (part du plutonium manquée)
+        inutile       (Σ Î − Σ γ) / Σ I          (intensité estimée en trop, en part de Σ I)
+        distance      Σ γ |z − ẑ| / Σ γ          (distance moyenne de la masse appariée)
+    """
+    from scipy.optimize import linprog
+
+    z = np.asarray(z, float).reshape(-1, 2)
+    I = np.clip(np.asarray(I, float).reshape(-1), 0, None)
+    ze = np.asarray(z_est, float).reshape(-1, 2)
+    Ie = np.clip(np.asarray(I_est, float).reshape(-1), 0, None)
+    S, Se = float(I.sum()), float(Ie.sum())
+    flux, depl = 0.0, 0.0
+    if len(I) and len(Ie) and S > 0 and Se > 0:
+        D = np.linalg.norm(z[:, None] - ze[None], axis=-1)          # (N, N̂)
+        utile = D < 2 * R                                           # seules paires avantageuses
+        if utile.any():
+            n, m = D.shape
+            A = np.zeros((n + m, n * m))
+            for k in range(n):
+                A[k, k * m:(k + 1) * m] = 1                         # Σ_j γ_kj ≤ I_k
+            for j in range(m):
+                A[n + j, j::m] = 1                                  # Σ_k γ_kj ≤ Î_j
+            bornes = [(0, None) if u else (0, 0) for u in utile.ravel()]
+            res = linprog((D - 2 * R).ravel(), A_ub=A, b_ub=np.r_[I, Ie], bounds=bornes,
+                          method="highs")
+            g = res.x
+            flux, depl = float(g.sum()), float(g @ D.ravel())
+    E = depl + R * (S - flux) + R * (Se - flux)
+    return {"score": E / (R * S), "deplacement": depl / (R * S), "manque": (S - flux) / S,
+            "inutile": (Se - flux) / S, "distance": depl / flux if flux > 0 else np.nan}

@@ -52,3 +52,18 @@ def test_metrique_fusion_et_detection():
     e1 = metrique.erreur(z, I, [[1.3, 1.0], [5.0, 5.0]], I, seuil=0.1)
     e5 = metrique.erreur(z, I, [[1.3, 1.0], [5.0, 5.0]], I, seuil=0.5)
     assert e1["detection"] == 0.5 and e5["detection"] == 1.0
+
+
+def test_metrique_transport():
+    """Score de transport : 0 parfait, 1 rien annoncé, source faible ratée = sa part d'intensité."""
+    from localisation.metrique import transport
+    z, I = np.array([[1.0, 1.0], [5.0, 5.0]]), np.array([60.0, 40.0])
+    assert transport(z, I, z, I)["score"] < 1e-9
+    assert np.isclose(transport(z, I, np.zeros((0, 2)), [])["score"], 1.0)
+    # une source coupée en deux morceaux proches : presque rien
+    assert transport(z, I, [[1, 1.02], [1, 0.98], [5, 5]], [30, 30, 40])["score"] < 0.05
+    # source placée au-delà de 2R : comptée manquée ET en trop
+    t = transport(z, I, [[3, 3], [5, 5]], I, R=0.25)
+    assert np.isclose(t["manque"], 0.6) and np.isclose(t["inutile"], 0.6)
+    # source faible ratée : coûte sa part d'intensité
+    assert np.isclose(transport(z, [99.0, 1.0], [[1, 1]], [99.0])["score"], 0.01)
