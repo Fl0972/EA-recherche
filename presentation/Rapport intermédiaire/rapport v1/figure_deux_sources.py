@@ -119,5 +119,4 @@ h += [Line2D([], [], color="k", marker="x", ls="none", label="Industriel (à 0,1
 fig.legend(handles=h, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.07))
 fig.tight_layout()
 fig.savefig(ICI / "images" / "fig_deux_sources_fusion.png", dpi=220)
-fig.savefig(ICI / "images" / "fig_deux_sources_fusion.pdf")
 print("images/fig_deux_sources_fusion écrite")

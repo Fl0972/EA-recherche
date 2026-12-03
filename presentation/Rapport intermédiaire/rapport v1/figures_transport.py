@@ -54,7 +54,6 @@ def rien(a):
 
 def save(fig, nom):
     fig.savefig(ICI / "images" / f"{nom}.png", dpi=220)
-    fig.savefig(ICI / "images" / f"{nom}.pdf")
     plt.close(fig)
 
 

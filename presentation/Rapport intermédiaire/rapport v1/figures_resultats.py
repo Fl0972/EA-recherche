@@ -78,7 +78,6 @@ METH = ["prony", "blasso", "ml_bic"]
 
 def save(fig, nom):
     fig.savefig(OUT / f"{nom}.png", dpi=220)
-    fig.savefig(OUT / f"{nom}.pdf")
     plt.close(fig)
 
 
