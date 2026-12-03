@@ -2,7 +2,6 @@
 Figures de la partie « Résultats » évaluée par transport optimal (score E_R normalisé, R = 0,5).
 Lit resultats/etudes/transport/tirages.csv (produit par calcul_transport.py) ; ne relance rien.
 
-    images/fig_ot_deux_sources    score selon le rapport d'intensité x (sans bruit / avec bruit)
     images/fig_ot_nsources        score selon N, décomposition, bruit, source centrale
 
     python figures_transport.py          (depuis le dossier rapport v1)
@@ -56,25 +55,6 @@ def save(fig, nom):
     fig.savefig(ICI / "images" / f"{nom}.png", dpi=220)
     plt.close(fig)
 
-
-# ---- Figure A : deux sources --------------------------------------------------------------
-ds = d[d.fichier == "deux_sources"]
-XS = [1, 3, 10, 30, 100, 300]
-cas = [("(a) Sans bruit, cercle", 0.0, "cercle"), ("(b) Avec bruit, cercle", 1e-3, "cercle"),
-       ("(c) Avec bruit, cercle + grille", 1e-3, "grille")]
-fig, ax = plt.subplots(1, 3, figsize=(11, 3.3), sharey=True)
-for a, (titre, s, cap) in zip(ax, cas):
-    g = ds[(ds.sigma == s) & (ds.capteurs == cap)]
-    for m in ["descente", "prony", "blasso", "ml_bic", "gauss_newton"]:
-        courbe(a, g[g.methode == m], "x", XS, m)
-    rien(a)
-    a.set(xscale="log", title=titre, xlabel="rapport d'intensité x = I₁ / I₂", ylim=(-0.04, 1.3))
-ax[0].set_ylabel("score de transport (moyenne)")
-h = [Line2D([], [], color=C[m], marker=M[m], label=NOM[m]) for m in ["descente", "gauss_newton", "ml_bic", "blasso", "prony"]]
-h.append(Line2D([], [], color="k", lw=0.8, ls=":", label="ne rien annoncer (score 1)"))
-fig.legend(handles=h, loc="lower center", ncol=6, frameon=False, bbox_to_anchor=(0.5, -0.1))
-fig.tight_layout()
-save(fig, "fig_ot_deux_sources")
 
 # ---- Figure B : plus de deux sources -------------------------------------------------------
 c = d[d.fichier == "comparaison"]

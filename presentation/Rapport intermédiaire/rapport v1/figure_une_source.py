@@ -89,7 +89,7 @@ for a, cap, cle, titre in [(ax[0], "cercle", "score", "(a) Score, cercle seul"),
     a.axhline(1, color="k", lw=0.8, ls=":")
     a.axvline(XS.index(50.0), color="gray", lw=0.8, ls="-.")
     a.set_xticks(XPOS, [f"{x:g}" for x in XS])
-    a.set(title=titre, xlabel="x = I_c / I (source centrale / source cherchée)", ylim=(-0.04, 1.35))
+    a.set(title=titre, xlabel="x = I_c / I (source centrale / source cherchée)", ylim=(-0.04, 1.65))
 ax[0].set_ylabel("moyenne sur 100 tirages")
 h = [Line2D([], [], color=C[m], marker=M[m], label=NOM[m]) for m in METH]
 h += [Line2D([], [], color="k", lw=0.8, ls=":", label="ne rien annoncer (score 1)"),
