@@ -241,16 +241,6 @@ C'est un cas particulier du transport optimal non équilibré. Continue en posit
 
 == Deux sources : test des limites de nos modeles. 
 
-*Un exemple pour lire le score* (@fig:ot-exemple). On reprend le tirage à six sources de la partie précédente. Avec la grille (b), ML + BIC et le Frank–Wolfe placent chaque source dans son cercle de tolérance, avec la bonne intensité : leur score est presque nul. Avec le cercle seul (a), les trois méthodes retrouvent la plupart des petites sources, mais confondent les deux sources du centre (45 et 23) en une seule, d'intensité 70 à 85. ML + BIC la place à 0,9 de la source 45 : cette intensité est appariée mais déplacée, et la source 23 est manquée (score 1,39). Le Frank–Wolfe et Prony la placent à plus de 1 : rien n'est apparié, l'intensité est comptée deux fois, comme plutonium manqué et comme nettoyage inutile, et le score dépasse 1,7. Les trois méthodes font ici pire que de ne rien annoncer, alors que l'ancienne mesure leur accordait trois sources détectées sur six.
-
-#figure(
-  image("images/fig_ot_exemple.png", width: 88%),
-  caption: [Le tirage à $N = 6$ de la @fig:lecture-score, évalué par le score de transport ($R = 0","5$). Cercles noirs : vraies sources (nombres : intensités) ; pointillés : tolérance du score, de rayon $2R = 1$ ; symboles colorés : sources estimées (aire proportionnelle à l'intensité). Sous chaque panneau : score de chaque méthode (0 : parfait, 1 : rien annoncé).],
-) <fig:ot-exemple>
-
-== Une source faible à côté de la source centrale
-
-#highlight[claude est un sgeg il prenais 2 source en plsu de la source centrale on ne veux pas ca du coup faire mef a bien dire que l'on veux une seule source cherchée et pas deux \@flo bien expliqer prony car avec cette mesure il sembrais que ca marche moins bein que la descente]
 #block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
   *À retenir.* La difficulté grandit avec le rapport $x$ entre la source centrale et la source cherchée. Sur le cercle seul, ML + BIC retrouve la source à 0,03 près dans le cadre du projet ($x = 50$), mais elle se noie dans le bruit de la source centrale au-delà de $x = 300$. Avec la grille, ML + BIC est quasi parfait jusqu'à $x = 1000$, alors que la descente de l'industriel échoue dans 95 % des tirages, même sans source centrale.
 ]
