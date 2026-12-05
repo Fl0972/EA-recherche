@@ -20,7 +20,8 @@ carrés. Exact sans bruit ; très sensible au bruit (les c_n décroissent comme 
        l'inégalité de Weyl, la (N+1)-ième valeur singulière de H (signal + bruit) est sous ce
        niveau 99 fois sur 100 : le bruit seul ne crée pas de fausse source.
     3. invariance par décalage     → pôles u_i
-    4. moindres carrés Vandermonde → poids w_i
+    4. moindres carrés Vandermonde → poids w_i (colonnes normalisées ; les pôles hors du
+       disque, dus au repliement, sont écartés après ce calcul)
     5. retour aux variables physiques : x_i = c + R conj(u_i),  I_i = w_i (R² − ρ_i²)
 """
 
@@ -106,16 +107,25 @@ def prony_circle(y: np.ndarray, sensors: Cercle, n_sources: int | None = None,
     Us = U[:, :N]
     u = np.linalg.eigvals(np.linalg.pinv(Us[:-1]) @ Us[1:])
 
-    # 4. Poids w_i : c_n = Σ_i w_i u_i^n par moindres carrés
+    # 4. Poids w_i : c_n = Σ_i w_i u_i^n par moindres carrés. Les pôles hors du disque
+    #    (|u| > 1) viennent du repliement dû au nombre fini de capteurs : on les garde ici,
+    #    car ils absorbent ce repliement, et on ne les écarte qu'à l'étape 5. Leurs colonnes
+    #    u^n peuvent atteindre 10^15 : on normalise chaque colonne, sinon celles des vraies
+    #    sources paraissent nulles à la précision machine et leurs poids sont mis à 0.
     V = u[None, :] ** np.arange(L + 1)[:, None]
-    w = np.linalg.lstsq(V, c, rcond=None)[0].real
+    norme = np.linalg.norm(V, axis=0)
+    w = (np.linalg.lstsq(V / norme, c, rcond=None)[0] / norme).real
+    dedans = np.abs(u) < 1
+    u, w = u[dedans], w[dedans]
+    if len(u) == 0:
+        return np.zeros((0, 2)), np.zeros(0)
 
     # 5. Retour aux positions et intensités
     z = np.conj(u) * sensors.radius
     intensities = w * (sensors.radius**2 - np.abs(z) ** 2)
     positions = sensors.center + np.stack([z.real, z.imag], axis=-1)
 
-    keep = (np.abs(u) < 1) & (intensities > 1e-9 * np.abs(intensities).max())
+    keep = intensities > 1e-9 * np.abs(intensities).max()
     return positions[keep], intensities[keep]
 
 
