@@ -95,6 +95,7 @@ def transport(z, I, z_est, I_est, R: float = R_TRANSPORT) -> dict:
         manque        (Σ I − Σ γ) / Σ I          (part du plutonium manquée)
         inutile       (Σ Î − Σ γ) / Σ I          (intensité estimée en trop, en part de Σ I)
         distance      Σ γ |z − ẑ| / Σ γ          (distance moyenne de la masse appariée)
+        plan          γ, matrice (N, N̂) de l'intensité appariée entre vraies sources et estimées
     """
     from scipy.optimize import linprog
 
@@ -104,6 +105,7 @@ def transport(z, I, z_est, I_est, R: float = R_TRANSPORT) -> dict:
     Ie = np.clip(np.asarray(I_est, float).reshape(-1), 0, None)
     S, Se = float(I.sum()), float(Ie.sum())
     flux, depl = 0.0, 0.0
+    gamma = np.zeros((len(I), len(Ie)))
     if len(I) and len(Ie) and S > 0 and Se > 0:
         D = np.linalg.norm(z[:, None] - ze[None], axis=-1)          # (N, N̂)
         utile = D < 2 * R                                           # seules paires avantageuses
@@ -119,6 +121,8 @@ def transport(z, I, z_est, I_est, R: float = R_TRANSPORT) -> dict:
                           method="highs")
             g = res.x
             flux, depl = float(g.sum()), float(g @ D.ravel())
+            gamma = g.reshape(n, m)
     E = depl + R * (S - flux) + R * (Se - flux)
     return {"score": E / (R * S), "deplacement": depl / (R * S), "manque": (S - flux) / S,
-            "inutile": (Se - flux) / S, "distance": depl / flux if flux > 0 else np.nan}
+            "inutile": (Se - flux) / S, "distance": depl / flux if flux > 0 else np.nan,
+            "plan": gamma}
