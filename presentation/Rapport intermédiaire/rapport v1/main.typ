@@ -91,7 +91,7 @@ $ Phi_theta (s_k) = sum_(i=1)^N I_i thin phi(s_k, z_i) . $ <eq:modele>
 
 *Bruit.* Un capteur compte les particules qu'il reçoit : sa mesure suit une loi de Poisson, dont la variance est égale à la moyenne. Pour des comptages élevés, on l'approche par une loi gaussienne : la mesure brute du capteur $k$, avant soustraction de la source centrale, vaut
 $ y_k^"brut" = Phi_k + sigma sqrt(Phi_k) thin epsilon_k , $ <eq:bruit>
-où $Phi_k$ est le signal total reçu par le capteur, source centrale comprise, les $epsilon_k$ sont des variables gaussiennes centrées réduites indépendantes, et $sigma = 1 \/ sqrt(T)$ est fixé par le temps de mesure $T$ ($sigma = 0","1$ dans nos tests). Ce sont les variances des sources qui s'additionnent : le bruit croît comme la racine du signal reçu, et non comme la somme des racines des intensités. On retire le signal connu de la source centrale, mais pas son bruit : la mesure exploitée $y_k$ a un écart type $sigma_k = sigma sqrt(y_k^"brut")$, dominé par la source centrale dès qu'elle est intense.
+où $Phi_k$ est le signal total reçu par le capteur, source centrale comprise, les $epsilon_k$ sont des variables gaussiennes centrées réduites indépendantes, et $sigma = 1 \/ sqrt(T)$ est fixé par le temps de mesure $T$. Dans le cadre du projet, nous prenons $sigma = 0","01$ : un capteur du cercle compte alors environ $4 dot 10^5$ coups venant de la source centrale, soit un bruit relatif de 0,16 %. Ce sont les variances des sources qui s'additionnent : le bruit croît comme la racine du signal reçu, et non comme la somme des racines des intensités. On retire le signal connu de la source centrale, mais pas son bruit : la mesure exploitée $y_k$ a un écart type $sigma_k = sigma sqrt(y_k^"brut")$, dominé par la source centrale dès qu'elle est intense.
 
 *Problème inverse.* Il s'agit d'estimer le nombre de sources $N$ et les paramètres $theta$ à partir des seules mesures $y_1, dots, y_K$. Pour un nombre de sources fixé, on cherche les sources qui expliquent le mieux les mesures, c'est-à-dire qui minimisent l'écart entre mesures et modèle :
 
@@ -216,7 +216,7 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
 
 #block(fill: luma(248), stroke: 0.4pt + luma(200), inset: 10pt, radius: 4pt, width: 100%)[
   *Protocole commun.*
-  - Sauf mention contraire, on se place dans le cadre du projet décrit en @sec:cadre : bruit $sigma = 10^(-3)$ et source centrale $I_c = 50 S$.
+  - Sauf mention contraire, on se place dans le cadre du projet décrit en @sec:cadre : bruit de Poisson $sigma = 0","01$ (@eq:bruit) et source centrale $I_c = 50 S$.
   - Chaque cas est testé sur *100 tirages*, identiques pour toutes les méthodes. Les figures donnent les intervalles de confiance à 95 %.
   - Les sources estimées à moins de 0,1 l'une de l'autre sont regroupées en une seule.
   - Tout nos resulats seront presentés avec la méthode de mesure donné dans @sec:mesure.

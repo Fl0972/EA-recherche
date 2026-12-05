@@ -1,19 +1,19 @@
 """
 Partie 4.2 « Deux sources » : une source inconnue (I = S = 100) à côté de la source centrale,
 connue (position et intensité) et x fois plus intense (I_c = x S, x = 0 à 1000).
-Bruit de Poisson (§ 3.1) : y_k = Φ_k + σ √Φ_k ε_k, σ = 0 (sans bruit) ou 0,1 ; cercle seul ou
+Bruit de Poisson (§ 3.1) : y_k = Φ_k + σ √Φ_k ε_k, σ = 0 (sans bruit), 0,01 (cadre du projet) ou 0,1 ; cercle seul ou
 cercle + grille ; 100 tirages. Le score de transport (R = 0,5) ne porte que sur la source cherchée.
 
 Calcul des reconstructions (depuis la racine du dépôt, ~20 min avec 3 processus) :
     python main_test.py --methodes descente gauss_newton ml_bic blasso prony --N 1 \
-        --ic 0 1 10 30 50 100 300 1000 --sigma 0 0.1 --capteurs cercle grille --tirages 100 \
+        --ic 0 1 10 30 50 100 300 1000 --sigma 0 0.01 0.1 --capteurs cercle grille --tirages 100 \
         --nom une_source_poisson --processus 3
     puis copie de resultats/tests/une_source_poisson/sources.jsonl vers
     resultats/sources/une_source_poisson.jsonl
 
 Ce script (depuis le dossier rapport v1) :
     resultats/etudes/une_source/tirages.csv     score et décomposition de chaque reconstruction
-    images/fig_ot_une_source.png                (a) sans bruit ; (b), (c) score selon x, σ = 0,1
+    images/fig_ot_une_source.png                (a) sans bruit ; (b), (c) score selon x, σ = 0,01
 """
 
 import csv
@@ -35,7 +35,7 @@ sys.path.insert(0, str(RACINE))
 from localisation.metrique import transport  # noqa: E402
 
 R = 0.5
-SIGMA = 0.1
+SIGMA = 0.01
 CHAMPS = ["score", "deplacement", "manque", "inutile", "distance"]
 METH = ["descente", "gauss_newton", "prony", "blasso", "ml_bic"]
 C = {"descente": "#e0a100", "gauss_newton": "#6a4fd6", "ml_bic": "#e2583e", "blasso": "#169f78", "prony": "#2a6fdb"}
