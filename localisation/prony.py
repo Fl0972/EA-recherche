@@ -27,7 +27,13 @@ import numpy as np
 
 from . import probleme as P
 
-RANK_TOL = 0.005          # seuil de rang du projet (≈ 5 σ)
+RANK_FACTEUR = 5.0        # seuil de rang = 5 σ (σ : bruit relatif) ; 0,005 dans le cadre du projet
+RANK_PLANCHER = 1e-8      # sans bruit : seuil quasi nul, la méthode est alors exacte
+
+
+def seuil_rang(sigma: float) -> float:
+    """Seuil relatif de rang adapté au bruit : max(5 σ, 1e-8)."""
+    return max(RANK_FACTEUR * float(sigma), RANK_PLANCHER)
 
 
 @dataclass(frozen=True)
@@ -89,7 +95,7 @@ def prony_circle(y: np.ndarray, sensors: Cercle, n_sources: int | None = None,
 
 
 def estimer(sit: P.Situation) -> dict:
-    """Prony sur les 64 capteurs du cercle (seuil de rang RANK_TOL), N estimé."""
+    """Prony sur les 64 capteurs du cercle (seuil de rang max(5 σ, 1e-8)), N estimé."""
     cercle = Cercle(P.CENTRE, P.RAYON, P.N_CERCLE, 0.0)
-    z, I = prony_circle(sit.m[:P.N_CERCLE], cercle, rank_tol=RANK_TOL)
+    z, I = prony_circle(sit.m[:P.N_CERCLE], cercle, rank_tol=seuil_rang(sit.sigma))
     return {"z": np.asarray(z, float).reshape(-1, 2), "I": np.asarray(I, float)}

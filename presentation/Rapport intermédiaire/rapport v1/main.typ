@@ -89,7 +89,18 @@ $ phi(s, z) = 1 / norm(s - z)^2 . $
 Les contributions des sources s'additionnent, si bien que, une fois retirée la contribution connue de la source centrale, le capteur $k$ mesure en l'absence de bruit
 $ Phi_theta (s_k) = sum_(i=1)^N I_i thin phi(s_k, z_i) . $ <eq:modele>
 
-*Bruit.* Les mesures sont entachées d'un bruit relatif que l'on suppose gaussien : la mesure brute du capteur $k$, avant soustraction de la source centrale, vaut $y_k^"brut" (1 + sigma epsilon_k)$, où les $epsilon_k$ sont des variables gaussiennes centrées réduites indépendantes et $sigma in [10^(-4), 10^(-2)]$ est le niveau de bruit relatif. La mesure exploitée $y_k$ est donc affectée d'un bruit d'écart type $sigma_k = sigma thin y_k^"brut"$. 
+*Bruit.* Les mesures sont entachées d'un bruit relatif que l'on suppose gaussien : la mesure brute du capteur $k$, avant soustraction de la source centrale, vaut $y_k^"brut" (1 + sigma epsilon_k)$, où les $epsilon_k$ sont des variables gaussiennes centrées réduites indépendantes et $sigma in [10^(-4), 10^(-2)]$ est le niveau de bruit relatif. La mesure exploitée $y_k$ est donc affectée d'un bruit d'écart type $sigma_k = sigma thin y_k^"brut"$.
+
+*Où est le bruit ?* La mesure brute est dominée par la source centrale, si bien que $sigma_k approx sigma I_c \/ norm(s_k - c)^2$ : le bruit est concentré près du centre du hangar (@fig:bruit-carte a). Une source d'intensité $I$ en $z$ envoie au capteur $k$ le signal $I \/ norm(s_k - z)^2$, d'où le rapport signal sur bruit
+$ "RSB"_k approx I / (sigma I_c) dot norm(s_k - c)^2 / norm(s_k - z)^2 . $
+On en tire trois conséquences. Seul le produit $sigma I_c$ compte : multiplier la source centrale par dix revient à multiplier le bruit par dix. Un capteur est d'autant plus utile qu'il est loin du centre et près de la source cherchée. Enfin, dans le cadre du projet, $I \/ (sigma I_c) = 20 \/ N$ pour une source d'intensité moyenne $S \/ N$ : à $N = 10$, chaque source n'émerge du bruit que d'un facteur 2 sur un capteur du cercle aussi éloigné d'elle que du centre.
+
+#figure(
+  image("images/fig_bruit_carte.png", width: 100%),
+  caption: [Où est le bruit, dans le cadre du projet ($sigma = 10^(-3)$, $I_c = 50 S$). (a) Écart type du bruit de chaque capteur (cercle et grille), dû à la source centrale (étoile). (b, c) Précision atteignable sur la position d'une source d'intensité 25 placée en chaque point du hangar (borne de Cramér–Rao, en unités du hangar ; elle est divisée par 4 pour une source d'intensité 100), avec le cercle seul puis le cercle + la grille. Aucune méthode n'intervient : c'est ce que permettent les mesures. Courbes : précision de 0,01 et 0,1.],
+) <fig:bruit-carte>
+
+La @fig:bruit-carte b, c montre ce que ce bruit permet au mieux, quelle que soit la méthode. Avec le cercle seul, une source isolée d'intensité 25 se localise au mieux à 0,13 près sur la moitié du hangar, et seulement à 0,28 près au centre, là où elle est loin de tous les capteurs et noyée dans le bruit de la source centrale. Avec la grille, un capteur est toujours proche de la source : la précision atteint le millième presque partout, sauf tout près de la source centrale. C'est ce que retrouvent les résultats : les sources manquées par le cercle sont autour du centre, et la grille les fait apparaître.
 
 *Problème inverse.* Il s'agit d'estimer le nombre de sources $N$ et les paramètres $theta$ à partir des seules mesures $y_1, dots, y_K$. Pour un nombre de sources fixé, on cherche les sources qui expliquent le mieux les mesures, c'est-à-dire qui minimisent l'écart entre mesures et modèle :
 
@@ -142,7 +153,7 @@ Chaque source contribue par la suite géométrique $w_i u_i^n$. Comme $abs(u_i) 
 
 *Algorithme.* À partir des mesures $y_1, dots, y_K$ :
 + *Coefficients.* Calculer $c_0, dots, c_(2M-1)$ par transformée de Fourier discrète, avec $M >= N$.
-+ *Nombre de sources.* Former la matrice de Hankel $H = [c_(m+k)]_(0 <= m, k < M)$. Sans bruit, elle a exactement $N$ valeurs singulières non nulles, une par source. Avec du bruit, toutes deviennent non nulles : on ne compte que celles qui dépassent un *seuil*, fixé au-dessus du niveau du bruit. Nous prenons 0,5 % de la plus grande valeur singulière.
++ *Nombre de sources.* Former la matrice de Hankel $H = [c_(m+k)]_(0 <= m, k < M)$. Sans bruit, elle a exactement $N$ valeurs singulières non nulles, une par source. Avec du bruit, toutes deviennent non nulles : on ne compte que celles qui dépassent un *seuil*, fixé au-dessus du niveau du bruit. Nous prenons comme seuil $max(5 sigma, 10^(-8))$ fois la plus grande valeur singulière : 0,5 % dans le cadre du projet ($sigma = 10^(-3)$), et un seuil quasi nul sans bruit.
 + *Positions.* Les $u_i$ sont les racines du polynôme $p(x) = product_i (x - u_i) = x^N + sum_(k < N) a_k x^k$. Ses coefficients vérifient $c_(m+N) + sum_(k < N) a_k c_(m+k) = 0$ pour tout $m$ : on les obtient par moindres carrés sur ce système linéaire, on calcule les racines $u_i$, puis $z_i = R thin overline(u_i)$.
 + *Intensités.* Les poids $w_i$ résolvent par moindres carrés le système linéaire $c_n = sum_i w_i u_i^n$, puis $I_i = w_i (R^2 - rho_i^2)$.
 
@@ -151,7 +162,7 @@ Chaque source contribue par la suite géométrique $w_i u_i^n$. Comme $abs(u_i) 
 *Limitations.*
 - *Géométrie imposée* : la structure en suites géométriques n'existe que pour des capteurs régulièrement répartis sur un cercle et une mesure en $1 \/ r^2$. Avec d'autres capteurs (grille, hauteurs différentes) ou une physique plus réaliste, la méthode ne s'applique plus, et elle ne peut pas profiter de capteurs supplémentaires.
 - *Très sensible au bruit* : l'information sur une source décroît comme $(rho_i \/ R)^n$, alors que le bruit est le même sur tous les coefficients. Seuls les premiers coefficients sont exploitables, et il en faut environ $2N$ ; les sources proches du centre disparaissent les premières.
-- *Sources faibles perdues, à cause du seuil* : la valeur singulière associée à une source est proportionnelle à son intensité, et elle est d'autant plus petite que la source est proche du centre (sa suite $u_i^n$ s'éteint vite) ou d'une autre source. Une source faible et éloignée du cercle passe donc sous le seuil et n'est pas comptée. Sans bruit, un seuil quasi nul suffirait et la méthode resterait exacte ; avec du bruit, le seuil doit dépasser le niveau du bruit, fixé par la source centrale, et ces sources sont perdues quel que soit le réglage. La source centrale, elle, ne contribue qu'à $c_0$, mais son bruit touche tous les coefficients.
+- *Sources faibles perdues, à cause du seuil* : la valeur singulière associée à une source est proportionnelle à son intensité, et elle est d'autant plus petite que la source est proche du centre (sa suite $u_i^n$ s'éteint vite) ou d'une autre source. Une source faible et éloignée du cercle passe donc sous le seuil et n'est pas comptée. Sans bruit, le seuil est quasi nul et la méthode reste exacte ; avec du bruit, le seuil doit dépasser le niveau du bruit, fixé par la source centrale, et ces sources sont perdues quel que soit le réglage. La source centrale, elle, ne contribue qu'à $c_0$, mais son bruit touche tous les coefficients.
 - *Pas de pondération par le bruit* : tous les coefficients comptent autant, alors que les capteurs proches de la source centrale sont bien plus bruités que les autres.
 
 Instantanée mais fragile, la méthode de Prony peut surtout servir de point de départ à des méthodes plus précises.
@@ -248,7 +259,7 @@ C'est un cas particulier du transport optimal non équilibré. Continue en posit
 
 #figure(
   image("images/fig_deux_sources_fusion.png", width: 100%),
-  caption: [Cas à deux sources, 100 tirages par point : part des tirages où les deux sources sont retrouvées à moins de 0,1 (en haut) ou de 0,5 (en bas), avec l'intervalle de confiance à 95 %. (a, d) Sans bruit ni source centrale (conditions de l'industriel) ; croix : résultats de l'industriel. (b, e) Avec bruit ($sigma = 10^(-3)$) et source centrale ($I_c = 50 S$), cercle seul (traits pleins) et cercle + grille (pointillés). (c) Conditionnement $kappa$ à la solution. Prony utilise partout un seuil de rang fixe de 0,5 %, réglé pour le bruit du projet : c'est lui qui fait chuter Prony sans bruit en (a) et (d).],
+  caption: [Cas à deux sources, 100 tirages par point : part des tirages où les deux sources sont retrouvées à moins de 0,1 (en haut) ou de 0,5 (en bas), avec l'intervalle de confiance à 95 %. (a, d) Sans bruit ni source centrale (conditions de l'industriel) ; croix : résultats de l'industriel. (b, e) Avec bruit ($sigma = 10^(-3)$) et source centrale ($I_c = 50 S$), cercle seul (traits pleins) et cercle + grille (pointillés). (c) Conditionnement $kappa$ à la solution. En (a) et (d), Prony, ML + BIC, le Frank–Wolfe et Gauss–Newton sont confondus à 100 %.],
 ) <fig:deux-sources>
 
 #[
@@ -269,14 +280,14 @@ C'est un cas particulier du transport optimal non équilibré. Continue en posit
     [Gauss–Newton ($N$ connu)], [100], [100], [99], [89], [35], [10], [0], [0], [0],
     [*ML + BIC*], [*100*], [*100*], [*100*], [*88*], [*36*], [*10*], [*100*], [*100*], [*96*],
     [Frank–Wolfe], [100], [100], [100], [49], [23], [4], [100], [97], [54],
-    [Prony], [98], [70], [24], [45], [23], [6], [45], [23], [6],
+    [Prony], [100], [100], [100], [45], [23], [6], [45], [23], [6],
     table.hline(),
   ),
   caption: [Part des tirages réussis (en %), les deux sources retrouvées à moins de 0,5 ; 100 tirages par case. $x$ : rapport d'intensité entre les deux sources.],
 ) <tab:deux-sources>
 ]
 
-*La descente échoue même dans le cas le plus favorable* (@tab:deux-sources). Sans bruit et en connaissant le nombre de sources, elle ne réussit plus qu'un tirage sur trois dès $x = 30$, et presque jamais à $x = 300$. ML + BIC et le Frank–Wolfe réussissent dans tous les tirages. On retrouve la tendance observée par l'industriel (@fig:deux-sources d). Prony décline lui aussi sans bruit (@fig:deux-sources a), mais pour une autre raison : son seuil de 0,5 %, réglé pour le bruit, écarte la source faible. Avec un seuil de $10^(-8)$, il retrouve les deux sources dans tous les tirages testés.
+*La descente échoue même dans le cas le plus favorable* (@tab:deux-sources). Sans bruit et en connaissant le nombre de sources, elle ne réussit plus qu'un tirage sur trois dès $x = 30$, et presque jamais à $x = 300$. ML + BIC et le Frank–Wolfe réussissent dans tous les tirages. On retrouve la tendance observée par l'industriel (@fig:deux-sources d). Prony aussi, puisque son seuil de rang devient quasi nul sans bruit : sa courbe est confondue avec celles de nos autres méthodes.
 
 *La cause est le conditionnement, pas le problème.* Le conditionnement est $kappa = lambda_max \/ lambda_min$, calculé sur $J^top J$, où $J$ est la jacobienne du résidu aux vraies sources : il mesure à quel point la perte est plus plate dans une direction que dans une autre. La dérivée des mesures par rapport à la position d'une source étant proportionnelle à son intensité, la source faible rend la perte environ $x^2$ fois plus plate dans sa direction : $kappa$ passe de $7 dot 10^3$ à $x = 1$ à $4 dot 10^5$ à $x = 100$ (@fig:deux-sources c). Or une descente de gradient demande de l'ordre de $kappa$ itérations : plus de la moitié s'arrêtent sur leur budget de 20 000 sans avoir convergé. Gauss–Newton, avec le même critère et le même départ mais en corrigeant la courbure, réussit presque toujours : l'échec vient de l'algorithme.
 
@@ -487,7 +498,7 @@ Son seul défaut est le temps de calcul, de l'ordre de la dizaine de secondes, s
 - *La descente de l'industriel* est moins précise que nos méthodes sur le cercle, et échoue avec la grille, même pour une seule source et sans source centrale.
 
 *Remarques.*
-- *Prony n'est pas toujours exact sans bruit, alors que la théorie le garantit.* Le coupable est son seuil de rang, réglé pour le bruit (0,5 % de la plus grande valeur singulière) : il élimine une source faible comme si c'était du bruit. Un seuil adapté au niveau de bruit, plutôt que fixe, corrigerait ce défaut.
+- *Le seuil de rang de Prony doit suivre le bruit.* Avec un seuil fixe de 0,5 %, Prony écartait une source faible même sans bruit, comme si c'était du bruit. Avec un seuil de $max(5 sigma, 10^(-8))$, il est exact sans bruit, comme le prévoit la théorie, et inchangé dans le cadre du projet. Ce réglage reste perfectible à faible bruit : le bruit des coefficients de Fourier vient surtout de la source centrale, et pas seulement de $sigma$. Un seuil calculé à partir du bruit de chaque capteur serait plus juste.
 - *Le facteur limitant est la disposition des capteurs, pas la méthode.* Avec la source centrale du projet, le cercle seul ne permet pas de dépasser deux sources : au-delà, toutes les méthodes y font pire que de ne rien annoncer. Ajouter des capteurs dans le hangar change complètement le résultat.
 - *Les sources faibles comptent peu dans le score*, puisqu'il est pondéré par l'intensité : c'est voulu pour un inventaire de plutonium, mais une source faible manquée reste une source manquée. Si l'on veut aussi les compter, il faut regarder en plus le taux de détection de la partie précédente.
 

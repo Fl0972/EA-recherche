@@ -34,7 +34,7 @@
  "axe": "sigma",
  "nom": "bruit",
  "sources": "resultats/sources/comparaison.jsonl",
- "processus": 7,
+ "processus": 15,
  "timeout": 300.0,
  "relancer_timeouts": false,
  "seuil": 0.1,
