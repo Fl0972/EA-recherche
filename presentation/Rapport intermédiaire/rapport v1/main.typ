@@ -217,8 +217,7 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
   - Sauf mention contraire, on se place dans le cadre du projet décrit en @sec:cadre : bruit $sigma = 10^(-3)$ et source centrale $I_c = 50 S$.
   - Chaque cas est testé sur *100 tirages*, identiques pour toutes les méthodes. Les figures donnent les intervalles de confiance à 95 %.
   - Les sources estimées à moins de 0,1 l'une de l'autre sont regroupées en une seule.
-  - Une vraie source $z_i$ est *détectée* si la source estimée qui lui est appariée est à une distance $d_i < 0","5$. On mesure la part $tau$ des sources détectées et l'*erreur de position* $e$, médiane des distances des sources détectées :
-  $ tau = (\# {i : d_i < 0","5}) / (100 N), quad e = op("médiane")_(d_i < 0","5) thin d_i . $ <erreur_3_sources>
+  - Tout nos resulats seront presentés avec la méthode de mesure donné dans @sec:mesure.
   - Calculs sur un processeur Intel Core i5-10210U (4 cœurs), environ 3 h 30 au total.
 ]
 == Méthodes de mesure <sec:mesure>
