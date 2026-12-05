@@ -223,20 +223,20 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
 ]
 == Méthodes de mesure <sec:mesure>
 
-*Idée de départ.* Pour comparer les méthodes sur données simulées, il faut mesurer l'écart entre la reconstruction et les vraies sources en des termes utiles à l'opérateur : le plutonium manqué et les zones nettoyées pour rien. Les mesures de recouvrement (indices de Dice, de Jaccard) sont du « tout ou rien » : elles ne distinguent pas une erreur de quelques centimètres d'une erreur de plusieurs mètres @taha2015. Nous introduisons donc une mesure continue.
+*Idée de départ.* Pour comparer les méthodes sur données simulées, il faut mesurer l'écart entre la reconstruction et les vraies sources en des termes utiles à l'opérateur : le plutonium manqué et les zones nettoyées pour rien. Les mesures de recouvrement (indices de Dice, de Jaccard) sont du « tout ou rien » : elles ne distinguent pas une erreur de quelques centimètres d'une erreur de plusieurs mètres. Nous introduisons donc une mesure continue.
 
 *Transport optimal non équilibré.* On représente les vraies sources et la reconstruction par deux mesures discrètes, $mu = sum_(k=1)^N I_k delta_(z_k)$ et $hat(mu) = sum_(j=1)^(hat(N)) hat(I)_j delta_(hat(z)_j)$, avec éventuellement $hat(N) != N$, et l'on pose
 $ E_R (mu, hat(mu)) = min_(gamma >= 0) underbrace(sum_(k, j) gamma_(k j) abs(z_k - hat(z)_j), "déplacement") + R underbrace((sum_k I_k - sum_(k, j) gamma_(k j)), "plutonium manqué") + R underbrace((sum_j hat(I)_j - sum_(k, j) gamma_(k j)), "nettoyage inutile") $
 sous les contraintes $sum_j gamma_(k j) <= I_k$ et $sum_k gamma_(k j) <= hat(I)_j$. Le plan $gamma$ apparie l'intensité vraie et l'intensité estimée : déplacer une unité coûte la distance parcourue, la créer ou la détruire coûte $R$, si bien que deux sources ne sont appariées qu'à moins de $2R$, la tolérance spatiale. $E_R$ est la norme de Kantorovich–Rubinstein de $mu - hat(mu)$ @lellmann2014, de forme duale
 $ E_R (mu, hat(mu)) = sup { integral f upright(d) (mu - hat(mu)) : abs(f) <= R, op("Lip")(f) <= 1 }, $
-et un cas particulier du transport optimal non équilibré @chizat2018. Continue en position et en intensité, elle pèse chaque erreur par l'intensité concernée. On rapporte le score $E_R \/ (R sum_k I_k)$, qui vaut 0 pour une reconstruction parfaite et 1 si l'on n'annonce rien (@fig:lecture-score) ; il se calcule exactement par un petit programme linéaire @flamary2021.
+C'est un cas particulier du transport optimal non équilibré. Continue en position et en intensité, elle pèse chaque erreur par l'intensité concernée. On rapporte le score $E_R \/ (R sum_k I_k)$, qui vaut 0 pour une reconstruction parfaite et 1 si l'on n'annonce rien (@fig:lecture-score) ; il se calcule exactement par un petit programme linéaire.
 
 #figure(
   image("images/fig_lecture_score.png", width: 100%),
-  caption: [Lecture du score de transport ($R = 0","5$) sur trois reconstructions de ML + BIC. ],
+  caption: [Lecture du score de transport ($R = 0","5$) sur trois reconstructions de ML + BIC ($sigma = 10^(-3)$, $I_c = 50 S$). Sous chaque panneau : le score et sa décomposition en plutonium manqué, intensité en trop et déplacement. (a) Toutes les sources sont retrouvées au bon endroit : score proche de 0. (b) Toutes les sources sont retrouvées, mais décalées de 0,2 en moyenne : le score vient du déplacement. (c) ML + BIC ne retrouve que quatre des dix sources et en annonce une au mauvais endroit : le score dépasse 1, une carte vide aurait fait moins de dégâts. (a) et (c) ont les mêmes sources.],
 ) <fig:lecture-score>
 
-*Pistes écartées.* hi Le rappel avec tolérance @sage2019 ignore les fausses sources et l'erreur sous le seuil ; les métriques d'appariement de type OSPA et GOSPA @schuhmacher2008 @rahmathullah2017 combinent des termes sans unité commune et comptent une source manquée sans égard à son intensité.
+*Pistes écartées.* Le taux de détection de la partie précédente ignore les fausses sources et l'erreur sous le seuil. Les mesures qui apparient les sources une à une comptent une source manquée sans égard à son intensité, ce qui ne convient pas à des quantités de plutonium.
 
 == Deux sources : la méthode de l'industriel ne fonctionne pas
 
@@ -248,7 +248,7 @@ et un cas particulier du transport optimal non équilibré @chizat2018. Continue
 
 #figure(
   image("images/fig_deux_sources_fusion.png", width: 100%),
-  caption: [Cas à deux sources, 100 tirages par point : part des tirages où les deux sources sont retrouvées à moins de 0,1 (en haut) ou de 0,5 (en bas), avec l'intervalle de confiance à 95 %. (a, d) Sans bruit ni source centrale (conditions de l'industriel) ; croix : résultats de l'industriel. (b, e) Avec bruit ($sigma = 10^(-3)$) et source centrale ($I_c = 50 S$), cercle seul (traits pleins) et cercle + grille (pointillés). (c) Conditionnement $kappa$ à la solution.],
+  caption: [Cas à deux sources, 100 tirages par point : part des tirages où les deux sources sont retrouvées à moins de 0,1 (en haut) ou de 0,5 (en bas), avec l'intervalle de confiance à 95 %. (a, d) Sans bruit ni source centrale (conditions de l'industriel) ; croix : résultats de l'industriel. (b, e) Avec bruit ($sigma = 10^(-3)$) et source centrale ($I_c = 50 S$), cercle seul (traits pleins) et cercle + grille (pointillés). (c) Conditionnement $kappa$ à la solution. Prony utilise partout un seuil de rang fixe de 0,5 %, réglé pour le bruit du projet : c'est lui qui fait chuter Prony sans bruit en (a) et (d).],
 ) <fig:deux-sources>
 
 #[
