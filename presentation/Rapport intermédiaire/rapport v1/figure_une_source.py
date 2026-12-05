@@ -11,7 +11,7 @@ Calcul des reconstructions (depuis la racine du dépôt, ~20 min avec 3 processu
 
 Ce script (depuis le dossier rapport v1) :
     resultats/etudes/une_source/tirages.csv     score et décomposition de chaque reconstruction
-    images/fig_ot_une_source.png                (a) sans bruit ; (b), (c) score selon x, cadre du projet
+    images/fig_ot_une_source.png                (a) sans bruit ; (b), (c) score selon x, σ = 1,6·10⁻³ et 1,6·10⁻²
 """
 
 import csv
@@ -35,6 +35,7 @@ from localisation.metrique import transport  # noqa: E402
 R = 0.5
 SIGMA = 0.0016
 SIGMA_TXT = "1,6·10⁻³"
+SIGMA_FORT, SIGMA_FORT_TXT = 0.016, "1,6·10⁻²"
 CHAMPS = ["score", "deplacement", "manque", "inutile", "distance"]
 METH = ["descente", "gauss_newton", "prony", "blasso", "ml_bic"]
 C = {"descente": "#e0a100", "gauss_newton": "#6a4fd6", "ml_bic": "#e2583e", "blasso": "#169f78", "prony": "#2a6fdb"}
@@ -94,29 +95,31 @@ for i, m in enumerate(METH):
         a.errorbar(xpos, moy, [[moy - lo], [hi - moy]], color="k", lw=0.8, capsize=2)
 a.axhline(1, color="k", lw=0.8, ls=":")
 a.set_xticks(range(len(METH)), [COURT[m] for m in METH], fontsize=7.5)
-a.set(title="(a) Sans bruit (tous x confondus)", ylabel="score de transport (moyenne)", ylim=(-0.04, 1.65))
+a.set(title="(a) Sans bruit (tous x confondus)", xlabel="plein : cercle seul   ·   hachuré : cercle + grille", ylabel="score de transport (moyenne)", ylim=(-0.04, 1.75))
 a.grid(axis="x", visible=False)
 
 XS = sorted(d[d.sigma == SIGMA].x.unique())
 XPOS = list(range(len(XS)))
-for a, cap, titre in [(ax[1], "cercle", f"(b) σ = {SIGMA_TXT}, cercle seul"),
-                      (ax[2], "grille", f"(c) σ = {SIGMA_TXT}, cercle + grille")]:
-    g0 = d[(d.sigma == SIGMA) & (d.capteurs == cap)]
+for a, sig, titre in [(ax[1], SIGMA, f"(b) Cadre du projet, σ = {SIGMA_TXT}"),
+                      (ax[2], SIGMA_FORT, f"(c) Mesure 100 fois plus courte, σ = {SIGMA_FORT_TXT}")]:
     for m in METH:
-        g = g0[g0.methode == m] if not (m == "prony" and cap == "grille") else d[(d.sigma == SIGMA) & (d.capteurs == "cercle") & (d.methode == m)]
-        y = np.array([moyenne_ic(g[g.x == x]["score"]) for x in XS])
-        ls = "-" if not (m == "prony" and cap == "grille") else ":"
-        a.fill_between(XPOS, y[:, 1], y[:, 2], color=C[m], alpha=0.12, lw=0)
-        a.plot(XPOS, y[:, 0], ls, marker=M[m], color=C[m])
+        for cap, ls in (("cercle", "-"), ("grille", "--")):
+            if cap == "grille" and m not in ("ml_bic", "blasso"):
+                continue                       # descente, Gauss–Newton : ≈ 1 avec la grille ; Prony : cercle seul
+            g = d[(d.sigma == sig) & (d.capteurs == cap) & (d.methode == m)]
+            y = np.array([moyenne_ic(g[g.x == x]["score"]) for x in XS])
+            a.fill_between(XPOS, y[:, 1], y[:, 2], color=C[m], alpha=0.12, lw=0)
+            a.plot(XPOS, y[:, 0], ls, marker=M[m], color=C[m], mfc=C[m] if ls == "-" else "white")
     a.axhline(1, color="k", lw=0.8, ls=":")
     a.axvline(XS.index(50.0), color="gray", lw=0.8, ls="-.")
     a.set_xticks(XPOS, [f"{x:g}" for x in XS])
-    a.set(title=titre, xlabel="x = I_c / I (source centrale / source cherchée)", ylim=(-0.04, 1.65))
+    a.set(title=titre, xlabel="x = I_c / I (source centrale / source cherchée)", ylim=(-0.04, 1.75))
 h = [Line2D([], [], color=C[m], marker=M[m], label=NOM[m]) for m in METH]
 h += [Line2D([], [], color="k", lw=0.8, ls=":", label="ne rien annoncer (score 1)"),
-      Line2D([], [], color="gray", lw=0.8, ls="-.", label="cadre du projet (x = 50)")]
-fig.legend(handles=h, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.16))
-fig.text(0.155, -0.005, "plein : cercle seul   ·   hachuré : cercle + grille", ha="center", fontsize=7.5)
+      Line2D([], [], color="gray", lw=0.8, ls="-.", label="cadre du projet (x = 50)"),
+      Line2D([], [], color="gray", label="(b), (c) traits pleins : cercle seul"),
+      Line2D([], [], color="gray", ls="--", mfc="white", label="pointillés : cercle + grille")]
+fig.legend(handles=h, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.2))
 fig.tight_layout()
 fig.savefig(ICI / "images" / "fig_ot_une_source.png", dpi=220)
 plt.close(fig)
