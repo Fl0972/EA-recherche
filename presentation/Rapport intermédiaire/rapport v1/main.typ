@@ -218,6 +218,8 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
   - Chaque cas est testé sur *100 tirages*, identiques pour toutes les méthodes. Les figures donnent les intervalles de confiance à 95 %.
   - Les sources estimées à moins de 0,1 l'une de l'autre sont regroupées en une seule.
   - Tout nos resulats seront presentés avec la méthode de mesure donné dans @sec:mesure.
+   - *Lecture du score.* 0 : reconstruction parfaite ; 1 : on n'a rien annoncé ; *au-delà de 1, la reconstruction est pire que de ne rien annoncer* : l'intensité placée à plus de 1 de sa vraie position est comptée deux fois, comme plutonium manqué et comme nettoyage inutile.
+  - Le score se décompose en trois parts : le *plutonium manqué* (part de l'intensité vraie non retrouvée), l'*intensité en trop* (intensité estimée qui ne correspond à rien, en part de l'intensité vraie) et le *déplacement* (distance moyenne de l'intensité appariée, divisée par $R$).
   - Calculs sur un processeur Intel Core i5-10210U (4 cœurs), environ 3 h 30 au total.
 ]
 == Méthodes de mesure <sec:mesure>
@@ -239,136 +241,11 @@ C'est un cas particulier du transport optimal non équilibré. Continue en posit
 
 == Deux sources : test des limites de nos modeles. 
 
-#block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
-  *À retenir.* La descente de gradient de l'industriel échoue dès deux sources, même sans bruit et en connaissant leur nombre. La cause est le conditionnement du problème, auquel la descente est sensible et pas nos méthodes.
-]
-
-*Le test.* L'industriel a testé une descente de gradient sur *deux sources*, dont l'une est $x$ fois plus intense que l'autre ($I_1 = x I_2$), en lui donnant le vrai nombre de sources. Nous avons refait ce test pour $x$ allant de 1 à 300, dans les conditions de l'industriel (sans bruit ni source centrale) puis dans le cadre du projet. Un tirage est *réussi* si les deux sources sont détectées. Le critère plus strict de l'industriel (0,1 au lieu de 0,5) donne les mêmes conclusions (@fig:deux-sources, en haut).
-
-#figure(
-  image("images/fig_deux_sources_fusion.png", width: 100%),
-  caption: [Cas à deux sources, 100 tirages par point : part des tirages où les deux sources sont retrouvées à moins de 0,1 (en haut) ou de 0,5 (en bas), avec l'intervalle de confiance à 95 %. (a, d) Sans bruit ni source centrale (conditions de l'industriel) ; croix : résultats de l'industriel. (b, e) Avec bruit ($sigma = 10^(-3)$) et source centrale ($I_c = 50 S$), cercle seul (traits pleins) et cercle + grille (pointillés). (c) Conditionnement $kappa$ à la solution. Prony utilise partout un seuil de rang fixe de 0,5 %, réglé pour le bruit du projet : c'est lui qui fait chuter Prony sans bruit en (a) et (d).],
-) <fig:deux-sources>
-
-#[
-#set text(size: 9pt)
-#figure(
-  table(
-    columns: (auto, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr),
-    align: (left, center, center, center, center, center, center, center, center, center),
-    stroke: none, inset: 4pt,
-    table.hline(),
-    table.header(
-      [], table.cell(colspan: 3)[*Conditions de l'industriel*], table.cell(colspan: 3)[*Projet, cercle*],
-      table.cell(colspan: 3)[*Projet, cercle + grille*],
-      [*Méthode*], [$x = 1$], [$30$], [$300$], [$x = 1$], [$30$], [$300$], [$x = 1$], [$30$], [$300$],
-    ),
-    table.hline(stroke: 0.5pt),
-    [Descente (industriel, $N$ connu)], [82], [33], [*2*], [78], [27], [1], [*0*], [*0*], [*0*],
-    [Gauss–Newton ($N$ connu)], [100], [100], [99], [89], [35], [10], [0], [0], [0],
-    [*ML + BIC*], [*100*], [*100*], [*100*], [*88*], [*36*], [*10*], [*100*], [*100*], [*96*],
-    [Frank–Wolfe], [100], [100], [100], [49], [23], [4], [100], [97], [54],
-    [Prony], [98], [70], [24], [45], [23], [6], [45], [23], [6],
-    table.hline(),
-  ),
-  caption: [Part des tirages réussis (en %), les deux sources retrouvées à moins de 0,5 ; 100 tirages par case. $x$ : rapport d'intensité entre les deux sources.],
-) <tab:deux-sources>
-]
-
-*La descente échoue même dans le cas le plus favorable* (@tab:deux-sources). Sans bruit et en connaissant le nombre de sources, elle ne réussit plus qu'un tirage sur trois dès $x = 30$, et presque jamais à $x = 300$. ML + BIC et le Frank–Wolfe réussissent dans tous les tirages. On retrouve la tendance observée par l'industriel (@fig:deux-sources d). Prony décline lui aussi sans bruit (@fig:deux-sources a), mais pour une autre raison : son seuil de 0,5 %, réglé pour le bruit, écarte la source faible. Avec un seuil de $10^(-8)$, il retrouve les deux sources dans tous les tirages testés.
-
-*La cause est le conditionnement, pas le problème.* Le conditionnement est $kappa = lambda_max \/ lambda_min$, calculé sur $J^top J$, où $J$ est la jacobienne du résidu aux vraies sources : il mesure à quel point la perte est plus plate dans une direction que dans une autre. La dérivée des mesures par rapport à la position d'une source étant proportionnelle à son intensité, la source faible rend la perte environ $x^2$ fois plus plate dans sa direction : $kappa$ passe de $7 dot 10^3$ à $x = 1$ à $4 dot 10^5$ à $x = 100$ (@fig:deux-sources c). Or une descente de gradient demande de l'ordre de $kappa$ itérations : plus de la moitié s'arrêtent sur leur budget de 20 000 sans avoir convergé. Gauss–Newton, avec le même critère et le même départ mais en corrigeant la courbure, réussit presque toujours : l'échec vient de l'algorithme.
-
-*Avec bruit, l'écart se creuse* (@fig:deux-sources e). Avec la grille, la descente échoue dans tous les tirages. Son critère donne le même poids à tous les capteurs, or un capteur proche d'une source reçoit un signal énorme, en $1 \/ r^2$. Dès que la source estimée passe près d'un capteur, l'écart sur ce capteur explose : le critère présente un pic sur chaque capteur de la grille, avec des creux entre eux, et la descente reste bloquée dans un de ces creux, loin des vraies sources. ML + BIC évite ce piège : il divise l'écart de chaque capteur par son niveau de bruit, ce qui efface ces pics, et il place chaque source par une recherche sur une grille de positions avant de l'ajuster. Il réussit au moins 96 % des tirages.
-
-Sur le cercle seul, toutes les méthodes réussissent moins souvent, car le bruit de la source centrale brouille les mesures. Pour savoir si c'est la méthode ou les mesures qui limitent, on compare à Gauss–Newton, à qui l'on donne le vrai nombre de sources : ML + BIC, qui doit pourtant le trouver lui-même, réussit aussi souvent que lui (88 % contre 89 % à $x = 1$, @tab:deux-sources). Il tire donc de ces mesures à peu près tout ce qu'elles contiennent : pour faire mieux, il faut d'autres capteurs, pas une autre méthode.
-
-*Les échecs de la descente ne sont pas des imprécisions.* Passer d'une tolérance de 0,1 à 0,5 ne la sauve pas quand $x$ est grand (2 % de réussite à $x = 300$ dans les deux cas) : ses sources restent loin de leur cible.
-
-== Plus de deux sources : comparaison de nos trois méthodes
-
-#block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
-  *À retenir.* 
-  + *ML + BIC est la meilleure méthode dans tous les cas*, sans réglage : il détecte le plus de sources, en particulier les plus faibles, et les localise avec une erreur proportionnelle au bruit.
-  + *Le facteur limitant est la disposition des capteurs, pas la méthode.* Sur le cercle seul, la source centrale masque au moins la moitié des sources dès 4 sources ; avec des capteurs dans le hangar, ML + BIC détecte presque toutes les sources.
-  + Le Frank–Wolfe est un bon second, deux fois plus rapide, mais moins précis et plus fragile au bruit. Prony est instantané, mais ne sert que de point de départ.
-]
-
-*Le test.* On fait varier un paramètre à la fois autour du cadre du projet : le nombre de sources ($N = 2$ à 10), le bruit et l'intensité de la source centrale. Les trois méthodes estiment elles-mêmes le nombre de sources. Prony n'utilise que les capteurs du cercle.
-
-#figure(
-  image("images/cr_exemple.png", width: 88%),
-  caption: [Un tirage à $N = 6$ dans le cadre du projet. Cercles noirs : vraies sources (nombres : intensités) ; pointillés : zone de détection de rayon 0,5 ; symboles colorés : sources estimées.],
-) <fig:exemple>
-
-
-
-#figure(
-  image("images/fig_comparaison_bruit.png", width: 100%),
-  caption: [Effet du bruit, 100 tirages par point. (a–c) Part $tau$ des sources détectées et (d–f) erreur de position $e$, en fonction du bruit $sigma$, pour $N = 4$, 6 et 10 ($I_c = 50 S$). Pour chaque vraie source détectée, on mesure la distance $d_i$ à la source estimée qui lui est appariée ; $e$ est la médiane de ces distances sur les 100 tirages, dans les unités du hangar ($10 times 20$). Traits pleins : cercle ; pointillés : cercle + grille ; trait mixte : cadre du projet.],
-) <fig:bruit>
-
-#[
-#set text(size: 9pt)
-#figure(
-  table(
-    columns: (auto, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr),
-    align: (left, center, center, center, center, center, center),
-    stroke: none, inset: 4pt,
-    table.hline(),
-    table.header(
-      [], table.cell(colspan: 2)[*Cercle : sources détectées*], table.cell(colspan: 2)[*Grille : sources détectées*],
-      table.cell(colspan: 2)[*Grille, $N = 10$*],
-      [*Méthode*], [$N = 4$], [$N = 10$], [$N = 4$], [$N = 10$], [erreur $e$], [temps],
-    ),
-    table.hline(stroke: 0.5pt),
-    [*ML + BIC*], [*50 %*], [*22 %*], [*99 %*], [*99 %*], [*$1","4 dot 10^(-3)$*], [8,6 s],
-    [Frank–Wolfe], [33 %], [17 %], [98 %], [96 %], [$5","1 dot 10^(-3)$], [4,6 s],
-    [Prony (cercle seul)], [31 %], [17 %], [31 %], [17 %], [0,16], [1,5 ms],
-    table.hline(),
-  ),
-  caption: [Cadre du projet ($sigma = 10^(-3)$, $I_c = 50 S$), 100 tirages par case. Une source est détectée à moins de 0,5 ; $e$ : erreur de position médiane des sources détectées, dans les unités du hangar ($10 times 20$) ; temps médian par tirage.],
-) <tab:comparaison>
-]
-
-*Sur le cercle, on rate au moins la moitié des sources dès $N = 4$* (@tab:comparaison). Même la meilleure méthode, ML + BIC, n'en détecte que la moitié, et moins d'une sur quatre à $N = 10$. Diviser le bruit par dix ne suffit pas : il plafonne alors aux trois quarts (@fig:bruit a–c). Les sources détectées le sont à environ 0,1 près : le cercle situe certaines sources à peu près, mais en manque beaucoup.
-
-*Avec la grille, ML + BIC détecte presque tout.* Il retrouve 99 % des sources, même à $N = 10$, avec une erreur de l'ordre de $10^(-3)$. Cette erreur est proportionnelle au bruit (@fig:bruit d–f) : c'est le comportement attendu d'un estimateur du maximum de vraisemblance.
-
-*Le Frank–Wolfe suit, mais décroche quand le bruit augmente.* À faible bruit, il détecte presque autant de sources que ML + BIC, avec une erreur environ trois fois plus grande. À $sigma = 10^(-2)$ et $N = 10$, il manque près d'une source sur trois, quand ML + BIC en retrouve encore 94 %.
-
-*La source centrale agit comme du bruit.* Le bruit de chaque capteur est proportionnel au signal qu'il reçoit, et ce signal est dominé par la source centrale : multiplier son intensité par dix revient à peu près à multiplier le bruit par dix. Sans source centrale, ML + BIC détecte 88 % des sources à $N = 4$ sur le cercle, au lieu de la moitié.
-
-#figure(
-  image("images/fig_comparaison_faibles.png", width: 100%),
-  caption: [Cadre du projet ($sigma = 10^(-3)$, $I_c = 50 S$), 100 tirages par point. (a) Part des sources détectées selon leur intensité, rapportée à l'intensité totale $S$ des sources recherchées ($N = 4$, 6 et 10, soit 2 000 sources par méthode). (b) Temps de calcul médian par tirage. Traits pleins : cercle ; pointillés : cercle + grille.],
-) <fig:faibles>
-
-*Ce sont les sources faibles qu'on rate* (@fig:faibles a). Sur le cercle, ML + BIC ne détecte que 9 % des sources qui portent moins de 2 % de l'intensité totale. Avec la grille, il en détecte 93 %, alors qu'elles sont 2 500 fois moins intenses que la source centrale.
-
-*Le temps de calcul n'est pas un obstacle* (@fig:faibles b). Prony répond en une milliseconde. ML + BIC prend au plus une dizaine de secondes avec la grille et 10 sources, et le Frank–Wolfe deux fois moins : c'est négligeable devant la durée d'une campagne de mesures.
-
-= Résultats évalués par transport optimal <sec:resultats-ot>
-// Nouvelle partie Résultats, évaluée avec la mesure de la section « Méthodes de mesure » (transport
-// optimal non équilibré). L'ancienne partie Résultats est conservée au-dessus pour comparaison.
-// Calcul : calcul_transport.py (relit resultats/sources/*.jsonl, aucune méthode relancée) ;
-// figures : figure_exemple_transport.py -> images/fig_ot_exemple ; figure_une_source.py -> images/fig_ot_une_source
-// (resultats/sources/une_source.jsonl) ; figures_transport.py -> images/fig_ot_nsources.
-
-#block(fill: luma(248), stroke: 0.4pt + luma(200), inset: 10pt, radius: 4pt, width: 100%)[
-  *Protocole commun.*
-  - Les reconstructions sont celles de la partie précédente : mêmes situations, mêmes 100 tirages par cas, identiques pour toutes les méthodes. Aucune méthode n'est relancée ; seul le critère d'évaluation change. Nous avons vérifié sur 16 cas tirés au hasard (toutes les méthodes, les deux dispositions de capteurs) que le code actuel redonne exactement ces reconstructions.
-  - Chaque reconstruction est notée par le score de transport $E_R \/ (R sum_k I_k)$ de la section « Méthodes de mesure » @sec:mesure, avec $R = 0","5$ : deux sources ne sont appariées que si elles sont à moins de $2R = 1$.
-  - *Lecture du score.* 0 : reconstruction parfaite ; 1 : on n'a rien annoncé ; *au-delà de 1, la reconstruction est pire que de ne rien annoncer* : l'intensité placée à plus de 1 de sa vraie position est comptée deux fois, comme plutonium manqué et comme nettoyage inutile.
-  - Le score se décompose en trois parts : le *plutonium manqué* (part de l'intensité vraie non retrouvée), l'*intensité en trop* (intensité estimée qui ne correspond à rien, en part de l'intensité vraie) et le *déplacement* (distance moyenne de l'intensité appariée, divisée par $R$).
-  - On donne la moyenne sur les 100 tirages ; les figures montrent son intervalle de confiance à 95 %.
-]
-
 *Un exemple pour lire le score* (@fig:ot-exemple). On reprend le tirage à six sources de la partie précédente. Avec la grille (b), ML + BIC et le Frank–Wolfe placent chaque source dans son cercle de tolérance, avec la bonne intensité : leur score est presque nul. Avec le cercle seul (a), les trois méthodes retrouvent la plupart des petites sources, mais confondent les deux sources du centre (45 et 23) en une seule, d'intensité 70 à 85. ML + BIC la place à 0,9 de la source 45 : cette intensité est appariée mais déplacée, et la source 23 est manquée (score 1,39). Le Frank–Wolfe et Prony la placent à plus de 1 : rien n'est apparié, l'intensité est comptée deux fois, comme plutonium manqué et comme nettoyage inutile, et le score dépasse 1,7. Les trois méthodes font ici pire que de ne rien annoncer, alors que l'ancienne mesure leur accordait trois sources détectées sur six.
 
 #figure(
   image("images/fig_ot_exemple.png", width: 88%),
-  caption: [Le tirage à $N = 6$ de la @fig:exemple, évalué par le score de transport ($R = 0","5$). Cercles noirs : vraies sources (nombres : intensités) ; pointillés : tolérance du score, de rayon $2R = 1$ ; symboles colorés : sources estimées (aire proportionnelle à l'intensité). Sous chaque panneau : score de chaque méthode (0 : parfait, 1 : rien annoncé).],
+  caption: [Le tirage à $N = 6$ de la @fig:lecture-score, évalué par le score de transport ($R = 0","5$). Cercles noirs : vraies sources (nombres : intensités) ; pointillés : tolérance du score, de rayon $2R = 1$ ; symboles colorés : sources estimées (aire proportionnelle à l'intensité). Sous chaque panneau : score de chaque méthode (0 : parfait, 1 : rien annoncé).],
 ) <fig:ot-exemple>
 
 == Une source faible à côté de la source centrale
