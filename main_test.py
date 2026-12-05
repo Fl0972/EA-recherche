@@ -27,7 +27,10 @@ Exemples (depuis la racine du dépôt) :
 Paramètres (chacun accepte une ou plusieurs valeurs) :
     --methodes   prony ml_bic blasso descente gauss_newton        (défaut prony ml_bic blasso)
     --N          nombres de sources                               (défaut 2 4 6 10)
-    --sigma      bruits relatifs σ (0 : sans bruit)               (défaut 1e-3)
+    --sigma      niveaux de bruit σ (0 : sans bruit)              (défaut 1e-3)
+    --bruit      relatif (gaussien, σ_k = σ y_k) ou comptage (Poisson ; σ = bruit relatif d'un
+                 capteur du cercle dans le cadre du projet, voir localisation/probleme.py)
+                                                                  (défaut relatif)
     --ic         sources centrales, en multiples de S = 100       (défaut 50)
     --capteurs   cercle, grille                                   (défaut cercle grille)
     --x          rapports d'intensité I₁/I₂ (seulement avec N = 2 : cas à deux sources)
@@ -124,6 +127,7 @@ def arguments():
     pa.add_argument("--ic", nargs="+", type=float, default=[50.0])
     pa.add_argument("--capteurs", nargs="+", choices=["cercle", "grille"], default=["cercle", "grille"])
     pa.add_argument("--x", nargs="+", type=float, default=None)
+    pa.add_argument("--bruit", choices=["relatif", "comptage"], default="relatif")
     pa.add_argument("--tirages", type=int, default=100)
     pa.add_argument("--axe", choices=["N", "sigma", "ic", "x"], default=None)
     pa.add_argument("--nom", default=None)
@@ -187,9 +191,9 @@ def calculer(a, taches):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     a = arguments()
-    taches = C.taches(a.methodes, a.N, a.sigma, a.ic, a.capteurs, a.tirages, a.x)
+    taches = C.taches(a.methodes, a.N, a.sigma, a.ic, a.capteurs, a.tirages, a.x, bruit=a.bruit)
     print(f"\nTest « {a.nom} » : méthodes {', '.join(NOMS[m] for m in a.methodes)} ; N = {a.N} ; "
-          f"σ = {a.sigma} ; I_c/S = {a.ic} ; capteurs {a.capteurs}"
+          f"bruit {a.bruit}, σ = {a.sigma} ; I_c/S = {a.ic} ; capteurs {a.capteurs}"
           + (f" ; x = {a.x}" if a.x != [None] else "") + f" ; {a.tirages} tirages")
     calculer(a, taches)
 
