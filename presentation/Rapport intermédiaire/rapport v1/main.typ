@@ -236,7 +236,7 @@ C'est un cas particulier du transport optimal non équilibré. Continue en posit
   caption: [Lecture du score de transport ($R = 0","5$) sur trois reconstructions de ML + BIC ($sigma = 10^(-3)$, $I_c = 50 S$). Sous chaque panneau : le score et sa décomposition en plutonium manqué, intensité en trop et déplacement. (a) Toutes les sources sont retrouvées au bon endroit : score proche de 0. (b) Toutes les sources sont retrouvées, mais décalées de 0,2 en moyenne : le score vient du déplacement. (c) ML + BIC ne retrouve que quatre des dix sources et en annonce une au mauvais endroit : le score dépasse 1, une carte vide aurait fait moins de dégâts. (a) et (c) ont les mêmes sources.],
 ) <fig:lecture-score>
 
-*Pistes écartées.* Le taux de détection de la partie précédente ignore les fausses sources et l'erreur sous le seuil. Les mesures qui apparient les sources une à une comptent une source manquée sans égard à son intensité, ce qui ne convient pas à des quantités de plutonium.
+*Pistes écartées.* hi Le rappel avec tolérance @sage2019 ignore les fausses sources et l'erreur sous le seuil ; les métriques d'appariement de type OSPA et GOSPA @schuhmacher2008 @rahmathullah2017 combinent des termes sans unité commune et comptent une source manquée sans égard à son intensité.
 
 == Deux sources : la méthode de l'industriel ne fonctionne pas
 
@@ -374,6 +374,7 @@ Sur le cercle seul, toutes les méthodes réussissent moins souvent, car le brui
 
 == Une source faible à côté de la source centrale
 
+#highlight[claude est un sgeg il prenais 2 source en plsu de la source centrale on ne veux pas ca du coup faire mef a bien dire que l'on veux une seule source cherchée et pas deux \@flo bien expliqer prony car avec cette mesure il sembrais que ca marche moins bein que la descente]
 #block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
   *À retenir.* La difficulté grandit avec le rapport $x$ entre la source centrale et la source cherchée. Sur le cercle seul, ML + BIC retrouve la source à 0,03 près dans le cadre du projet ($x = 50$), mais elle se noie dans le bruit de la source centrale au-delà de $x = 300$. Avec la grille, ML + BIC est quasi parfait jusqu'à $x = 1000$, alors que la descente de l'industriel échoue dans 95 % des tirages, même sans source centrale.
 ]
