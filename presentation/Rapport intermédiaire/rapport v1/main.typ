@@ -236,7 +236,7 @@ C'est un cas particulier du transport optimal non équilibré. Continue en posit
   caption: [Lecture du score de transport ($R = 0","5$) sur trois reconstructions de ML + BIC ($sigma = 10^(-3)$, $I_c = 50 S$). Sous chaque panneau : le score et sa décomposition en plutonium manqué, intensité en trop et déplacement. (a) Toutes les sources sont retrouvées au bon endroit : score proche de 0. (b) Toutes les sources sont retrouvées, mais décalées de 0,2 en moyenne : le score vient du déplacement. (c) ML + BIC ne retrouve que quatre des dix sources et en annonce une au mauvais endroit : le score dépasse 1, une carte vide aurait fait moins de dégâts. (a) et (c) ont les mêmes sources.],
 ) <fig:lecture-score>
 
-*Pistes écartées.* hi Le rappel avec tolérance @sage2019 ignore les fausses sources et l'erreur sous le seuil ; les métriques d'appariement de type OSPA et GOSPA @schuhmacher2008 @rahmathullah2017 combinent des termes sans unité commune et comptent une source manquée sans égard à son intensité.
+*Pistes écartées.* Le taux de détection de la partie précédente, analogue au rappel avec tolérance @sage2019, ignore les fausses sources et l'erreur sous le seuil. Les mesures qui apparient les sources une à une, comme OSPA et GOSPA @schuhmacher2008 @rahmathullah2017, comptent une source manquée sans égard à son intensité, ce qui ne convient pas à des quantités de plutonium.
 
 == Deux sources : la méthode de l'industriel ne fonctionne pas
 
