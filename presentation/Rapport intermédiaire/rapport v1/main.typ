@@ -142,7 +142,7 @@ Chaque source contribue par la suite géométrique $w_i u_i^n$. Comme $abs(u_i) 
 
 *Algorithme.* À partir des mesures $y_1, dots, y_K$ :
 + *Coefficients.* Calculer $c_0, dots, c_(2M-1)$ par transformée de Fourier discrète, avec $M >= N$.
-+ *Nombre de sources.* Former la matrice de Hankel $H = [c_(m+k)]_(0 <= m, k < M)$. Sans bruit, elle a exactement $N$ valeurs singulières non nulles, une par source. Avec du bruit, toutes deviennent non nulles : on ne compte que celles qui dépassent un *seuil*, fixé au-dessus du niveau du bruit. Nous prenons 0,5 % de la plus grande valeur singulière.
++ *Nombre de sources.* Former la matrice de Hankel $H = [c_(m+k)]_(0 <= m, k < M)$. Sans bruit, elle a exactement $N$ valeurs singulières non nulles, une par source. Avec du bruit, toutes deviennent non nulles : on ne compte que celles qui dépassent un *seuil*, fixé au-dessus du niveau du bruit, sans quoi on verrait des sources partout. Ce seuil n'a de sens qu'avec du bruit : un seuil fixe élimine aussi les sources faibles quand il n'y en a pas. Nous le prenons donc proportionnel au bruit, $max(5 sigma, 10^(-8))$ fois la plus grande valeur singulière ; le plancher $10^(-8)$ ne couvre que les erreurs d'arrondi du calcul sans bruit.
 + *Positions.* Les $u_i$ sont les racines du polynôme $p(x) = product_i (x - u_i) = x^N + sum_(k < N) a_k x^k$. Ses coefficients vérifient $c_(m+N) + sum_(k < N) a_k c_(m+k) = 0$ pour tout $m$ : on les obtient par moindres carrés sur ce système linéaire, on calcule les racines $u_i$, puis $z_i = R thin overline(u_i)$.
 + *Intensités.* Les poids $w_i$ résolvent par moindres carrés le système linéaire $c_n = sum_i w_i u_i^n$, puis $I_i = w_i (R^2 - rho_i^2)$.
 
@@ -225,19 +225,19 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
 *Idée de départ.* Pour comparer les méthodes sur données simulées, il faut mesurer l'écart entre la reconstruction et les vraies sources en des termes utiles à l'opérateur : le plutonium manqué et les zones nettoyées pour rien. Les mesures classiques de recouvrement (indices de Dice, de Jaccard) ne sont pas adaptées pour notre probleme : a partir d'un certain rang elle ne distingue pas des erreurs de différentes magnitudes. Nous introduisons donc une mesure continue.
 
 *Transport optimal non équilibré.* On représente les vraies sources et la reconstruction par deux mesures discrètes, $mu = sum_(k=1)^N I_k delta_(z_k)$ et $hat(mu) = sum_(j=1)^(hat(N)) hat(I)_j delta_(hat(z)_j)$, avec éventuellement $hat(N) != N$, et l'on pose
-$ E_R (mu, hat(mu)) = min_(gamma >= 0) underbrace(sum_(k, j) gamma_(k j) abs(z_k - hat(z)_j), "déplacement") + R underbrace((sum_k I_k - sum_(k, j) gamma_(k j)), "plutonium manqué") + R underbrace((sum_j hat(I)_j - sum_(k, j) gamma_(k j)), "nettoyage inutile") $
+$ E_R (mu, hat(mu)) = min_(gamma >= 0) underbrace(sum_(k, j) gamma_(k j) abs(z_k - hat(z)_j), "déplacement") + R underbrace((sum_k I_k - sum_(k, j) gamma_(k j)), "plutonium manqué") + R underbrace((sum_j hat(I)_j - sum_(k, j) gamma_(k j)), "nettoyage inutile") $ <eq:transport>
 sous les contraintes $sum_j gamma_(k j) <= I_k$ et $sum_k gamma_(k j) <= hat(I)_j$. Le plan $gamma$ apparie l'intensité vraie et l'intensité estimée : déplacer une unité coûte la distance parcourue, la créer ou la détruire coûte $R$, si bien que deux sources ne sont appariées qu'à moins de $2R$. Dans la litterature $E_R$ est la norme de Kantorovich–Rubinstein de $mu - hat(mu)$ @lellmann2014, de forme duale
 $ E_R (mu, hat(mu)) = sup { integral f upright(d) (mu - hat(mu)) : abs(f) <= R, op("Lip")(f) <= 1 }, $
 C'est un cas particulier du transport optimal non équilibré. Continue en position et en intensité, elle pèse chaque erreur par l'intensité concernée. On rapporte le score $E_R \/ (R sum_k I_k)$, qui vaut 0 pour une reconstruction parfaite et 1 si l'on n'annonce rien (@fig:lecture-score) ; il se calcule exactement par un petit programme linéaire.
 
 #figure(
   image("images/fig_lecture_score.png", width: 100%),
-  caption: [Intuition et lecture du score de transport ($R = 0","5$) sur trois reconstructions de sources dans le hangar. Score = manqué + en trop + déplacement. _Manqué_ : part de l'intensité vraie sans source estimée à moins de $2R$. _En trop_ : intensité estimée qui ne correspond à aucune vraie source, rapportée à l'intensité vraie. _Déplacement_ : distance parcourue par l'intensité appariée, divisée par $R sum_k I_k$.],
+  caption: [Intuition et lecture du score de transport ($R = 0","5$) sur trois reconstructions de sources dans le hangar. Score = manqué + en trop + déplacement qui sont les termes de @eq:transport normalisé.],
 ) <fig:lecture-score>
 
-*Pistes écartées.* Le taux de détection de la partie précédente, analogue au rappel avec tolérance @sage2019, ignore les fausses sources et l'erreur sous le seuil. Les mesures qui apparient les sources une à une, comme OSPA et GOSPA @schuhmacher2008 @rahmathullah2017, comptent une source manquée sans égard à son intensité, ce qui ne convient pas à des quantités de plutonium.
+*Pistes écartées.* Le taux de détection de la partie précédente, analogue au rappel avec tolérance @sage2019, ignore les fausses sources et l'erreur sous le seuil. Les mesures qui apparient les sources une à une, comme OSPA et GOSPA @schuhmacher2008 @rahmathullah2017, comptent une source manquée sans égard à son intensité et sont discontinues.
 
-== Deux sources : la méthode de l'industriel ne fonctionne pas
+== Deux sources : test des limites de nos modeles. 
 
 #block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
   *À retenir.* La descente de gradient de l'industriel échoue dès deux sources, même sans bruit et en connaissant leur nombre. La cause est le conditionnement du problème, auquel la descente est sensible et pas nos méthodes.
@@ -487,7 +487,7 @@ Son seul défaut est le temps de calcul, de l'ordre de la dizaine de secondes, s
 - *La descente de l'industriel* est moins précise que nos méthodes sur le cercle, et échoue avec la grille, même pour une seule source et sans source centrale.
 
 *Remarques.*
-- *Prony n'est pas toujours exact sans bruit, alors que la théorie le garantit.* Le coupable est son seuil de rang, réglé pour le bruit (0,5 % de la plus grande valeur singulière) : il élimine une source faible comme si c'était du bruit. Un seuil adapté au niveau de bruit, plutôt que fixe, corrigerait ce défaut.
+- *Prony n'était pas toujours exact sans bruit, alors que la théorie le garantit.* Le coupable était son seuil de rang, fixé pour le bruit à 0,5 % de la plus grande valeur singulière : il éliminait une source faible comme si c'était du bruit. Avec le seuil $max(5 sigma, 10^(-8))$, Prony retrouve sans bruit toutes les sources (vérifié jusqu'à six sources) ; à $sigma = 10^(-3)$, les deux seuils coïncident et les résultats ne changent pas.
 - *Le facteur limitant est la disposition des capteurs, pas la méthode.* Avec la source centrale du projet, le cercle seul ne permet pas de dépasser deux sources : au-delà, toutes les méthodes y font pire que de ne rien annoncer. Ajouter des capteurs dans le hangar change complètement le résultat.
 - *Les sources faibles comptent peu dans le score*, puisqu'il est pondéré par l'intensité : c'est voulu pour un inventaire de plutonium, mais une source faible manquée reste une source manquée. Si l'on veut aussi les compter, il faut regarder en plus le taux de détection de la partie précédente.
 
