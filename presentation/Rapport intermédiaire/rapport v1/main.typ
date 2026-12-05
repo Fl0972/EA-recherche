@@ -227,7 +227,7 @@ Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée 
 
 #block(fill: luma(248), stroke: 0.4pt + luma(200), inset: 10pt, radius: 4pt, width: 100%)[
   *Protocole commun.*
-  - Sauf mention contraire, on se place dans le cadre du projet décrit en @sec:cadre : bruit de comptage $sigma = 1","6 dot 10^(-3)$ (@eq:bruit) et source centrale $I_c = 50 S$.
+  - Sauf mention contraire, on se place dans le cadre du projet décrit en @sec:cadre : bruit de comptage $sigma = 1","6 dot 10^(-3)$ (@eq:bruit) et source centrale $I_c = 50 S$. Les résultats à plusieurs sources (@sec:plusieurs) ont été obtenus avant ce modèle, avec un bruit relatif gaussien $sigma_k = 10^(-3) y_k^"brut"$, de niveau comparable sur le cercle.
   - Chaque cas est testé sur *100 tirages*, identiques pour toutes les méthodes. Les figures donnent les intervalles de confiance à 95 %.
   - Les sources estimées à moins de 0,1 l'une de l'autre sont regroupées en une seule.
   - Tout nos resulats seront presentés avec la méthode de mesure donné dans @sec:mesure.
@@ -301,7 +301,7 @@ C'est un cas particulier du transport optimal non équilibré. Continue en posit
   *Conclusion.* Une source isolée se retrouve bien dans le cadre du projet, même avec le cercle seul (à 0,03 près) ; la source centrale ne devient un obstacle qu'au-delà de $x = 300$. La méthode de l'industriel, elle, échoue dès qu'on ajoute la grille, à cause de son critère non pondéré. ML + BIC et le Frank–Wolfe, qui pondèrent les capteurs par leur bruit, sont les seules méthodes à rester bonnes dans tous les cas. Nous passons maintenant à plusieurs sources, où les méthodes estiment elles-mêmes leur nombre.
 ]
 
-== Plus de deux sources : comparaison de nos trois méthodes
+== Plus de deux sources : comparaison de nos trois méthodes <sec:plusieurs>
 
 #block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
   *À retenir.*
