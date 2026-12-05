@@ -11,6 +11,13 @@ Bruit relatif : le capteur lit y_k^brut (1 + σ ε_k), ε_k ~ N(0, 1). On retire
 (connu) de la source centrale, mais son bruit reste : l'écart type au capteur k vaut
 σ_k = σ |y_k^brut|, dominé par la source centrale quand I_c ≫ S.
 
+Bruit de comptage (bruit="comptage") : le capteur compte des désintégrations,
+n_k ~ Poisson(a y_k) et lit y_k^brut = n_k / a. L'exposition a est fixée par σ :
+a = 1 / (σ² Y_REF), où Y_REF est le champ de la source centrale du cadre du projet
+(50 S) sur le cercle. Le bruit relatif vaut donc σ sur le cercle dans le cadre du projet,
+et décroît comme 1 / sqrt(y) là où le champ est plus fort. Écart type estimé à partir de
+la mesure elle-même : σ_k = sqrt(y_k^brut / a).
+
 Capteurs :
     "cercle" : 64 capteurs sur le cercle de centre c passant par les coins de D ;
     "grille" : ces 64 capteurs + une grille 16 × 32 dans D (576 capteurs).
@@ -38,6 +45,8 @@ N_CERCLE = 64
 GRILLE = (16, 32)
 SIGMA_VIDE = 1e-6        # σ = 0 : ML et BLASSO ont besoin d'un niveau de bruit non nul
 CAPTEURS = ["cercle", "grille"]
+BRUITS = ["relatif", "comptage"]
+Y_REF = 50 * S_TOTAL / RAYON**2   # champ de la source centrale du cadre (50 S) sur le cercle
 
 
 # ---- capteurs ---------------------------------------------------------------------------
@@ -93,10 +102,11 @@ class Situation:
     capteurs: str
     tirage: int
     x: float | None = None  # rapport d'intensité I_1 / I_2 (cas à deux sources)
+    bruit: str = "relatif"  # "relatif" (gaussien) ou "comptage" (Poisson)
 
 
 def situation(N: int, tirage: int, sigma: float, ic_ratio: float, nom_capteurs: str,
-              x: float | None = None, z=None, I=None) -> Situation:
+              x: float | None = None, z=None, I=None, bruit: str = "relatif") -> Situation:
     """
     Situation (N, tirage) observée avec le bruit relatif σ et la source centrale
     I_c = ic_ratio × S, par les capteurs ``nom_capteurs``.
@@ -104,6 +114,7 @@ def situation(N: int, tirage: int, sigma: float, ic_ratio: float, nom_capteurs: 
     Par défaut positions uniformes dans D et intensités S · Dirichlet(1, …, 1).
     x : cas à deux sources, intensités imposées I = S (x, 1) / (x + 1) (N = 2).
     z, I : sources imposées à la main (N est alors len(I)).
+    bruit : "relatif" (gaussien, σ_k = σ y_k) ou "comptage" (Poisson, voir l'en-tête).
     """
     if z is not None:
         z = np.asarray(z, float).reshape(-1, 2)
@@ -123,9 +134,18 @@ def situation(N: int, tirage: int, sigma: float, ic_ratio: float, nom_capteurs: 
     X = capteurs(nom_capteurs)
     ic = float(ic_ratio) * S_TOTAL
     yc = ic / ((X - CENTRE) ** 2).sum(1) if ic > 0 else np.zeros(len(X))
-    y_brut = (champ(X, z, I) + yc) * (1 + sigma * eps[:len(X)])
-    m = y_brut - yc
+    y_vrai = champ(X, z, I) + yc
     s_eff = sigma if sigma > 0 else SIGMA_VIDE
-    s = np.maximum(s_eff * np.abs(y_brut), 1e-12 * max(float(np.abs(y_brut).max()), 1.0))
+    if bruit == "relatif":
+        y_brut = y_vrai * (1 + sigma * eps[:len(X)])
+        s = s_eff * np.abs(y_brut)
+    elif bruit == "comptage":
+        a = 1.0 / (s_eff**2 * Y_REF)                       # exposition (coups par unité de champ)
+        y_brut = rng_de(N, tirage, 3).poisson(a * y_vrai) / a if sigma > 0 else y_vrai
+        s = np.sqrt(np.maximum(y_brut, 1.0 / a) / a)      # au moins un coup
+    else:
+        raise ValueError(f"bruit inconnu : {bruit!r} (relatif ou comptage)")
+    m = y_brut - yc
+    s = np.maximum(s, 1e-12 * max(float(np.abs(y_brut).max()), 1.0))
     return Situation(z, I, X, m, s, y_brut, u0, int(N), float(sigma), ic, nom_capteurs,
-                     int(tirage), None if x is None else float(x))
+                     int(tirage), None if x is None else float(x), bruit)

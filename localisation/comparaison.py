@@ -32,7 +32,7 @@ def fmt(v) -> str:
 def cle(r) -> tuple:
     """Identifiant d'une tâche (ou d'une ligne du fichier de sources)."""
     return (r["capteurs"], int(r["N"]), fmt(r["sigma"]), fmt(r["ic"]), fmt(r.get("x")),
-            int(r["tirage"]), nom_canonique(r["methode"]))
+            int(r["tirage"]), nom_canonique(r["methode"]), r.get("bruit") or "relatif")
 
 
 def taches(methodes, Ns, sigmas, ics, capteurs, n_tirages, xs=(None,), premier_tirage=0):
@@ -49,7 +49,8 @@ def taches(methodes, Ns, sigmas, ics, capteurs, n_tirages, xs=(None,), premier_t
 
 def tache(t: dict) -> dict:
     """Exécute une tâche (fonction de module : appelée dans les processus de calcul)."""
-    sit = situation(t["N"], t["tirage"], t["sigma"], t["ic"], t["capteurs"], x=t.get("x"))
+    sit = situation(t["N"], t["tirage"], t["sigma"], t["ic"], t["capteurs"], x=t.get("x"),
+                    bruit=t.get("bruit") or "relatif")
     try:
         out = lancer(t["methode"], sit)
         statut = "ok"
@@ -66,7 +67,8 @@ def tache(t: dict) -> dict:
 
 
 def ligne_timeout(t: dict) -> dict:
-    sit = situation(t["N"], t["tirage"], t["sigma"], t["ic"], t["capteurs"], x=t.get("x"))
+    sit = situation(t["N"], t["tirage"], t["sigma"], t["ic"], t["capteurs"], x=t.get("x"),
+                    bruit=t.get("bruit") or "relatif")
     return {**t, "statut": "timeout", "temps": np.nan, "z_vrai": sit.z.tolist(),
             "I_vrai": sit.I.tolist(), "z_est": [], "I_est": []}
 

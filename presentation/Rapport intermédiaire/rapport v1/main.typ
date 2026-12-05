@@ -157,7 +157,7 @@ Chaque source contribue par la suite géométrique $w_i u_i^n$. Comme $abs(u_i) 
 + *Positions.* Les $u_i$ sont les racines du polynôme $p(x) = product_i (x - u_i) = x^N + sum_(k < N) a_k x^k$. Ses coefficients vérifient $c_(m+N) + sum_(k < N) a_k c_(m+k) = 0$ pour tout $m$ : on les obtient par moindres carrés sur ce système linéaire, on calcule les racines $u_i$, puis $z_i = R thin overline(u_i)$.
 + *Intensités.* Les poids $w_i$ résolvent par moindres carrés le système linéaire $c_n = sum_i w_i u_i^n$, puis $I_i = w_i (R^2 - rho_i^2)$.
 
-*Garantie.* Sans bruit, la reconstruction est exacte (nombre de sources, positions et intensités) dès $K >= 4N - 1$ capteurs équirépartis. Le calcul est direct, sans itération : environ 1 ms.
+*Garantie.* Si les coefficients $c_n$ sont exacts, la reconstruction est exacte (nombre de sources, positions et intensités) dès $K >= 4N - 1$ capteurs équirépartis. En pratique, deux effets s'y ajoutent même sans bruit. Avec $K$ capteurs, chaque $c_n$ calculé contient aussi une part des coefficients d'ordre élevé (repliement), d'autant plus grande que les sources sont proches du cercle. Et une source proche du centre ou d'une autre source laisse une valeur singulière très faible : à 10 sources, de l'ordre de $10^(-8)$ fois la plus grande. Avec un seuil de $10^(-12)$, Prony retrouve encore 99 % des sources dans ce cas. Le calcul est direct, sans itération : environ 1 ms.
 
 *Limitations.*
 - *Géométrie imposée* : la structure en suites géométriques n'existe que pour des capteurs régulièrement répartis sur un cercle et une mesure en $1 \/ r^2$. Avec d'autres capteurs (grille, hauteurs différentes) ou une physique plus réaliste, la méthode ne s'applique plus, et elle ne peut pas profiter de capteurs supplémentaires.
