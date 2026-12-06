@@ -16,6 +16,9 @@
   sommaire: true,
 )
 
+// Mise en page : figures et tableaux flottants (en haut ou en bas de page), pour éviter les blancs
+#set figure(placement: auto, scope: "column")
+
 
 = Introduction
 
