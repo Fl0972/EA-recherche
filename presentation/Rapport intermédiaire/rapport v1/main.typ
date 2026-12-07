@@ -1,16 +1,9 @@
-// Rapport — exemple d'utilisation du modèle polytechnique en Typst.
-// Le contenu ci-dessous ne sert qu'à montrer chaque élément de mise en page :
-// remplace-le par ton texte.
-//
-// Compiler en local :  typst compile --font-path fonts main.typ
-// Sur typst.app : importer tout le dossier (template.typ, assets/, fonts/, biblio.bib).
-
 #import "template.typ": *
 
 #show: rapport.with(
   titre: "Localiser des sources faibles à côté d'une source intense",
   sous-titre: "Un problème inverse de localisation de sources radioactives. Rapport intermédiaire",
-  auteurs: ("Florian Guillaumey", "Solal Benhaim", "Cyril Flury-herard"),
+  auteurs: ("Florian Guillaumey", "Solal Benhaim", "Cyril Flury-Hérard"),
   date: "",                   // pas de date sur la page de titre
   titre-court: "Localisation de sources radioactives", // titre affiché dans l'en-tête de chaque page
   sommaire: true,
@@ -28,7 +21,7 @@ Nous considérons $N$ sources ponctuelles inconnues, de positions $z_1, dots, z_
 $ y_k = sum_(i=1)^N I_i / norm(s_k - z_i)^2 + I_c / norm(s_k - c)^2 + epsilon_k , $
 où le second terme est la contribution de la source centrale, d'intensité $I_c$ et de position $c$ connues, et $epsilon_k$ un bruit de mesure. Il s'agit d'estimer conjointement le nombre de sources $N$, leurs positions et leurs intensités à partir des mesures $y_1, dots, y_K$ : c'est un problème inverse.
 
-Ce problème présente des difficultés à la fois théoriques et pratiques. Sur le plan théorique, l'existence et l'unicité de la solution ne sont pas acquises, et une méthode de reconstruction doit s'accompagner de garanties de succès et d'une analyse de sa précision. Sur le plan pratique, le problème est mal conditionné : de faibles perturbations des mesures peuvent entraîner de fortes erreurs sur les sources. Le bruit est en outre dominé par la source centrale : son signal peut être retranché puisqu'il est connu, mais pas les fluctuations qu'il induit, si bien que le rapport signal sur bruit des sources recherchées est faible.
+Ce problème présente des difficultés à la fois théoriques et pratiques. Sur le plan théorique, l'existence et l'unicité de la solution ne vont pas de soi, et une méthode de reconstruction doit s'accompagner de garanties de succès et d'une analyse de sa précision. Nous montrons en @annexe-theorie que la solution est unique, mais qu'elle peut ne pas exister et qu'elle ne dépend pas continûment des mesures : le problème est mal posé au sens d'Hadamard. Il redevient bien posé, au sens de Tikhonov, si l'on restreint la recherche à un ensemble compact de configurations. Sur le plan pratique, le problème est mal conditionné : de faibles perturbations des mesures peuvent entraîner de fortes erreurs sur les sources. Le bruit est en outre dominé par la source centrale : son signal peut être retranché puisqu'il est connu, mais pas les fluctuations qu'il induit, si bien que le rapport signal sur bruit des sources recherchées est faible.
 
 De plus contrairement aux travaux sur des sources d'intensité sinusoïdale, où la dimension temporelle rend le problème bien posé, notre signal est constant : toute l'information vient de la répartition spatiale des capteurs. Pour finir la décroissance en $1\/r^2$ rend le modèle non linéaire et très lisse vu de loin, ce qui rend difficile la séparation de sources proches. Nous abordons ce problème avec trois familles de méthodes : algébriques (Prony), parcimonieuses (BLASSO) et statistiques (vraisemblance).
 
@@ -73,7 +66,7 @@ On la retrouve en astronomie, pour apercevoir une planète tout près de son ét
 
 == Cadre <sec:cadre>
 
-*Dispositif.* Le hangar est modélisé par le domaine plan $D = [0, 10] times [0, 20]$. Il contient un nombre inconnu $N$ de sources ponctuelles de plutonium ; la source $i$ est caractérisée par sa position $z_i in D$ et son intensité $I_i > 0$, et on regroupe ces $3N$ inconnues dans $theta = (z_1, I_1, dots, z_N, I_N)$. Une source supplémentaire, connue et très intense, occupe le centre $c = (5, 10)$ du hangar : dans le cadre du projet, elle est 100 fois plus intense qu'une source recherchée moyenne, $I_c = 100 S \/ N$, où $S = 100$ est l'intensité totale des sources recherchées. Les mesures sont fournies par $K = 64$ capteurs $s_1, dots, s_K$ régulièrement répartis sur le cercle de centre $c$ et de rayon $R$ qui passe par les coins de $D$. Nous étudions aussi une seconde disposition, où ce cercle est complété par une grille de capteurs à l'intérieur du hangar (576 capteurs au total).
+*Dispositif.* Le hangar est modélisé par le domaine plan $D = [0, 10] times [0, 20]$. Il contient un nombre inconnu $N$ de sources ponctuelles de plutonium ; la source $i$ est caractérisée par sa position $z_i in D$ et son intensité $I_i > 0$, et on regroupe ces $3N$ inconnues dans $theta = (z_1, I_1, dots, z_N, I_N)$. Une source supplémentaire, connue et très intense, occupe le centre $c = (5, 10)$ du hangar : dans le cadre du projet, elle est 100 fois plus intense qu'une source recherchée moyenne, $I_c = 100 S \/ N$, où $S = 100$ est l'intensité totale des sources recherchées. Les mesures sont fournies par $K = 64$ capteurs $s_1, dots, s_K$ régulièrement répartis sur le cercle de centre $c$ et de rayon $R = sqrt(125) approx 11","2$, qui passe par les coins de $D$. Nous étudions aussi une seconde disposition, où ce cercle est complété par une grille de capteurs à l'intérieur du hangar (576 capteurs au total).
 
 *Modèle de mesure.* Le signal reçu d'une source décroît comme l'inverse du carré de la distance : une source d'intensité unité placée en $z$ produit au point $s$ le signal
 $ phi(s, z) = 1 / norm(s - z)^2 . $
@@ -128,7 +121,7 @@ Trois difficultés distinguent ce problème d'un simple ajustement de courbe. Le
 *Idée.* L'industriel cherche le minimum par la méthode la plus classique, une descente de gradient, sur l'écart quadratique non pondéré, où tous les capteurs comptent autant :
 $ L(theta) = 1/2 sum_(k=1)^K (Phi_theta (s_k) - y_k)^2 . $ <eq:perte-industriel>
 
-*Algorithme.* Le nombre de sources $N$ est donné. On part de $N$ positions tirées au hasard dans $D$ et d'intensités égales. À chaque pas, on se déplace dans la direction opposée au gradient, calculé à la main à partir de @eq:modele, avec un pas choisi par retour en arrière (règle d'Armijo), puis on ramène les positions dans $D$ et les intensités négatives à 0. On s'arrête quand le gradient devient négligeable, ou après 20 000 itérations. La méthode converge vers un minimum *local*.
+*Algorithme.* La descente reçoit $N$ et l'intensité totale $S$. On part de $N$ positions tirées uniformément dans $D$ et d'intensités toutes égales à $S \/ N$ ; positions et intensités sont normalisées (par la taille du hangar et par $S$) pour qu'un même pas ait du sens pour les deux. À chaque pas, on se déplace dans la direction opposée au gradient, calculé à la main à partir de @eq:modele, avec un pas choisi par retour en arrière (règle d'Armijo), puis on ramène les positions dans $D$ et les intensités négatives à 0. On s'arrête quand le gradient devient négligeable, ou après 20 000 itérations. La méthode converge vers un minimum *local*.
 
 *Gauss–Newton.* Pour savoir si un échec vient de l'algorithme ou du critère, nous comparons la descente à Gauss–Newton : même critère @eq:perte-industriel, même point de départ, même $N$, mais chaque pas est corrigé par la courbure du critère (@sec:sans-bruit).
 
@@ -154,7 +147,7 @@ Comme $abs(u_i) = rho_i \/ R < 1$, la suite d'une source s'éteint d'autant plus
 + *Positions.* Les $u_i$ sont les racines du polynôme $p(x) = product_i (x - u_i) = x^N + sum_(k < N) a_k x^k$, dont les coefficients vérifient $c_(m+N) + sum_(k < N) a_k c_(m+k) = 0$ pour tout $m$ : on les obtient par moindres carrés, puis $z_i = R thin overline(u_i)$.
 + *Intensités.* Les $w_i$ résolvent par moindres carrés $c_n = sum_i w_i u_i^n$, puis $I_i = w_i (R^2 - rho_i^2)$.
 
-*Garantie.* Si les $c_n$ sont exacts, la reconstruction est exacte (nombre, positions et intensités) dès $K >= 4N - 1$ capteurs. Avec un nombre fini de capteurs, chaque $c_n$ calculé contient aussi une part des coefficients d'ordre élevé (repliement), mais la méthode reste exacte sans bruit en pratique (@sec:sans-bruit). Le calcul est direct, sans itération : quelques centièmes de seconde.
+*Garantie.* Si les $c_n$ sont exacts, la reconstruction est exacte (nombre, positions et intensités) dès $K >= 4N - 1$ capteurs équirépartis : c'est le théorème d'unicité de l'@annexe-theorie. Avec un nombre fini de capteurs, chaque $c_n$ calculé contient aussi une part des coefficients d'ordre élevé (repliement), mais la méthode reste exacte sans bruit en pratique (@sec:sans-bruit). Le calcul est direct, sans itération : quelques centièmes de seconde.
 
 *Limitations.*
 - *Géométrie imposée* : il faut des capteurs régulièrement répartis sur un cercle et une mesure en $1 \/ r^2$. Avec d'autres capteurs ou une physique plus réaliste, la méthode ne s'applique plus, et elle ne peut pas profiter de capteurs supplémentaires.
@@ -175,9 +168,9 @@ $lambda$ est le « prix » d'une unité d'intensité : une source n'est gardée 
 + *Nettoyer.* On supprime les sources d'intensité nulle, on fusionne celles qui se superposent, et on revient en 1.
 À la fin, on recalcule les intensités sans pénalité (débiaisage), car $lambda$ les a tirées vers le bas.
 
-*Réglages.* Nous prenons $lambda = 1","5 sqrt(K)$ : une source n'est ajoutée que si elle explique plus de signal que le bruit seul n'en produit. Nous remplaçons aussi $phi(z)$ par $phi(z) \/ norm(phi(z))$ dans $eta$ : sinon les sources près des capteurs, qui donnent 215 fois plus de signal, ont toujours $eta > 1$, et des sources parasites apparaissent aux coins.
+*Réglages.* Nous prenons $lambda = 1","5 sqrt(K)$ : une source n'est ajoutée que si elle explique plus de signal que le bruit seul n'en produit. Nous remplaçons aussi $phi(z)$ par $phi(z) \/ norm(phi(z))$ dans $eta$ : sinon les positions proches des capteurs l'emportent toujours : aux coins du hangar, qui sont sur le cercle, $norm(phi(z))$ est environ 200 fois plus grand qu'au centre (64 capteurs), si bien que $eta > 1$ y est atteint au moindre résidu et que des sources parasites apparaissent aux coins.
 
-*Garantie* (Duval et Peyré @duval2015). Succès exact si les $3N$ colonnes $phi(z_i), partial_x phi(z_i), partial_y phi(z_i)$ sont indépendantes (il faut $K >= 3N$) et si le certificat idéal reste sous 1 hors des sources.
+*Garantie* (Duval et Peyré @duval2015). Succès exact si les $3N$ colonnes $phi(z_i), partial_x phi(z_i), partial_y phi(z_i)$ sont indépendantes (il faut $K >= 3N$) et si le _pré-certificat_ $eta_V$ reste strictement sous 1 hors des sources. $eta_V (z) = sum_k p_k thin phi(s_k, z)$ est la fonction de cette forme, de plus petite norme $norm(p)$, qui vaut 1 en chaque source avec un gradient nul : c'est le $eta$ vers lequel tend l'algorithme quand le bruit et $lambda$ tendent vers 0.
 
 *Limitations.* Le résultat dépend de $lambda$ : trop petit, des sources parasites apparaissent près des vraies, comme sans bruit où $lambda$ est presque nul (@sec:sans-bruit) ; trop grand, les sources faibles sont perdues.
 
@@ -189,13 +182,16 @@ $lambda$ est le « prix » d'une unité d'intensité : une source n'est gardée 
 
 *Le BIC.* Pour choisir $N$, on compare les probabilités des mesures s'il y a $N$ sources, toutes configurations confondues, $p(y | N) = integral p(y | theta) thin pi(theta) dif theta$, avec un a priori $pi(theta)$. Une approximation de cette intégrale autour du minimum $hat(theta)_N$ (@annexe-bic) donne le critère
 $ C(N) = chi^2(hat(theta)_N) + 3N log K . $
-Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ : elle n'est gardée que si elle fait baisser $chi^2$ d'au moins cette valeur.
+Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ (cercle seul) et $3 log 576 approx 19$ avec la grille : elle n'est gardée que si elle fait baisser $chi^2$ d'au moins cette valeur.
 
 *Lien avec Cramér–Rao.* La matrice $H = J^top J$, où $J$ contient les dérivées du modèle divisées par $sigma_k$, est la matrice de Fisher du problème. Près de la vérité, l'erreur de $hat(theta)$ a pour covariance $H^(-1)$, la borne de Cramér–Rao : aucun estimateur sans biais ne fait mieux (@fig:bruit-carte b, c).
 
 *Algorithme (glouton).* On ajoute les sources une à une, là où le résidu ressemble le plus à la signature $phi(s_k, z)$, puis on réajuste tout $theta$ en résolvant @eq:probleme. On s'arrête quand $C(N)$ remonte, puis on retire les sources dont la suppression fait baisser $C$.
 
 *Limitations.* L'ajustement de @eq:probleme n'est pas convexe : la méthode repose sur une bonne initialisation et peut s'arrêter dans un minimum local. Elle suppose connu le bruit $sigma_k$ de chaque capteur, et c'est la plus lente de nos trois méthodes, car chaque nombre de sources testé demande une optimisation complète.
+
+Nous avons maintenant cinq méthodes à comparer. Il faut pour cela mesurer l'écart entre une reconstruction et les vraies sources.
+
 
 == Évaluer une reconstruction <sec:mesure>
 
@@ -248,7 +244,7 @@ On retire d'abord le bruit, pour voir ce que chaque méthode peut faire dans le 
 
 *La descente échoue par conditionnement, ce que montre Gauss–Newton.* Soit $J$ la jacobienne des mesures par rapport aux paramètres (positions et intensités). Les valeurs propres de $J^top J$ donnent la courbure du critère dans chaque direction, et le conditionnement est leur rapport $kappa = lambda_max \/ lambda_min$. La descente avance selon le gradient $J^top r$ : quand $kappa$ est grand, elle zigzague pendant de l'ordre de $kappa$ itérations. Or une source $x$ fois plus faible que les autres rend le critère environ $x^2$ fois plus plat dans sa direction : $kappa$ croît comme $x^2$. Gauss–Newton utilise la même jacobienne, mais son pas $-(J^top J)^(-1) J^top r$ divise chaque direction par sa courbure : toutes avancent au même rythme, et sa vitesse ne dépend plus de $kappa$. À deux sources sur le cercle, il est exact là où la descente garde un score de 0,06 : c'est donc bien le conditionnement qui fait échouer la descente. À cinq sources, la descente fait pire que de ne rien annoncer (1,04), et même Gauss–Newton s'arrête parfois dans un minimum local (0,10).
 
-*Avec la grille, la descente et Gauss–Newton restent bloqués dans des minima locaux*, juste à côté de leur point de départ. Ils ne se déplacent que de 0,3 à 0,7. Partie loin de la vraie source, la source estimée prédit un fort signal sur les capteurs de la grille voisins, qui ne mesurent presque rien : l'ajustement fait tomber son intensité presque à zéro, et le critère devient plat en position. Sans pondération par le bruit, ce piège existe dans chaque maille de la grille. Gauss–Newton y tombe aussi : ce n'est pas un problème de conditionnement, mais de critère. Les capteurs les plus proches de la source estimée dominent alors tout. ML + BIC et le Frank–Wolfe pondèrent chaque capteur par son bruit et placent chaque nouvelle source là où le résidu ressemble le plus à une source : ils évitent ce piège.
+*Avec la grille, la descente et Gauss–Newton restent bloqués dans des minima locaux*, juste à côté de leur point de départ. Ils ne s'éloignent de leur point de départ que de quelques dizaines de centimètres (0,3 à 0,7 m). Partie loin de la vraie source, la source estimée prédit un fort signal sur les capteurs de la grille voisins, qui ne mesurent presque rien : l'ajustement fait tomber son intensité presque à zéro, et le critère devient plat en position. Sans pondération par le bruit, ce piège existe dans chaque maille de la grille. Gauss–Newton y tombe aussi : ce n'est pas un problème de conditionnement, mais de critère. Les capteurs les plus proches de la source estimée dominent alors tout. ML + BIC et le Frank–Wolfe pondèrent chaque capteur par son bruit et placent chaque nouvelle source là où le résidu ressemble le plus à une source : ils évitent ce piège.
 
 *Le Frank–Wolfe éparpille l'intensité.* À cinq sources sur le cercle, il annonce en moyenne 9 sources pour 4 (score 0,52). Sans bruit, son paramètre $lambda$, réglé sur le niveau de bruit, est presque nul : rien n'empêche d'ajouter de petites sources qui expliquent un reste de signal, et une partie de l'intensité est placée à côté des vraies sources.
 
@@ -295,6 +291,8 @@ On fait varier, autour du cadre du projet, le niveau de bruit, de $sigma = 1","6
 
 == Synthèse <sec:synthese>
 
+Le @tab:synthese rassemble les scores des sections 4.2 et 4.3 et le temps de calcul de chaque méthode.
+
 #[
 #set text(size: 9pt)
 #figure(
@@ -329,10 +327,63 @@ Son temps de calcul, de l'ordre de la seconde, est négligeable devant la durée
 
 *Les sources faibles comptent peu dans le score*, puisqu'il est pondéré par l'intensité. C'est voulu pour un inventaire de plutonium : l'échec à éviter est de ne voir que la source centrale, pas de manquer une source minuscule.
 
+Ces conclusions supposent des sources ponctuelles. Sur le terrain, la contamination forme plutôt des taches : la section suivante examine ce que cela change.
 
-= Ouverture
 
-#highlight[densité, temps de détection (réduire le bruit), modèle 3D, changer le prior du modèle une fois que l'on aura les résultats, noyau de Poisson pour la source, expliquer pourquoi cela ne marche pas si l'on ajoute plus de capteurs]
+= Ouverture : des sources ponctuelles aux sources surfaciques <sec:ouverture>
+// Détails et preuves : sources-surfaciques.pdf (racine du dépôt).
+// Applications numériques refaites dans le cadre du rapport (64 capteurs, sigma = 1,6e-3, I_c = 100 S / N) :
+// script verif_surfacique_cadre_rapport.py ; figures images/fig_surf_*.png (figures_surfaciques.py).
+
+Jusqu'ici, chaque source est un point. Sur le terrain, le plutonium se présente souvent en *taches* : un déversement, un ruissellement, un matériau entreposé sur une surface. Cette section examine ce que devient le problème quand une source occupe un disque : le modèle ponctuel reste-t-il valable, et que peut-on espérer reconstruire d'une tache ? Les preuves sont omises ; elles figurent en @annexe-surfacique.
+
+== Modéliser une tache
+
+Une tache est une densité d'intensité $f >= 0$ dans le hangar : chaque élément de surface $dif A(z)$ rayonne comme une source ponctuelle d'intensité $f(z) dif A(z)$. Le modèle @eq:modele devient
+$ Phi(s) = integral f(z) / norm(s - z)^2 dif A(z), quad M = integral f dif A , $
+où $M$ est l'intensité totale de la tache. Pour une tache radiale de centre $a$ et de rayon $rho$, c'est-à-dire $f(z) = h(abs(z - a))$, le signal ne dépend du profil $h$ qu'à travers la loi de $q = abs(z - a)^2$, et il se développe en
+$ Phi(s) = M / norm(s - a)^2 + (M ⟨q⟩) / norm(s - a)^4 + dots, quad ⟨q⟩ = 1/M integral abs(z - a)^2 f(z) dif A(z) . $
+Le premier terme est celui d'une source ponctuelle en $a$ ; les suivants sont des corrections qui font intervenir les moments du profil. Les profils usuels (disque uniforme, anneau, profil en cloche) donnent des formes fermées. La famille *Bêta*, $h(s) prop (1 - s^2 \/ rho^2)^beta$, les contient tous : $beta = 0$ est le disque uniforme, $beta -> -1$ l'anneau, et $beta$ grand un profil proche d'une gaussienne. C'est le modèle de travail que nous retenons.
+
+== Un disque n'est pas un point, mais presque
+
+L'intuition « une tache ronde rayonne comme un point en son centre » viendrait de la propriété de la moyenne des fonctions harmoniques. Elle est fausse ici : le noyau $1 \/ r^2$ n'est pas harmonique, c'est le noyau de Poisson du cercle des capteurs qui l'est. Deux résultats exacts la remplacent (@fig:surf-equivalence).
+
+- *Un anneau est exactement un point.* Un anneau uniforme de centre $a$, de rayon $rho$ et d'intensité $M$ produit, sur le cercle des capteurs, exactement le signal d'une source ponctuelle d'intensité $lambda M$ placée en $lambda a$, avec $lambda > 1$ racine d'une équation du second degré. Le point équivalent est donc un peu plus loin du centre que le centre de l'anneau.
+- *Un disque est un petit segment de points.* Un disque est une superposition d'anneaux concentriques ; chacun équivaut à un point sur le rayon passant par $a$. Le disque équivaut donc à une ligne de sources ponctuelles sur un court segment, qui part de $a$ vers les capteurs.
+
+#figure(
+  image("images/fig_surf_equivalence.png", width: 100%),
+  caption: [(a) Ces anneaux, de centres et de rayons différents, produisent exactement le même signal que la source ponctuelle orange : les capteurs du cercle ne peuvent pas les distinguer. (b) Un disque est une superposition d'anneaux, donc une ligne de points sur un segment du rayon ; au premier ordre, on n'en voit que la moyenne, le point apparent.],
+) <fig:surf-equivalence>
+
+== Identifiabilité avec des données exactes
+
+C'est le pendant, pour les taches, du théorème d'unicité des sources ponctuelles (@annexe-theorie). *Avec des mesures exactes, des taches radiales décentrées, dont les centres sont dans des directions distinctes vues du centre, sont identifiables* : on retrouve leur nombre, leurs centres, leurs intensités, et même leur profil complet. La preuve repose sur la structure en segments : des mesures portées par des segments disjoints sont déterminées par leurs moments, ce qui ne serait pas vrai pour des mesures étalées dans le plan.
+
+Plusieurs cas échappent à ce résultat. Les *anneaux* ne sont pas identifiables, puisque toute une famille d'anneaux donne le même signal (@fig:surf-equivalence a). Une *tache centrée* au centre du cercle ne produit qu'un signal constant : seule une combinaison de son intensité et de sa taille est connue. Deux taches *alignées avec le centre* peuvent s'échanger une partie de leur intensité. Enfin, une *densité quelconque* n'est jamais identifiable : il existe des densités non nulles qui ne produisent aucun signal sur le cercle.
+
+== Ce que voient vraiment les capteurs
+
+L'identifiabilité exacte ne dit rien de la précision. Le développement ci-dessus montre que la correction d'ordre $rho^2$ se confond avec un léger déplacement et une légère amplification du terme ponctuel. *Au premier ordre, une tache est vue comme une source ponctuelle apparente*
+$ a_"app" = (1 + kappa) a, quad M_"app" = (1 + kappa) M, quad kappa = ⟨q⟩ / (R^2 - abs(a)^2) , $
+décalée vers les capteurs et un peu plus intense. Le rayon et le profil n'apparaissent qu'à l'ordre $rho^4$. Pour une tache uniforme de rayon 1 m à 5 m du centre, $kappa = 0","005$ : le point apparent est décalé de 2,5 cm, et de 10 cm pour un rayon de 2 m.
+
+Dans le cadre du projet, cette correction d'ordre $rho^4$ reste invisible (@fig:surf-cadre a). Le gain de $chi^2$ qu'apporterait le rayon, c'est-à-dire l'écart entre la tache et sa meilleure source ponctuelle en unités de bruit, ne dépasse pas 0,16, pour la tache la plus favorable (intensité $S$, rayon 2 m, à 8 m du centre, près du mur du fond). Il faudrait au moins $log K approx 4$ pour que le BIC retienne un paramètre de plus. Le rayon n'est donc pas mesurable depuis le cercle, et la tache compte pour *trois paramètres*, comme une source ponctuelle. Côté stabilité, le problème reste bien posé au sens de Tikhonov sur un ensemble compact de taches (@annexe-surfacique), mais l'erreur sur le rayon se dégrade comme $epsilon^(1\/4)$ pour un bruit $epsilon$, contre $epsilon$ pour la position.
+
+#figure(
+  image("images/fig_surf_cadre.png", width: 100%),
+  caption: [Taches dans le cadre du projet (64 capteurs, $sigma = 1","6 dot 10^(-3)$). (a) Gain de $chi^2$ apporté par le rayon d'une tache uniforme d'intensité $S$, par rapport à la meilleure source ponctuelle : il reste très loin du seuil du BIC. (b) Source centrale en disque uniforme centré, retirée des mesures comme un point d'intensité connue : la constante résiduelle est expliquée par une fausse source au centre, dont l'intensité est donnée en part de l'intensité totale cherchée $S$.],
+) <fig:surf-cadre>
+
+== Conséquences pour la suite
+
+*Les méthodes ponctuelles restent valables pour les taches faibles.* Prony, le Frank–Wolfe et ML + BIC n'ont pas à être modifiés : il suffit de lire chaque source reconstruite comme le point apparent d'une tache. Le vrai centre est sur le même rayon, un peu plus près du centre du hangar, à quelques centimètres près.
+
+*La source centrale, en revanche, ne peut plus être retirée telle quelle.* Dans nos méthodes, son intensité est connue et elle est retirée comme un point. Si c'est une tache, même ronde et parfaitement centrée, elle laisse sur tous les capteurs une constante que ML + BIC explique par une fausse source au centre : 10 % de l'intensité cherchée pour un rayon de 0,5 m et 40 % pour 1 m, à une source cherchée (@fig:surf-cadre b). Une erreur sur sa position est encore plus coûteuse : un décalage non modélisé de 1 cm déplace une source cherchée située à 5 m de 25 à 34 cm, soit trois à quatre fois la borne de Cramér–Rao (9 cm). Un allongement de 2 m sur 1,6 m la déplace de 50 cm à 1 m selon son orientation. Cela confirme la recommandation de l'état de l'art (section 2.5) : il faut *réestimer la source centrale*, au moins son intensité, sa position et son allongement, en même temps que les sources cherchées.
+
+*Mesurer la taille d'une tache demande d'autres capteurs.* Le rayon devient accessible avec une information supplémentaire : une intensité connue par inventaire, ou surtout des capteurs plus proches des taches. On retrouve la conclusion de @sec:synthese : la disposition des capteurs compte plus que la méthode, et des capteurs dans le hangar sont aussi le moyen de voir la forme des taches, et pas seulement leur position.
+
 
 #block(fill: rgb("#fffd11a1"), inset: 8pt, radius: 4pt, width: 100%)[
   *Pistes pour la seconde moitié du projet.*
@@ -343,69 +394,177 @@ Son temps de calcul, de l'ordre de la seconde, est négligeable devant la durée
   + *Passer en trois dimensions* : les sources ne sont pas toutes au sol, et des capteurs à plusieurs hauteurs apporteraient une information que le plan ne donne pas.
 ]
 
-== Mesurer plus longtemps pour réduire le bruit
-// Figure : images/fig_moyenne_captures.png = resultats/tests/moyenne_comparaison/figure_sans_precision.png
-// (python main_test_moyenne.py, depuis la racine du dépôt).
-
-Les capteurs peuvent mesurer pendant un temps donné. Si l'on fait la moyenne de $T$ mesures indépendantes d'une même configuration, l'écart type du bruit est divisé par $sqrt(T)$. Nous avons testé cette idée avec $sigma = 10^(-3)$, une source centrale $I_c = 100 S$, $T = 1$, 10 et 100 mesures, et 50 tirages par cas (@fig:moyenne, @tab:moyenne).
-
-#figure(
-  image("images/fig_moyenne_captures.png", width: 100%),
-  caption: [Moyenne de $T$ mesures d'une même configuration ($sigma = 10^(-3)$, $I_c = 100 S$), 50 tirages par point. De haut en bas : part des sources détectées à moins de 0,5 puis de 0,1, et part des tirages où le nombre de sources $N$ est bien estimé. Traits pleins : cercle + grille ; pointillés : cercle.],
-) <fig:moyenne>
-
-#[
-#set text(size: 9pt)
-#figure(
-  table(
-    columns: (auto, 1fr, 1fr, 1fr, 1fr),
-    align: (left, center, center, center, center),
-    stroke: none, inset: 4pt,
-    table.hline(),
-    table.header(
-      [*Méthode, capteurs*], [$N = 2$], [$N = 4$], [$N = 6$], [$N = 10$],
-    ),
-    table.hline(stroke: 0.5pt),
-    [*ML + BIC, grille*], [*100 → 100*], [*98 → 99*], [*99 → 100*], [*98 → 99*],
-    [Frank–Wolfe, grille], [100 → 100], [95 → 98], [94 → 100], [91 → 99],
-    [*ML + BIC, cercle*], [*76 → 93*], [*46 → 72*], [*33 → 53*], [*19 → 32*],
-    [Frank–Wolfe, cercle], [50 → 91], [30 → 48], [19 → 32], [13 → 20],
-    [Prony, cercle], [44 → 90], [28 → 57], [18 → 37], [11 → 21],
-    table.hline(),
-  ),
-  caption: [Part des sources détectées à moins de 0,5 (en %), pour $T = 1$ → $T = 100$ mesures moyennées ; 50 tirages par case.],
-) <tab:moyenne>
-]
-
-*Mesurer plus longtemps améliore les résultats.* Toutes les méthodes détectent plus de sources. ML + BIC reste la meilleure méthode.
-
-*Mais cela ne règle pas l'estimation du nombre de sources.* Sur le cercle, même avec 100 mesures, $N$ n'est bien estimé que dans moins de 60 % des tirages dès $N = 4$, et presque jamais à $N = 10$. Avec la grille, le Frank–Wolfe ne fait pas mieux avec 100 mesures qu'avec une seule (62 % à $N = 4$, 18 % à $N = 10$). Réduire le bruit ne suffit donc pas : l'estimation de $N$ est la vraie limite, et il faudra approfondir ce point.
-
-== Affiner ML + BIC : l'a priori et le calcul du BIC
-
-*Nous avons supposé un a priori uniforme.* ML + BIC n'utilise aucune connaissance préalable sur les sources : toutes les positions du hangar sont jugées également probables, de même que toutes les intensités positives et tous les nombres de sources. L'a priori intervient à deux moments du calcul.
-
-+ *Pour placer les sources, à $N$ fixé.* Avec un a priori $pi(theta)$, la meilleure estimation est celle qui maximise $p(y | theta) thin pi(theta)$, c'est-à-dire qui minimise
-  $ chi^2(theta) - 2 log pi(theta) . $
-  Avec un a priori uniforme, le second terme est constant : il ne reste que $chi^2$, et l'on retrouve exactement le maximum de vraisemblance utilisé dans nos calculs.
-+ *Pour choisir $N$.* L'a priori apparaît dans l'intégrale $p(y | N) = integral p(y | theta) thin pi(theta) dif theta$, à travers le facteur $pi(hat(theta)_N)$, ainsi que dans la probabilité $p(N)$ de chaque nombre de sources. Avec un a priori uniforme, ces termes ne dépendent presque pas de la configuration, et le BIC les néglige.
-
-Un a priori plus réaliste pourrait donc améliorer l'estimation. Par exemple, les sources peuvent se trouver plus souvent dans certaines zones du hangar ou le long des murs ; leurs intensités peuvent suivre une loi connue ; le nombre de sources attendu peut être connu à l'avance. Ces informations dépendent du terrain : *il nous faut davantage de contexte et d'informations de la part de l'industriel* pour construire un a priori pertinent.
-
-*Le BIC est une estimation grossière de l'intégrale.* Pour obtenir le critère $C(N) = chi^2(hat(theta)_N) + 3N log K$, nous avons fait deux approximations successives dans le calcul de $p(y | N)$.
-
-+ *L'approximation gaussienne autour du minimum* (approximation de Laplace). Elle suppose que $p(y | theta)$ a un seul pic, de forme gaussienne. C'est faux quand deux sources sont proches, ou quand une source est faible et donc mal localisée. C'est faux aussi quand une source touche les bornes du problème : bord du hangar, ou intensité nulle.
-+ *L'approximation $log abs(H) approx 3N log K$.* Elle remplace le vrai volume du pic par une valeur moyenne qui ne dépend que du nombre de capteurs. Or $H$ dépend fortement de la géométrie et des intensités : dans le cas à deux sources, son conditionnement passe de $7 dot 10^3$ à $4 dot 10^5$ quand l'une devient cent fois plus faible que l'autre.
-
-On peut affiner ce calcul en deux étapes. D'abord, garder les termes négligés par le BIC : calculer exactement $abs(H) = abs(J^top J)$, que nous savons déjà calculer, et conserver $pi(hat(theta)_N)$. Ensuite, si nécessaire, calculer l'intégrale numériquement, par échantillonnage de Monte-Carlo ou par une méthode MCMC. Cela coûterait plus de calcul, mais pourrait améliorer l'estimation du nombre de sources, qui est aujourd'hui la principale limite de nos méthodes.
-
-
-
 #bibliography("biblio.bib", title: "Références", style: "ieee")
 
+// ======================================================================
+// ANNEXES
+// ======================================================================
 #pagebreak()
 #counter(heading).update(0)
-#set heading(numbering: "A.1")
+#set heading(numbering: "A.1", supplement: [Annexe])
+// Énoncés numérotés par annexe (A.1, A.2…), sur le modèle de template.typ
+#let _env-annexe(nom, titre, corps, italique: true) = {
+  counter("thm").step()
+  block(above: 15pt, below: 15pt, width: 100%, {
+    set par(first-line-indent: 0pt)
+    context {
+      let s = counter(heading).get().first()
+      let n = counter("thm").get().first()
+      strong(nom + " " + numbering("A", s) + "." + str(n))
+    }
+    if titre != none [ (#titre)]
+    strong[.]
+    h(5pt)
+    if italique { emph(corps) } else { corps }
+  })
+}
+#let lemme-a(titre: none, corps) = _env-annexe("Lemme", titre, corps)
+#let proposition-a(titre: none, corps) = _env-annexe("Proposition", titre, corps)
+#let theoreme-a(titre: none, corps) = _env-annexe("Théorème", titre, corps)
+#let corollaire-a(titre: none, corps) = _env-annexe("Corollaire", titre, corps)
+#let definition-a(titre: none, corps) = _env-annexe("Définition", titre, corps)
+
+= Cadre théorique : unicité, problème mal posé, Tikhonov <annexe-theorie>
+
+*Cadre.* On place le centre $c$ du hangar à l'origine du plan complexe. Les capteurs sont sur le cercle de rayon $R$, en $R e^(i t)$, et l'on note $D_R = {z in CC : abs(z) < R}$ le disque qu'ils entourent ; le hangar est contenu dans $D_R$. On idéalise la mesure en un signal continu sur tout le cercle (les $K$ capteurs en sont un échantillonnage). Une _configuration_ est la donnée de $N >= 1$, de points $z_1, dots, z_N in D_R$ deux à deux distincts et de réels $I_1, dots, I_N$ non nuls. Elle produit le signal
+$ Phi(t) = sum_(i=1)^N I_i / abs(R e^(i t) - z_i)^2 , quad t in [0, 2 pi] . $
+On pose $rho_i = abs(z_i)$, $u_i = overline(z_i) \/ R$ et $w_i = I_i \/ (R^2 - rho_i^2)$, comme pour la méthode de Prony (section 3.3). Ainsi $abs(u_i) < 1$ et $w_i != 0$.
+
+== Unicité
+
+#lemme-a(titre: [coefficients de Fourier])[Pour $z = rho e^(i theta) in D_R$ et $n >= 0$,
+$ 1/(2 pi) integral_0^(2 pi) e^(-i n t) / abs(R e^(i t) - z)^2 dif t = 1/(R^2 - rho^2) (overline(z) / R)^n . $]
+
+#preuve[Posons $q = (rho \/ R) e^(i(t - theta))$, de sorte que $abs(q) < 1$ et $abs(R e^(i t) - z) = R abs(1 - q)$. Par les séries géométriques,
+$ (R^2 - rho^2) / abs(R e^(i t) - z)^2 = (1 - abs(q)^2) / abs(1 - q)^2 = 1/(1 - q) + overline(q) / (1 - overline(q)) = sum_(n in ZZ) (rho / R)^abs(n) e^(i n (t - theta)) . $
+La convergence est normale : on intègre terme à terme, et l'orthogonalité des $e^(i n t)$ donne le coefficient $(rho\/R)^n e^(-i n theta) \/ (R^2 - rho^2) = (overline(z)\/R)^n \/ (R^2 - rho^2)$.]
+
+Par linéarité, les coefficients de Fourier du signal sont des sommes de suites géométriques :
+$ c_n := hat(Phi)(n) = sum_(i=1)^N w_i u_i^n , quad n >= 0 . $
+
+#lemme-a(titre: [Vandermonde])[Si $v_1, dots, v_M in CC$ sont deux à deux distincts et si $sum_(k=1)^M a_k v_k^n = 0$ pour $n = 0, dots, M - 1$, alors $a_1 = dots = a_M = 0$.]
+
+#preuve[Par combinaison linéaire des $M$ égalités, $sum_k a_k P(v_k) = 0$ pour tout polynôme $P$ de degré au plus $M - 1$. On l'applique au polynôme de Lagrange $P_(k_0) = product_(l != k_0) (X - v_l) \/ (v_(k_0) - v_l)$, qui vérifie $P_(k_0)(v_k) = delta_(k k_0)$ : on obtient $a_(k_0) = 0$.]
+
+#theoreme-a(titre: [unicité])[Si deux configurations $(z_i, I_i)_(i <= N)$ et $(z'_j, I'_j)_(j <= N')$ produisent le même signal, alors $N = N'$ et, quitte à renuméroter, $z_i = z'_i$ et $I_i = I'_i$ pour tout $i$.]
+
+#preuve[Les deux signaux ont les mêmes coefficients de Fourier, donc d'après le lemme A.1, $sum_i w_i u_i^n = sum_j w'_j u'^n_j$ pour tout $n >= 0$. L'application $z |-> overline(z)\/R$ est injective, donc les $u_i$ sont distincts, de même que les $u'_j$. Soient $v_1, dots, v_M$ ($M <= N + N'$) les valeurs distinctes de ${u_i} union {u'_j}$. On pose $a_k = alpha_k - beta_k$, où $alpha_k = w_i$ si $v_k = u_i$ et $0$ sinon, et $beta_k = w'_j$ si $v_k = u'_j$ et $0$ sinon. En regroupant les termes, $sum_k a_k v_k^n = 0$ pour tout $n >= 0$, donc $a = 0$ par le lemme A.2.
+
+Si $u_i = v_k$, alors $beta_k = alpha_k = w_i != 0$, donc $v_k = u'_j$ pour un certain $j$, avec $w'_j = w_i$. Ainsi ${u_i} subset {u'_j}$, et l'inclusion inverse s'obtient par symétrie. Les deux ensembles ont des éléments distincts, donc $N = N'$, et après renumérotation $u_i = u'_i$ et $w_i = w'_i$. On conclut avec $z_i = R overline(u_i)$ et $I_i = w_i (R^2 - abs(z_i)^2)$.]
+
+*Remarques.*
+- Seuls les indices $n <= M - 1 <= 2 N_max - 1$ ont servi : si l'on sait que $N <= N_max$, les coefficients $c_0, dots, c_(2 N_max - 1)$ suffisent. C'est la garantie de la méthode de Prony (section 3.3), aux effets du repliement près quand le signal n'est connu qu'en $K$ points.
+- L'hypothèse $z_i in D_R$ est nécessaire. Pour $abs(zeta) = R$, on a $abs(zeta - R^2 \/ overline(z)) = (R \/ abs(z)) abs(zeta - z)$ : une source extérieure en $z$ d'intensité $I$ donne le même signal qu'une source en $R^2 \/ overline(z)$ d'intensité $I R^2 \/ abs(z)^2$.
+
+== Le problème est mal posé au sens d'Hadamard
+
+On note $cal(A)$ l'ensemble des configurations, $cal(A)_N$ celles à $N$ sources, et $F : cal(A) -> C([0, 2 pi])$, $F(S) = Phi$, l'application directe. L'espace des données est muni de la norme $norm(dot)_infinity$, et $cal(A)_N$ de la distance
+$ d(S, S') = min_(tau in frak(S)_N) max_(i <= N) (abs(z_i - z'_(tau(i))) + abs(I_i - I'_(tau(i)))) . $
+Le problème est _bien posé au sens d'Hadamard_ s'il y a existence pour toute donnée, unicité, et dépendance continue de la solution par rapport aux données. L'unicité vient d'être démontrée ; les deux autres conditions échouent.
+
+#lemme-a(titre: [décroissance géométrique])[Pour toute configuration, avec $r = max_i abs(u_i) < 1$ et $C = sum_i abs(w_i)$, on a $abs(hat(Phi)(n)) <= C r^n$ pour tout $n >= 0$.]
+
+#preuve[D'après le lemme A.1, $hat(Phi)(n) = sum_i w_i u_i^n$, et l'inégalité triangulaire donne $abs(hat(Phi)(n)) <= sum_i abs(w_i) abs(u_i)^n <= C r^n$.]
+
+#proposition-a(titre: [non-existence])[Pour tout $Phi in F(cal(A))$ et tout $epsilon > 0$, il existe $Phi_epsilon in C([0, 2 pi])$ tel que $norm(Phi_epsilon - Phi)_infinity <= epsilon$ et $Phi_epsilon in.not F(cal(A))$. Le complémentaire de l'image de $F$ est donc dense : une donnée quelconque, par exemple bruitée, n'a en général aucune solution exacte.]
+
+#preuve[Soit $g(t) = sum_(m >= 1) cos(m t) \/ m^2$. La série converge normalement, donc $g$ est continue, $norm(g)_infinity <= pi^2 \/ 6$ et $hat(g)(n) = 1 \/ (2 n^2)$ pour $n >= 1$. On pose $eta = 6 epsilon \/ pi^2$ et $Phi_epsilon = Phi + eta g$, de sorte que $norm(Phi_epsilon - Phi)_infinity <= epsilon$. Supposons $Phi_epsilon = F(S')$. Le lemme A.4, appliqué à $Phi$ et à $Phi_epsilon$, fournit des constantes $C, C'$ et des rayons $r, r' < 1$. Avec $s = max(r, r')$, on obtient pour tout $n >= 1$
+$ eta / (2 n^2) = abs(hat(Phi)_epsilon (n) - hat(Phi)(n)) <= (C + C') s^n , $
+donc $eta \/ 2 <= (C + C') n^2 s^n$, qui tend vers $0$ : contradiction.]
+
+#proposition-a(titre: [instabilité])[Soit $z_0 in D_R without {0}$, et pour $epsilon in (0, 1\/2]$ soient $S_epsilon = {(0, 1), (z_0, epsilon)}$ et $S_0 = {(0, 1)}$.
++ $norm(F(S_epsilon) - F(S_0))_infinity -> 0$, alors que $S_epsilon$ a deux sources et $S_0$ une seule : $F^(-1)$ n'est pas continue en $F(S_0)$.
++ Même à $N$ fixé, soit $z_1 in D_R without {0, z_0}$ et $S'_epsilon = {(0, 1), (z_1, epsilon)}$. Alors $norm(F(S_epsilon) - F(S'_epsilon))_infinity -> 0$, mais $d(S_epsilon, S'_epsilon) >= min(abs(z_0 - z_1), 1\/2)$ : $F^(-1)$ n'est pas uniformément continue sur $F(cal(A)_2)$.]
+
+#preuve[Pour $abs(z) < R$ et tout $t$, on a $abs(R e^(i t) - z) >= R - abs(z)$, d'où
+$ norm(F(S_epsilon) - F(S_0))_infinity <= epsilon / (R - abs(z_0))^2 -> 0 , $
+et de même $norm(F(S_epsilon) - F(S'_epsilon))_infinity <= epsilon ((R - abs(z_0))^(-2) + (R - abs(z_1))^(-2)) -> 0$. Pour la distance, l'appariement identité coûte $abs(z_0 - z_1)$, et l'appariement croisé coûte au moins $1 - epsilon >= 1\/2$ sur les intensités.]
+
+Le problème est donc *mal posé au sens d'Hadamard* : l'existence et la stabilité échouent, seule l'unicité tient. La proposition A.6 est exactement la difficulté du projet : une source faible change très peu les mesures.
+
+== Le cadre de Tikhonov
+
+#definition-a(titre: [Tikhonov])[Soit $cal(M) subset cal(A)$. Le problème $F(S) = Phi$ est bien posé au sens de Tikhonov sur $cal(M)$ si (i) la donnée exacte est supposée a priori dans $F(cal(M))$, (ii) $F$ est injective sur $cal(M)$, et (iii) $F^(-1) : F(cal(M)) -> cal(M)$ est continue.]
+
+#theoreme-a[Soient $N >= 1$, $0 < r < R$, $delta > 0$ et $0 < I_min <= I_max$, et soit $cal(M)$ l'ensemble des configurations à $N$ sources telles que $abs(z_i) <= r$, $abs(z_i - z_j) >= delta$ pour $i != j$, et $I_min <= abs(I_i) <= I_max$. Le problème est bien posé au sens de Tikhonov sur $cal(M)$.]
+
+#preuve[(i) est une hypothèse et (ii) découle du théorème A.3. Pour (iii), l'ensemble $K subset (CC times RR)^N$ des $N$-uplets vérifiant ces contraintes est fermé (inégalités larges) et borné, donc compact. $cal(M)$ est son image par la projection qui oublie l'ordre, qui est 1-lipschitzienne pour $d$, donc $cal(M)$ est compact. Comme $abs(R e^(i t) - z_i) >= R - r > 0$ sur $cal(M)$, l'application $F$ est lipschitzienne de $(cal(M), d)$ dans $(C([0, 2 pi]), norm(dot)_infinity)$. Une bijection continue d'un compact sur un espace séparé est un homéomorphisme (l'image d'un fermé est compacte, donc fermée), donc $F^(-1)$ est continue sur $F(cal(M))$.]
+
+Les contre-exemples de la proposition A.6 sortent de $cal(M)$ : l'intensité $epsilon -> 0$ finit par violer $abs(I_i) >= I_min$, et le nombre de sources change. Le module de continuité de $F^(-1)$ se dégrade quand $delta -> 0$, $I_min -> 0$ ou $r -> R$. C'est ce qui justifie, en présence de bruit, de restreindre la recherche (nombre de sources borné, intensité minimale) et de choisir le nombre de sources par un critère comme le BIC.
+
+= Sources surfaciques : énoncés et preuves <annexe-surfacique>
+
+On reprend le cadre de l'annexe A. Une _tache_ est une densité d'intensité $f >= 0$, intégrable et à support compact dans $D_R$, de masse $M = integral f dif A$, et de signal $Phi(t) = integral f(z) \/ abs(R e^(i t) - z)^2 dif A(z)$. Le lemme A.1 et le théorème de Fubini donnent, pour $n >= 0$,
+$ c_n = integral f(z) / (R^2 - abs(z)^2) (overline(z) / R)^n dif A(z) . $
+Une tache est _radiale_ de centre $a$ si $f(z) = h(abs(z - a))$, nulle hors du disque $B(a, rho)$, avec $abs(a) + rho < R$. On note $nu$ la loi (non normalisée, de masse $M$) de $q = abs(z - a)^2$ sous $f dif A$, $⟨q^k⟩ = M^(-1) integral q^k nu(dif q)$ ses moments, et $d_a (t)^2 = abs(R e^(i t) - a)^2$.
+
+== Signal d'une tache radiale
+
+#lemme-a(titre: [moyenne du noyau sur un cercle])[Pour $w in CC$ et $0 <= s < abs(w)$,
+$ 1/(2 pi) integral_0^(2 pi) (dif theta) / abs(w - s e^(i theta))^2 = 1 / (abs(w)^2 - s^2) . $]
+
+#preuve[On a $abs(w - s e^(i theta)) = abs(abs(w) e^(i alpha) - s)$ avec $alpha = arg w - theta$. C'est le noyau de Poisson du disque de rayon $abs(w)$ au point intérieur $s$, dont la moyenne vaut $1$ : $1/(2 pi) integral_0^(2 pi) (abs(w)^2 - s^2) \/ abs(abs(w) e^(i alpha) - s)^2 dif alpha = 1$.]
+
+#proposition-a(titre: [signal d'une tache radiale])[
+$ Phi(t) = integral_0^(rho^2) (nu(dif q)) / (d_a (t)^2 - q) = sum_(k >= 0) (M ⟨q^k⟩) / d_a (t)^(2k + 2) , $
+la série convergeant uniformément car $rho^2 \/ d_a (t)^2 <= (rho \/ (R - abs(a)))^2 < 1$. En particulier, avec $x = rho^2 \/ d_a^2$ : pour un anneau, $Phi = M \/ (d_a^2 - rho^2)$ ; pour un disque uniforme, $Phi = (M \/ rho^2) ln(d_a^2 \/ (d_a^2 - rho^2))$ ; pour le profil Bêta $h(s) prop (1 - s^2\/rho^2)^beta$, $Phi = (M \/ d_a^2) thin attach(F, bl: 2, br: 1)(1, 1; beta + 2; x)$.]
+
+#preuve[En coordonnées polaires autour de $a$, $z = a + s e^(i theta)$, on intègre d'abord en $theta$ avec le lemme B.1 appliqué à $w = R e^(i t) - a$, puis on pose $q = s^2$. Le développement vient de $1 \/ (d^2 - q) = sum_k q^k \/ d^(2k + 2)$. Les formes fermées s'obtiennent en intégrant contre chaque loi ; pour la loi Bêta, $nu(dif q) = M (beta + 1)(1 - y)^beta dif y$ avec $q = rho^2 y$, et la représentation d'Euler $attach(F, bl: 2, br: 1)(1, 1; c; x) = (c - 1) integral_0^1 (1 - y)^(c - 2) (1 - x y)^(-1) dif y$ donne le résultat avec $c = beta + 2$.]
+
+Le noyau $z |-> 1 \/ abs(R e^(i t) - z)^2$ n'est pas harmonique : son laplacien vaut $4 \/ abs(R e^(i t) - z)^4 > 0$. C'est pourquoi une tache radiale n'est pas équivalente à un point en son centre, contrairement à l'intuition tirée de la propriété de la moyenne ; seul le noyau de Poisson $(R^2 - abs(z)^2) \/ abs(R e^(i t) - z)^2$ est harmonique.
+
+== Un anneau est un point, un disque est un segment
+
+#proposition-a(titre: [anneau = point])[Soit un anneau uniforme de centre $a != 0$, de rayon $rho$ et de masse $M$, avec $abs(a) + rho < R$, et soit $lambda$ la plus petite racine de $p(lambda) = abs(a)^2 lambda^2 - (R^2 + abs(a)^2 - rho^2) lambda + R^2$. Alors $1 < lambda < R \/ abs(a)$, et l'anneau produit exactement le même signal que la source ponctuelle d'intensité $lambda M$ placée en $lambda a$.]
+
+#preuve[On a $abs(R e^(i t) - lambda a)^2 = R^2 + lambda^2 abs(a)^2 - 2 lambda R op("Re")(overline(a) e^(i t))$ et $lambda (d_a^2 - rho^2) = lambda (R^2 + abs(a)^2 - rho^2) - 2 lambda R op("Re")(overline(a) e^(i t))$ : ces deux quantités coïncident pour tout $t$ si et seulement si $p(lambda) = 0$. Le discriminant vaut $((R - abs(a))^2 - rho^2)((R + abs(a))^2 - rho^2) > 0$, et $p(1) = rho^2 > 0$, $p(R \/ abs(a)) = (R \/ abs(a))(rho^2 - (R - abs(a))^2) < 0$. Le minimum de $p$ est atteint en $(R^2 + abs(a)^2 - rho^2) \/ (2 abs(a)^2) > 1$, donc la plus petite racine est dans $(1, R \/ abs(a))$. Alors $M \/ (d_a^2 - rho^2) = lambda M \/ abs(R e^(i t) - lambda a)^2$ par la proposition B.2.]
+
+#corollaire-a(titre: [disque = segment de points])[Une tache radiale de centre $a != 0$ produit le même signal que la distribution de sources ponctuelles portée par le segment ${lambda(q) a : q in [0, rho^2]}$, de densité d'intensité $lambda(q) nu(dif q)$, où $lambda(q)$ est la racine de la proposition B.3 pour le rayon $sqrt(q)$. L'application $q |-> lambda(q)$ est strictement croissante, avec $lambda(0) = 1$ et $lambda(q) = 1 + q \/ (R^2 - abs(a)^2) + O(q^2)$.]
+
+#preuve[On décompose la tache en anneaux concentriques et l'on applique la proposition B.3 à chacun. En notant $p(lambda, q)$ le polynôme, $partial_q p = lambda > 0$ et $partial_lambda p < 0$ à la plus petite racine, d'où $lambda'(q) > 0$. Le développement s'obtient en posant $lambda = 1 + e$ : $p = q + e (abs(a)^2 - R^2 + q) + O(e^2)$.]
+
+En variable $u = overline(z) \/ R$, la tache correspond donc à une mesure positive $mu$ portée par un segment du rayon de direction $overline(a)$, qui commence exactement en $overline(a) \/ R$, et dont les moments sont les $c_n$ : $c_n = integral v^n dif mu(v)$.
+
+== Identifiabilité avec des données exactes
+
+#lemme-a(titre: [moments sur un ensemble mince])[Soit $K$ un compact du disque unité, d'aire nulle et de complémentaire connexe (par exemple une réunion finie de segments ne séparant pas le plan). Si deux mesures finies $mu, mu'$ portées par $K$ ont les mêmes moments $integral v^n dif mu = integral v^n dif mu'$ pour tout $n >= 0$, alors $mu = mu'$.]
+
+#preuve[Soit $eta = mu - mu'$ et $C(zeta) = integral dif eta(v) \/ (zeta - v)$ sa transformée de Cauchy. Elle est holomorphe sur $CC without K$ et, pour $abs(zeta) > 1$, $C(zeta) = sum_(n >= 0) zeta^(-n-1) integral v^n dif eta = 0$. Par connexité et prolongement analytique, $C = 0$ sur $CC without K$, donc presque partout puisque $K$ est d'aire nulle. Par ailleurs $C in L^1_"loc"$ et, au sens des distributions, $overline(partial) C = pi eta$, car $overline(partial)(1 \/ (pi zeta)) = delta_0$. Donc $eta = 0$.]
+
+#theoreme-a(titre: [identifiabilité des taches radiales])[Considérons des configurations de $N$ taches radiales, de centres $a_j != 0$ dont les directions $arg a_j$ sont deux à deux distinctes, de lois $nu_j$ quelconques (mesures positives non nulles sur $[0, rho_j^2]$, $abs(a_j) + rho_j < R$) telles que $0 in op("supp") nu_j$. Si deux telles configurations produisent le même signal, alors $N = N'$ et, après renumérotation, $a_j = a'_j$ et $nu_j = nu'_j$ : masses, rayons et profils sont identifiables.]
+
+#preuve[Par le corollaire B.4, chaque configuration correspond à une mesure $mu = sum_j mu_j$ portée par une réunion finie de segments $Gamma_j$, chacun sur un rayon de direction $-arg a_j$ et évitant $0$. La réunion des segments des deux configurations est un compact d'aire nulle de complémentaire connexe, et les moments coïncident, donc $mu = mu'$ par le lemme B.5. Les directions des rayons qui portent $mu$ donnent les $arg a_j$, d'où $N = N'$ et l'appariement. Sur le rayon $j$, comme $0 in op("supp") nu_j$ et que $lambda$ est strictement croissante, le point du support de $mu_j$ le plus proche de $0$ est $overline(a_j) \/ R$, ce qui donne $a_j$. L'application $q |-> lambda(q) overline(a_j) \/ R$ est alors connue et injective, et l'on retrouve $nu_j$ à partir de $mu_j$.]
+
+#proposition-a(titre: [contre-exemples])[
++ _Anneaux._ Pour tout $a' != 0$, tous les anneaux de centre $a = a' \/ lambda(rho)$ et de masse $M = I' \/ lambda(rho)$ donnent le même signal que la source ponctuelle $(a', I')$. L'hypothèse $0 in op("supp") nu$ est donc nécessaire.
++ _Tache centrée._ Une tache radiale centrée en $0$ produit le signal constant $integral nu(dif q) \/ (R^2 - q)$ : rayon, profil et masse ne sont pas séparables.
++ _Centres alignés._ Si deux centres ont la même direction et que leurs segments se recouvrent, la décomposition $mu = mu_1 + mu_2$ n'est plus unique dans la classe non paramétrique.
++ _Densités quelconques._ Pour toute $psi in C_c^infinity (D_R)$ réelle, la densité signée $(R^2 - abs(z)^2) Delta psi$ produit un signal nul : ajoutée avec un petit coefficient à une densité minorée par une constante positive, elle donne une autre densité positive indiscernable.]
+
+#preuve[(1) découle de la proposition B.3 et (2) de la proposition B.2 avec $d_0 = R$. (3) Si $mu_1$ a une densité strictement positive sur $Gamma_1$ et si le segment $Gamma_2$ d'une tache de même direction est inclus dans $Gamma_1$, alors $mu_1 - e mu_2$ est encore, pour $e$ petit, la mesure d'une tache de centre $a_1$, et $mu_1 = (mu_1 - e mu_2) + e mu_2$. (4) Le signal vaut $integral Delta psi(z) P(z, t) dif A(z) = integral psi Delta_z P dif A = 0$ par la formule de Green, car le noyau de Poisson $P(dot, t)$ est harmonique dans $D_R$ et $psi$ est à support compact.]
+
+== La source ponctuelle apparente
+
+#lemme-a[Pour $a in D_R$, en notant $partial_a$ et $partial_(overline(a))$ les dérivées de Wirtinger,
+$ 1 / d_a^4 = 1 / (R^2 - abs(a)^2) [1 + a partial_a + overline(a) partial_(overline(a))] 1 / d_a^2 . $]
+
+#preuve[$d_a^2 = (R e^(i t) - a)(R e^(-i t) - overline(a))$ donne $partial_a d_a^(-2) = (R e^(-i t) - overline(a)) \/ d_a^4$. Le membre de droite vaut donc $(d_a^2 + a(R e^(-i t) - overline(a)) + overline(a)(R e^(i t) - a)) \/ ((R^2 - abs(a)^2) d_a^4)$, et le numérateur se simplifie en $R^2 - abs(a)^2$.]
+
+#proposition-a(titre: [source ponctuelle apparente])[Pour une tache radiale de centre $a$, de masse $M$ et de moment $⟨q⟩$, posons $kappa = ⟨q⟩ \/ (R^2 - abs(a)^2)$, $a_"app" = (1 + kappa) a$ et $M_"app" = (1 + kappa) M$. Alors $norm(Phi_"tache" - Phi_"point" (a_"app", M_"app"))_infinity = O(rho^4)$. Au premier ordre en $rho^2$, la direction « rayon » est engendrée par les directions « position » et « masse » : la jacobienne de $(a, M, rho^2) |-> Phi$ est de rang 3 en $rho = 0$, et non 4.]
+
+#preuve[La proposition B.2 donne $Phi_"tache" = M \/ d_a^2 + M ⟨q⟩ \/ d_a^4 + O(rho^4)$. Par le lemme B.8, le second terme vaut $kappa M [1 + a partial_a + overline(a) partial_(overline(a))] d_a^(-2)$, qui est exactement le terme d'ordre 1 du développement de Taylor de $(a', M') |-> M' \/ d_(a')^2$ au point $(a, M)$, pour $a' - a = kappa a$ et $M' - M = kappa M$. Le reste est en $O(kappa^2) = O(rho^4)$.]
+
+Au-delà, le résidu est gouverné par la variance de $q$ : il s'annule pour un anneau (proposition B.3) et vaut, au premier ordre, $M (⟨q^2⟩ - ⟨q⟩^2)$ multipliée par un noyau en $d_a^(-6)$. Deux profils de même $⟨q⟩$ et de même variance sont indiscernables jusqu'à l'ordre $rho^6$.
+
+== Existence et stabilité
+
+*Existence.* La proposition A.5 s'applique sans changement : la mesure $mu$ du corollaire B.4 est portée par un disque ${abs(v) <= r}$ avec $r < 1$, donc $abs(c_n) <= C r^n$, et la perturbation en $1 \/ n^2$ sort de l'image. L'instabilité de la proposition A.6 subsiste aussi.
+
+#theoreme-a(titre: [Tikhonov pour les disques uniformes])[Soit $cal(M)$ l'ensemble des configurations de $N$ disques uniformes $(a_j, M_j, rho_j)$ telles que $abs(a_j) >= a_min > 0$, $abs(a_j) + rho_j <= r < R$, $abs(arg a_j - arg a_k) >= delta > 0$ pour $j != k$, $rho_min <= rho_j <= rho_max$ et $M_min <= M_j <= M_max$. Le problème est bien posé au sens de Tikhonov sur $cal(M)$.]
+
+#preuve[L'ensemble est compact (contraintes larges et bornées). L'application directe est continue (forme fermée de la proposition B.2, avec $d_a^2 - rho^2 >= (R - r)^2 > 0$) et injective par le théorème B.6, chaque disque uniforme étant déterminé par sa loi $nu$. On conclut comme pour le théorème A.8.]
+
+Le module de continuité est bien plus mauvais que pour les sources ponctuelles. D'après la proposition B.9, deux disques de rayons $rho$ et $rho'$ ayant la même source apparente produisent des signaux distants de $O(abs(rho^4 - rho'^4))$. Pour un bruit d'amplitude $epsilon$, l'erreur sur le rayon est donc au mieux de l'ordre de $epsilon^(1\/4)$ près de $rho = 0$, contre $epsilon$ pour la position apparente.
 
 = Calculs détaillés <annexe>
 
