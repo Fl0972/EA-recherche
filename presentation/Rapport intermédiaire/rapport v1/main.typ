@@ -92,9 +92,19 @@ $ phi(s, z) = 1 / norm(s - z)^2 . $
 Les contributions des sources s'additionnent, si bien que, une fois retirée la contribution connue de la source centrale, le capteur $k$ mesure en l'absence de bruit
 $ Phi_theta (s_k) = sum_(i=1)^N I_i thin phi(s_k, z_i) . $ <eq:modele>
 
-*Bruit.* Un capteur compte les désintégrations qu'il reçoit : pendant la mesure, son nombre de coups $n_k$ suit une loi de Poisson de moyenne $a Phi_k$, où $Phi_k$ est le signal total reçu par le capteur, source centrale comprise, et $a$ l'exposition (temps de mesure fois rendement du détecteur). Le capteur lit $y_k^"brut" = n_k \/ a$, de variance $Phi_k \/ a$ :
+*Bruit.* Le bruit est modélisé en trois temps : ce que compte le capteur, ce qu'on retire de sa mesure, et ce qu'il sait de son propre bruit.
+
+_Comptage._ Un capteur compte les désintégrations qu'il reçoit. Pendant la mesure, son nombre de coups $n_k$ suit une loi de Poisson de moyenne $a Phi_k$, où $Phi_k$ est le signal total reçu par le capteur, *source centrale comprise*, et $a$ l'exposition (temps de mesure fois rendement du détecteur). Le capteur lit $y_k^"brut" = n_k \/ a$, de moyenne $Phi_k$ et de variance $Phi_k \/ a$. Avec des centaines de milliers de coups, la loi de Poisson est très proche d'une loi gaussienne :
 $ y_k^"brut" approx Phi_k + sqrt(Phi_k \/ a) thin epsilon_k , $ <eq:bruit>
-où les $epsilon_k$ sont des variables gaussiennes centrées réduites indépendantes. Ce sont les variances des sources qui s'additionnent : le bruit croît comme la racine du signal reçu, et non comme la somme des racines des intensités. On règle l'exposition par le *niveau de bruit* $sigma$, bruit relatif d'un capteur du cercle dans le cadre du projet : $a = 1 \/ (sigma^2 Y_"ref")$, où $Y_"ref" = 50 S \/ R^2$ est le signal sur le cercle d'une source centrale de référence $I_c = 50 S$. Nous prenons $sigma = 1","6 dot 10^(-3)$ : un capteur du cercle compte alors environ $4 dot 10^5$ coups venant de la source centrale. On retire le signal connu de la source centrale, mais pas son bruit : la mesure exploitée $y_k$ a un écart type $sigma_k = sqrt(y_k^"brut" \/ a)$, dominé par la source centrale dès qu'elle est intense.
+où les $epsilon_k$ sont des variables gaussiennes centrées réduites indépendantes. Ce sont les variances des sources qui s'additionnent : le bruit croît comme la racine du signal reçu.
+
+_Retrait de la source centrale._ La source centrale est connue : on retire son signal de la mesure, $y_k = y_k^"brut" - I_c thin phi(s_k, c)$. On ne peut pas retirer son bruit : la mesure exploitée $y_k$ ne contient plus que le signal des sources cherchées, mais avec le bruit de tout ce que le capteur a reçu, dominé par la source centrale dès qu'elle est intense.
+
+_Ce que chaque capteur sait de son bruit._ L'écart type du bruit du capteur $k$ s'estime à partir de sa seule mesure brute : $sigma_k = sqrt(y_k^"brut" \/ a)$. Il suffit de connaître l'exposition $a$, pas les sources. Ce sont ces $sigma_k$ que nos méthodes utilisent.
+
+_Niveau de bruit._ On règle l'exposition par le *niveau de bruit* $sigma$, bruit relatif d'un capteur du cercle : $a = 1 \/ (sigma^2 Y_"ref")$, où $Y_"ref" = 50 S \/ R^2$ est le signal sur le cercle d'une source centrale de référence $I_c = 50 S$. Nous prenons $sigma = 1","6 dot 10^(-3)$ : un capteur du cercle compte alors environ $4 dot 10^5$ coups venant de la source centrale. Diviser $sigma$ par 10 revient à mesurer 100 fois plus longtemps.
+
+_Ce que le modèle laisse de côté._ L'approximation gaussienne cesse d'être valable pour une mesure très courte, de quelques coups seulement. Seul le bruit de comptage est modélisé : d'autres erreurs d'un capteur réel (étalonnage, bruit de fond) s'ajouteraient à $sigma_k^2$, sans changer les méthodes.
 
 *Où est le bruit ?* La mesure brute est dominée par la source centrale, si bien que $sigma_k approx sqrt(I_c \/ a) \/ norm(s_k - c)$ : le bruit est concentré près du centre du hangar (@fig:bruit-carte a). Une source d'intensité $I$ en $z$ envoie au capteur $k$ le signal $I \/ norm(s_k - z)^2$, d'où le rapport signal sur bruit
 $ "RSB"_k approx I sqrt(a / I_c) dot norm(s_k - c) / norm(s_k - z)^2 . $
@@ -111,6 +121,28 @@ La @fig:bruit-carte b, c montre ce que ce bruit permet au mieux, quelle que soit
 
 $ hat(theta) = op("arg min")_(theta) thin sum_(k=1)^K ((y_k - Phi_theta (s_k)) / sigma_k)^2 quad "sous les contraintes" z_i in D, thin I_i >= 0 . $ <eq:probleme>
 
+
+*Ce que les méthodes font du bruit.* Dans @eq:probleme, chaque écart est divisé par $sigma_k$ : il est compté en nombre d'écarts types, et chaque capteur pèse selon sa fiabilité. Un écart de 10 coups compte peu sur un capteur qui en reçoit un million, beaucoup sur un capteur qui en reçoit cent. Toutes nos méthodes n'utilisent pas cette pondération (@tab:bruit-methodes), et c'est ce qui les distingue le plus dans les résultats.
+
+#[
+#set text(size: 9pt)
+#figure(
+  table(
+    columns: (auto, 1fr, 1fr),
+    align: (left, left, left),
+    stroke: none, inset: 4pt,
+    table.hline(),
+    table.header([*Méthode*], [*Pondère les capteurs par $1 \/ sigma_k$*], [*Utilise $sigma_k$ pour choisir $N$*]),
+    table.hline(stroke: 0.5pt),
+    [Descente, Gauss–Newton], [non : écart non pondéré], [non : $N$ est donné],
+    [Prony], [non : tous les capteurs du cercle comptent autant], [oui : seuil fixé par le bruit simulé des capteurs],
+    [Frank–Wolfe], [oui], [oui : pénalité $lambda$ réglée sur les mesures pondérées],
+    [ML + BIC], [oui], [oui : critère BIC en unités de bruit],
+    table.hline(),
+  ),
+  caption: [Comment chaque méthode utilise l'écart type $sigma_k$ du bruit de chaque capteur.],
+) <tab:bruit-methodes>
+]
 
 _Trois difficultés distinguent ce problème d'un simple ajustement de courbe. Le nombre de sources $N$ est inconnu, et le critère @eq:probleme décroît toujours lorsqu'on ajoute des sources : il faut donc un critère supplémentaire pour le choisir. Le modèle @eq:modele est linéaire en les intensités mais non linéaire en les positions, de sorte que le critère admet en général plusieurs minima locaux. Enfin, le signal en $1 \/ r^2$ varie lentement vu depuis le cercle de capteurs : deux sources proches produisent des mesures presque identiques, et leur séparation devient impossible dès que le bruit est trop fort._
 
@@ -195,7 +227,7 @@ la ressemblance entre le résidu et le signal d'une source placée en $z$. Nous 
 + *Nettoyer.* On supprime les sources d'intensité nulle, on fusionne celles qui se superposent, et on revient en 1 avec le nouveau résidu.
 À la fin, on recalcule les intensités sans pénalité (débiaisage), car $lambda$ les a tirées vers le bas.
 
-*Remarque.* En pratique nous devons remplacer $phi(z)$ par $phi(z) \/ norm(phi(z))$. Sinon les sources près des capteurs, qui donnent 215 fois plus de signal, ont toujours $eta > 1$, et des sources parasites apparaissent aux coins.
+*Remarque.* En pratique, comme dans @eq:probleme, mesures et signatures sont divisées par $sigma_k$, et $lambda = 1","5 sqrt(K)$ : une source n'est ajoutée que si elle explique plus de signal que le bruit seul n'en produit. Nous devons aussi remplacer $phi(z)$ par $phi(z) \/ norm(phi(z))$. Sinon les sources près des capteurs, qui donnent 215 fois plus de signal, ont toujours $eta > 1$, et des sources parasites apparaissent aux coins.
 
 *Garantie* (Duval et Peyré @duval2015). Succès exact si les $3N$ colonnes $phi(z_i), partial_x phi(z_i), partial_y phi(z_i)$ sont indépendantes (il faut $K >= 3N$) et si le certificat idéal reste sous 1 hors des sources.
 
