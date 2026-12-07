@@ -66,15 +66,6 @@ Nos trois méthodes viennent de ces trois familles : Prony des méthodes algébr
 
 On la retrouve en astronomie, pour apercevoir une planète tout près de son étoile, avec trois enseignements. D'abord, pour des capteurs qui comptent des particules, le bruit de la source forte croît comme la racine de son intensité : il fixe la plus petite source détectable @currie1968, qui diminue quand on mesure plus longtemps. Ensuite, la source forte n'est jamais connue parfaitement : une erreur d'un pourcent sur son intensité laisse un résidu aussi grand qu'une source cent fois plus faible, et il vaut mieux la réestimer avec les autres que la soustraire telle quelle. Enfin, la difficulté est la plus grande près de la source forte, là où les signaux se confondent.
 
-#block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
-  *Pistes pour la seconde moitié du projet.*
-  + *D'autres erreurs de mesure* : nous ne modélisons que le bruit de comptage ; un capteur réel a aussi des erreurs d'étalonnage et un bruit de fond, à ajouter au modèle de bruit.
-  + *Une physique plus réaliste* : tenir compte des murs et des protections du hangar, qui atténuent le rayonnement, en simulant la réponse des capteurs comme à Fukushima @sugaya2017 @dumazert2020.
-  + *Mieux placer les capteurs* : leur disposition compte plus que la méthode ; on peut chercher les positions qui apportent le plus d'information.
-  + *Des sources étendues* : des dépôts répartis sur une surface, et non plus des points.
-  + *Passer en trois dimensions* : les sources ne sont pas toutes au sol, et des capteurs à plusieurs hauteurs apporteraient une information que le plan ne donne pas.
-]
-
 #pagebreak()
 
 
@@ -272,7 +263,7 @@ C'est un cas particulier du transport optimal non équilibré. Continue en posit
 
 *Lecture du score.* 0 : reconstruction parfaite ; 1 : on n'a rien annoncé ; *au-delà de 1, la reconstruction est pire que de ne rien annoncer* : l'intensité placée à plus de $2R$ de sa vraie position est comptée deux fois, comme plutonium manqué et comme nettoyage inutile. Le score se décompose en trois parts : le *plutonium manqué* (part de l'intensité vraie non retrouvée), l'*intensité en trop* (intensité estimée qui ne correspond à rien, en part de l'intensité vraie) et le *déplacement* (distance moyenne de l'intensité appariée, divisée par $R$). Les sources estimées à moins de 0,1 l'une de l'autre sont regroupées en une seule.
 
-*Pistes écartées.* Le taux de détection (part des sources retrouvées à moins de 0,1), analogue au rappel avec tolérance @sage2019, ignore les fausses sources et l'erreur sous le seuil. Les mesures qui apparient les sources une à une, comme OSPA et GOSPA @schuhmacher2008 @rahmathullah2017, comptent une source manquée sans égard à son intensité et sont discontinues.
+*Pistes écartées.* Le taux de détection (part des sources retrouvées à moins de 0,1) ignore les fausses sources et l'erreur sous le seuil. Les mesures qui apparient les sources une à une, comme OSPA et ses variantes, comptent une source manquée sans égard à son intensité et sont discontinues.
 
 = Résultats <sec:resultats>
 // Figures : images/fig_sans_bruit, fig_cadre, fig_robustesse (python figures_resultats_comptage.py).
@@ -393,6 +384,15 @@ Son temps de calcul, de l'ordre de la seconde, est négligeable devant la durée
 = Ouverture
 
 #highlight[densité, temps de détection (réduire le bruit), modèle 3D, changer le prior du modèle une fois que l'on aura les résultats, noyau de Poisson pour la source, expliquer pourquoi cela ne marche pas si l'on ajoute plus de capteurs]
+
+#block(fill: rgb("#fffd11a1"), inset: 8pt, radius: 4pt, width: 100%)[
+  *Pistes pour la seconde moitié du projet.*
+  + *D'autres erreurs de mesure* : nous ne modélisons que le bruit de comptage ; un capteur réel a aussi des erreurs d'étalonnage et un bruit de fond, à ajouter au modèle de bruit.
+  + *Une physique plus réaliste* : tenir compte des murs et des protections du hangar, qui atténuent le rayonnement, en simulant la réponse des capteurs comme à Fukushima @sugaya2017.
+  + *Mieux placer les capteurs* : leur disposition compte plus que la méthode ; on peut chercher les positions qui apportent le plus d'information.
+  + *Des sources étendues* : des dépôts répartis sur une surface, et non plus des points.
+  + *Passer en trois dimensions* : les sources ne sont pas toutes au sol, et des capteurs à plusieurs hauteurs apporteraient une information que le plan ne donne pas.
+]
 
 == Mesurer plus longtemps pour réduire le bruit
 // Figure : images/fig_moyenne_captures.png = resultats/tests/moyenne_comparaison/figure_sans_precision.png
