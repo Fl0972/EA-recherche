@@ -77,18 +77,14 @@ $ Phi_theta (s_k) = sum_(i=1)^N I_i thin phi(s_k, z_i) . $ <eq:modele>
 $ y_k^"brut" approx Phi_k + sqrt(Phi_k \/ a) thin epsilon_k , $ <eq:bruit>
 où les $epsilon_k$ sont des variables gaussiennes centrées réduites indépendantes : *le bruit croît comme la racine du signal reçu*. On retire de la mesure le signal connu de la source centrale, $y_k = y_k^"brut" - I_c thin phi(s_k, c)$, mais pas son bruit : la mesure exploitée $y_k$ ne contient que le signal des sources cherchées, avec un bruit dominé par la source centrale. L'écart type de ce bruit s'estime à partir de la seule mesure du capteur, sans connaître les sources : $sigma_k = sqrt(y_k^"brut" \/ a)$. Ce sont ces $sigma_k$ que nos méthodes utilisent. Seul le bruit de comptage est modélisé ; les autres erreurs d'un capteur réel sont discutées en ouverture.
 
-*Niveau de bruit.* On règle l'exposition par le *niveau de bruit* $sigma$, bruit relatif d'un capteur du cercle : $a = 1 \/ (sigma^2 Y_"ref")$, où $Y_"ref" = 50 S \/ R^2$ est le signal sur le cercle d'une source centrale de référence $I_c = 50 S$. Nous prenons $sigma = 1","6 dot 10^(-3)$ : un capteur du cercle compte alors environ $4 dot 10^5$ coups venant de la source centrale. Diviser $sigma$ par 10 revient à mesurer 100 fois plus longtemps.
-
-*Où est le bruit ?* La mesure brute étant dominée par la source centrale, $sigma_k approx sqrt(I_c \/ a) \/ norm(s_k - c)$ : le bruit est concentré près du centre du hangar (@fig:bruit-carte a). Une source d'intensité $I$ en $z$ a donc sur le capteur $k$ le rapport signal sur bruit
-$ "RSB"_k approx I sqrt(a / I_c) dot norm(s_k - c) / norm(s_k - z)^2 . $
-Le bruit ne croît que comme la racine de la source centrale, et un capteur est d'autant plus utile qu'il est loin du centre et près de la source cherchée. Sur un capteur du cercle aussi éloigné de la source que du centre, le RSB vaut environ 9 pour une source seule ($I = S$) et 4 pour une source d'intensité moyenne parmi quatre ($I = S \/ 4$), qui émerge à peine du bruit.
-
+/*
 #figure(
   image("images/fig_bruit_carte.png", width: 100%),
   caption: [Où est le bruit, dans le cadre du projet ($sigma = 1","6 dot 10^(-3)$, $I_c = 50 S$). (a) Écart type du bruit de chaque capteur (cercle et grille), dû à la source centrale (étoile). (b, c) Précision atteignable sur la position d'une source d'intensité 25 placée en chaque point du hangar (borne de Cramér–Rao, en unités du hangar ; elle est divisée par 4 pour une source d'intensité 100), avec le cercle seul puis le cercle + la grille. Aucune méthode n'intervient : c'est ce que permettent les mesures. Courbes : précision de 0,01 et 0,1.],
 ) <fig:bruit-carte>
 
 La @fig:bruit-carte b, c montre ce que ce bruit permet au mieux, quelle que soit la méthode. Avec le cercle seul, la précision se dégrade vers le centre, là où la source est loin de tous les capteurs et noyée dans le bruit de la source centrale. Avec la grille, un capteur est toujours proche de la source : la précision atteint le millième presque partout, sauf tout près de la source centrale.
+*/
 
 *Problème inverse.* Il s'agit d'estimer $N$ et $theta$ à partir des seules mesures $y_1, dots, y_K$. Pour un nombre de sources fixé, on cherche les sources qui expliquent le mieux les mesures :
 $ hat(theta) = op("arg min")_(theta) thin sum_(k=1)^K ((y_k - Phi_theta (s_k)) / sigma_k)^2 quad "sous les contraintes" z_i in D, thin I_i >= 0 . $ <eq:probleme>
