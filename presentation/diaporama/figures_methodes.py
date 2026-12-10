@@ -1,0 +1,124 @@
+"""
+Figures des diapositives « méthodes » : une même situation dure à deux sources,
+traitée par la descente de gradient, le BLASSO et ML + BIC.
+
+    N = 2 sources (intensités 10 et 90, à 2,7 l'une de l'autre), source centrale I_c = 100 S,
+    bruit de comptage σ = 1,6·10⁻³ (cadre du projet), 64 capteurs sur le cercle.
+
+    images/fig_m_descente.png   trajectoires des deux sources et perte au fil des itérations
+    images/fig_m_blasso.png     η(z) à la première itération, résultat
+    images/fig_m_mlbic.png      résultat et critère C(N)
+
+    python figures_methodes.py
+"""
+import numpy as np
+import matplotlib.pyplot as plt
+
+from figures_diapo import IMAGES, ESTIME, hangar, sources, score, SIGMA
+from localisation import descente as D
+from localisation import ml_bic as ML
+from localisation import probleme as P
+from localisation.methodes import lancer
+from localisation.optimisation import certificate
+
+N, TIRAGE, IC = 2, 3, 100          # tirage choisi : une source faible (10) près d'une forte (90)
+
+
+def situation():
+    return P.situation(N, TIRAGE, SIGMA, IC, "cercle", bruit="comptage")
+
+
+def titre(a, r, s):
+    n = len(r["I"])
+    a.set_title(f"{n} source{'s' if n > 1 else ''} annoncée{'s' if n > 1 else ''}, "
+                f"score {score(s, r):.2f}".replace(".", ","))
+
+
+def fig_descente():
+    s = situation()
+    pb = D.Probleme(s.X, P.LO, P.HI, s.m)
+    u0, a0 = D._depart(s)
+    r = D.descente_projetee(pb, u0, a0, trajectoire=True)
+    hist = []
+    for n in [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]:
+        rr = D.descente_projetee(pb, u0, a0, iter_max=n)
+        hist.append((rr["iterations"], rr["perte"]))
+        if rr["iterations"] < n:
+            break
+    res = {"z": np.asarray(r["p"]).reshape(-1, 2), "I": np.asarray(r["I"])}
+    fig = plt.figure(figsize=(5.2, 6.8), constrained_layout=True)
+    gs = fig.add_gridspec(2, 1, height_ratios=[3, 1.1])
+    a = fig.add_subplot(gs[0])
+    hangar(a)
+    tr = r["trajectoire"].reshape(len(r["trajectoire"]), -1, 2)
+    for i in range(tr.shape[1]):
+        a.plot(tr[:, i, 0], tr[:, i, 1], "-", color=ESTIME, lw=1.2, alpha=0.8,
+               label="trajectoires" if i == 0 else None)
+        a.plot(*tr[0, i], "o", color="0.3", ms=6, label="départs (hasard)" if i == 0 else None)
+    sources(a, s, res, "estimées")
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=9)
+    titre(a, res, s)
+    b = fig.add_subplot(gs[1])
+    it, L = np.array(hist).T
+    b.loglog(it, L, "o-", color=ESTIME, ms=4)
+    b.set(xlabel="itérations", ylabel="perte L")
+    fig.savefig(IMAGES / "fig_m_descente.png", dpi=200)
+    plt.close(fig)
+    print(f"descente : {r['iterations']} itérations, score {score(s, res):.2f}")
+
+
+def fig_blasso():
+    s = situation()
+    S0, _ = ML.setup_et_grille("cercle")
+    S = S0.with_weights(1.0 / s.s)
+    lam = 1.5 * np.sqrt(len(s.m))
+    h = 0.05
+    xs, ys = np.arange(h / 2, 10, h), np.arange(h / 2, 20, h)
+    XX, YY = np.meshgrid(xs, ys)
+    eta = certificate(S.whiten(s.m), lam, np.stack([XX.ravel(), YY.ravel()], 1), S).reshape(XX.shape)
+    r = lancer("blasso", s)
+    fig, a = plt.subplots(figsize=(5.4, 5.9), constrained_layout=True)
+    im = a.pcolormesh(XX, YY, eta, cmap="viridis", shading="auto")
+    k = np.unravel_index(np.argmax(eta), eta.shape)
+    a.plot(XX[k], YY[k], "P", color="w", mec="k", mew=1, ms=13, zorder=9,
+           label=f"max η = {eta.max():.0f} > 1 : on ajoute ici")
+    hangar(a)
+    sources(a, s, r, "résultat")
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=9)
+    fig.colorbar(im, ax=a, shrink=0.8, label="η(z) à la 1re itération")
+    titre(a, r, s)
+    fig.savefig(IMAGES / "fig_m_blasso.png", dpi=200)
+    plt.close(fig)
+    print(f"blasso : max η {eta.max():.1f}, score {score(s, r):.2f}")
+
+
+def fig_mlbic():
+    s = situation()
+    S, g = ML.setup_et_grille("cercle")
+    r = ML.greedy_ml(s.m, s.s, setup=S, grid=g, k_max=ML.K_MAX)
+    res = {"z": np.asarray(r["z"]).reshape(-1, 2), "I": np.asarray(r["I"])}
+    fig = plt.figure(figsize=(5.2, 6.8), constrained_layout=True)
+    gs = fig.add_gridspec(2, 1, height_ratios=[3, 1.1])
+    a = fig.add_subplot(gs[0])
+    hangar(a)
+    sources(a, s, res, "estimées")
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=9)
+    titre(a, res, s)
+    b = fig.add_subplot(gs[1])
+    H = r["history"]
+    K = [h["K"] for h in H]
+    C = [h["criterion"] for h in H]
+    b.semilogy(K, C, "o-", color=ESTIME)
+    b.plot(K[int(np.argmin(C))], min(C), "o", ms=12, mfc="none", mec="k")
+    b.set(xlabel="nombre de sources N", ylabel="C(N)", xticks=K)
+    fig.savefig(IMAGES / "fig_m_mlbic.png", dpi=200)
+    plt.close(fig)
+    print("ml_bic : C(N) =", [round(c, 1) for c in C], f"score {score(s, res):.2f}")
+
+
+if __name__ == "__main__":
+    s = situation()
+    print("vraies sources :", s.z.round(2).tolist(), s.I.round(1).tolist())
+    fig_descente()
+    fig_blasso()
+    fig_mlbic()
