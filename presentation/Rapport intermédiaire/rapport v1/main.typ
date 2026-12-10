@@ -157,14 +157,16 @@ Instantanée mais fragile, la méthode de Prony peut surtout servir de point de 
 $ min_(mu >= 0) thin 1/2 sum_(k=1)^K ((y_k - sum_i I_i thin phi(s_k, z_i)) / sigma_k)^2 + lambda sum_i I_i . $ <eq:blasso>
 $lambda$ est le « prix » d'une unité d'intensité : une source n'est gardée que si elle explique assez de signal pour le payer, et $N$ découle de la minimisation. On la résout par une variante de l'algorithme de Frank–Wolfe @denoyelle2020.
 
-*Algorithme.* Soit $eta(z)$ la ressemblance, divisée par $lambda$, entre le résidu et le signal d'une source placée en $z$ (mesures et signal divisés par $sigma_k$). Ajouter une petite source $epsilon$ en $z$ change le critère de $epsilon lambda (1 - eta(z))$. On part de zéro source et on répète :
+*Algorithme.* Soit $eta(z)$ la ressemblance, divisée par $lambda$, entre le résidu et le signal d'une source placée en $z$, mesures et signal divisés par $sigma_k$ :
+$ eta(z) = 1/lambda sum_(k=1)^K r_k thin phi(s_k, z) / sigma_k , quad quad r_k = (y_k - sum_i I_i thin phi(s_k, z_i)) / sigma_k , $
+où $r_k$ est le résidu laissé par les sources déjà placées. Ajouter une petite source $epsilon$ en $z$ change le critère de $epsilon lambda (1 - eta(z))$. On part de zéro source et on répète :
 + *Où ajouter ?* On cherche le maximum $z^star$ de $eta$ (grille fine du domaine, puis affinage) : c'est là qu'un ajout fait le plus baisser le critère.
 + *Faut-il ajouter ?* Si $eta(z^star) <= 1$, plus aucun ajout ne fait baisser le critère : comme il est convexe, on est au minimum global, et $N$ est le nombre de sources placées.
 + *Ajouter et glisser.* Sinon, on place une source en $z^star$ et on recalcule les intensités, problème convexe à positions fixées ; puis on ajuste ensemble positions et intensités par descente de gradient, correction locale à partir d'un bon point.
 + *Nettoyer.* On supprime les sources d'intensité nulle, on fusionne celles qui se superposent, et on revient en 1.
 À la fin, on recalcule les intensités sans pénalité (débiaisage), car $lambda$ les a tirées vers le bas.
 
-*Réglages.* Nous prenons $lambda = 1","5 sqrt(K)$ : une source n'est ajoutée que si elle explique plus de signal que le bruit seul n'en produit. Nous remplaçons aussi $phi(z)$ par $phi(z) \/ norm(phi(z))$ dans $eta$ : sinon les positions proches des capteurs l'emportent toujours : aux coins du hangar, qui sont sur le cercle, $norm(phi(z))$ est environ 200 fois plus grand qu'au centre (64 capteurs), si bien que $eta > 1$ y est atteint au moindre résidu et que des sources parasites apparaissent aux coins.
+*Réglages.* Nous prenons $lambda = 1","5 sqrt(K)$ : une source n'est ajoutée que si elle explique plus de signal que le bruit seul n'en produit. Nous remplaçons aussi, dans $eta$, le vecteur $phi(z) = (phi(s_k, z) \/ sigma_k)_k$ par $phi(z) \/ norm(phi(z))$, de norme 1 : sinon les positions proches des capteurs l'emportent toujours : aux coins du hangar, qui sont sur le cercle, $norm(phi(z))$ est environ 200 fois plus grand qu'au centre (64 capteurs), si bien que $eta > 1$ y est atteint au moindre résidu et que des sources parasites apparaissent aux coins.
 
 *Garantie* (Duval et Peyré @duval2015). Succès exact si les $3N$ colonnes $phi(z_i), partial_x phi(z_i), partial_y phi(z_i)$ sont indépendantes (il faut $K >= 3N$) et si le _pré-certificat_ $eta_V$ reste strictement sous 1 hors des sources. $eta_V (z) = sum_k p_k thin phi(s_k, z)$ est la fonction de cette forme, de plus petite norme $norm(p)$, qui vaut 1 en chaque source avec un gradient nul : c'est le $eta$ vers lequel tend l'algorithme quand le bruit et $lambda$ tendent vers 0.
 
