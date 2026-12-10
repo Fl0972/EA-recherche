@@ -88,7 +88,7 @@ La @fig:bruit-carte b, c montre ce que ce bruit permet au mieux, quelle que soit
 
 *Problème inverse.* Il s'agit d'estimer $N$ et $theta$ à partir des seules mesures $y_1, dots, y_K$. Pour un nombre de sources fixé, on cherche les sources qui expliquent le mieux les mesures :
 $ hat(theta) = op("arg min")_(theta) thin sum_(k=1)^K ((y_k - Phi_theta (s_k)) / sigma_k)^2 quad "sous les contraintes" z_i in D, thin I_i >= 0 . $ <eq:probleme>
-Chaque écart est divisé par $sigma_k$ : il est compté en nombre d'écarts types, et chaque capteur pèse selon sa fiabilité. Un écart de 10 coups compte peu sur un capteur qui en reçoit un million, beaucoup sur un capteur qui en reçoit cent. Toutes nos méthodes n'utilisent pas cette pondération (@tab:bruit-methodes), et c'est ce qui les distingue le plus dans les résultats.
+Chaque écart est divisé par $sigma_k$ : il est compté en nombre d'écarts types, et chaque capteur pèse selon sa fiabilité. Un écart de 10 coups compte peu sur un capteur qui en reçoit un million, beaucoup sur un capteur qui en reçoit cent. Toutes nos méthodes n'utilisent pas cette pondération (@tab:bruit-methodes).
 
 #[
 #set text(size: 9pt)
@@ -180,7 +180,7 @@ $lambda$ est le « prix » d'une unité d'intensité : une source n'est gardée 
 $ C(N) = chi^2(hat(theta)_N) + 3N log K . $
 Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ (cercle seul) et $3 log 576 approx 19$ avec la grille : elle n'est gardée que si elle fait baisser $chi^2$ d'au moins cette valeur.
 
-*Lien avec Cramér–Rao.* La matrice $H = J^top J$, où $J$ contient les dérivées du modèle divisées par $sigma_k$, est la matrice de Fisher du problème. Près de la vérité, l'erreur de $hat(theta)$ a pour covariance $H^(-1)$, la borne de Cramér–Rao : aucun estimateur sans biais ne fait mieux (@fig:bruit-carte b, c).
+*Lien avec Cramér–Rao.* La matrice $H = J^top J$, où $J$ contient les dérivées du modèle divisées par $sigma_k$, est la matrice de Fisher du problème. Près de la vérité, l'erreur de $hat(theta)$ a pour covariance $H^(-1)$, la borne de Cramér–Rao : aucun estimateur sans biais ne fait mieux /*(@fig:bruit-carte b, c)*/.
 
 *Algorithme (glouton).* On ajoute les sources une à une, là où le résidu ressemble le plus à la signature $phi(s_k, z)$, puis on réajuste tout $theta$ en résolvant @eq:probleme. On s'arrête quand $C(N)$ remonte, puis on retire les sources dont la suppression fait baisser $C$.
 
@@ -258,7 +258,7 @@ On retire d'abord le bruit, pour voir ce que chaque méthode peut faire dans le 
   caption: [Cadre du projet ($sigma = 1","6 dot 10^(-3)$) : score de transport moyen et sa décomposition en plutonium manqué, intensité en trop et déplacement (termes de @eq:transport), 100 tirages par barre. (a, b) 2 sources, (c, d) 5 sources ; cercle seul à gauche, cercle + grille à droite. Prony n'utilise que le cercle et n'apparaît qu'à gauche.],
 ) <fig:cadre>
 
-*À deux sources, ce sont les mesures qui limitent, pas la méthode* (@fig:cadre a). Gauss–Newton, ML + BIC, le Frank–Wolfe et Prony ont le même score, et presque tout ce score est du déplacement : la source est trouvée, mais placée à environ 0,1 de sa vraie position en moyenne. C'est la précision que permettent les mesures du cercle (@fig:bruit-carte) : avec une seule source, ces méthodes tirent des mesures tout ce qu'elles contiennent.
+*À deux sources, ce sont les mesures qui limitent, pas la méthode* (@fig:cadre a). Gauss–Newton, ML + BIC, le Frank–Wolfe et Prony ont le même score, et presque tout ce score est du déplacement : la source est trouvée, mais placée à environ 0,1 de sa vraie position en moyenne. C'est la précision que permettent les mesures du cercle /*(@fig:bruit-carte)*/ : avec une seule source, ces méthodes tirent des mesures tout ce qu'elles contiennent.
 
 *À cinq sources, le cercle ne voit pas assez bien l'intérieur du hangar* (@fig:cadre c). ML + BIC, le meilleur, a un score de 0,87 et dépasse 1 dans 39 % des tirages ; le Frank–Wolfe et Prony dépassent 1 en moyenne. Le plutonium manqué et l'intensité en trop sont presque égaux (23 % et 24 % pour ML + BIC) : les méthodes retrouvent la quantité totale, mais en placent une partie loin des vraies sources, si bien qu'elle est comptée deux fois, par exemple quand une source estimée est placée entre deux vraies sources. ML + BIC n'annonce que trois sources dans 81 % des tirages : la source la plus faible ou la plus proche du centre ne se distingue pas du bruit. Connaître le nombre de sources n'aide pas : Gauss–Newton, qui le reçoit, ne fait pas mieux (0,89).
 
