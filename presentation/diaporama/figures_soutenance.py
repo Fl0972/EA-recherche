@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 import numpy as np
 import pandas as pd
 
@@ -55,6 +56,10 @@ plt.rcParams.update({"font.size": 16, "axes.titlesize": 18, "axes.labelsize": 16
 
 def virg(v, n=2):
     return f"{v:.{n}f}".replace(".", ",")
+
+
+def virgules(a):
+    a.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}".replace(".", ",")))
 
 
 def score(z, I, ze, Ie):
@@ -121,6 +126,7 @@ def fig_difficile():
     a.axhline(0, color="k", lw=0.6)
     a.legend(loc="upper left", frameon=False, fontsize=14)
     a.set_ylim(top=max(une.max(), deux.max()) * 1.55)
+    virgules(a)
     fig.savefig(IMAGES / "fig_s_difficile.png", dpi=200)
     plt.close(fig)
     print(f"difficile : écart max {np.abs(une - deux).max():.4f}, bruit min {sk.min():.4f}, signal max {une.max():.3f}")
@@ -149,8 +155,8 @@ def fig_cadre():
 def fig_score():
     z = np.array([[2.0, 16.0], [7.5, 15.0], [3.0, 5.0], [8.0, 4.0]])
     I = np.array([40.0, 25.0, 20.0, 15.0])
-    cas = [("presque parfait", z + [[0.15, -0.1], [-0.1, 0.15], [0.1, 0.1], [-0.15, 0.0]], I * [1.02, 0.97, 1.0, 1.0]),
-           ("une source manquée,\nune en trop", np.vstack([z[:3] + 0.1, [[6.5, 9.5]]]), np.array([40, 25, 20, 15.0])),
+    cas = [("presque parfait", z + [[0.03, -0.02], [-0.02, 0.03], [0.02, 0.02], [-0.03, 0.0]], I),
+           ("une source manquée,\nune en trop", np.vstack([z[:3] + 0.03, [[3.5, 11.5]]]), np.array([40, 25, 20, 15.0])),
            ("rien annoncé", np.zeros((0, 2)), np.zeros(0))]
     fig, ax = plt.subplots(1, 3, figsize=(14, 6.6))
     for a, (titre, ze, Ie) in zip(ax, cas):
@@ -207,11 +213,12 @@ def barres(d, sig, nom, titre_y="score de transport moyen", ylim=1.5):
         a.axhline(1, color="k", lw=1.2, ls=":")
         a.set_xticks(range(len(METH)), [NOM[m].replace("–", "–\n") for m in METH], fontsize=15)
         a.set(title=f"{cas} sources", ylim=(0, ylim))
-        a.text(4.6, 1.02, "ne rien annoncer", ha="right", va="bottom", fontsize=13)
     ax[0].set_ylabel(titre_y)
+    virgules(ax[0])
     fig.legend(handles=[Patch(color="0.45", label="cercle seul"),
-                        Patch(facecolor="white", edgecolor="0.45", hatch="///", label="cercle + grille")],
-               loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.08))
+                        Patch(facecolor="white", edgecolor="0.45", hatch="///", label="cercle + grille"),
+                        Line2D([], [], color="k", lw=1.2, ls=":", label="ne rien annoncer (score 1)")],
+               loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.08))
     fig.tight_layout()
     fig.savefig(IMAGES / nom, dpi=200)
     plt.close(fig)
@@ -234,6 +241,7 @@ def fig_robustesse(d):
     a.axhline(1, color="k", lw=1.2, ls=":")
     a.text(1.1, 1.55, "projet", color="0.4", fontsize=14)
     a.text(0.011, 1.02, "ne rien annoncer", va="bottom", fontsize=13)
+    virgules(a)
     a.set_xticks([0.01, 0.1, 1, 10, 100], ["÷ 100", "÷ 10", "× 1", "× 10", "× 100"])
     a.set(xlabel="durée de la mesure (par rapport au projet)", ylabel="score moyen, 5 sources", ylim=(0, 1.7))
     h = [Line2D([], [], color=C[m], marker=M[m], label=NOM[m]) for m in rob] + [
@@ -275,4 +283,5 @@ if __name__ == "__main__":
     barres(d, 0.0, "fig_s_sans_bruit.png")
     barres(d, SIGMA, "fig_s_cadre_res.png")
     fig_robustesse(d)
-    fig_exemple5()
+    if "--sans-exemple" not in sys.argv:
+        fig_exemple5()
