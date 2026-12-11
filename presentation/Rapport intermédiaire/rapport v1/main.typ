@@ -21,9 +21,9 @@ Nous considérons $N$ sources ponctuelles inconnues, de positions $z_1, dots, z_
 $ y_k = sum_(i=1)^N I_i / norm(s_k - z_i)^2 + I_c / norm(s_k - c)^2 + epsilon_k , $
 où le second terme est la contribution de la source centrale, d'intensité $I_c$ et de position $c$ connues, et $epsilon_k$ un bruit de mesure. Il s'agit d'estimer conjointement le nombre de sources $N$, leurs positions et leurs intensités à partir des mesures $y_1, dots, y_K$ : c'est un problème inverse.
 
-Ce problème présente des difficultés à la fois théoriques et pratiques. Sur le plan théorique, l'existence et l'unicité de la solution ne vont pas de soi, et une méthode de reconstruction doit s'accompagner de garanties de succès et d'une analyse de sa précision. On montre que la solution est unique, mais qu'elle peut ne pas exister et qu'elle ne dépend pas continûment des mesures : le problème est mal posé au sens d'Hadamard. Il redevient bien posé, au sens de Tikhonov, si l'on restreint la recherche à un ensemble compact de configurations. Sur le plan pratique, le problème est mal conditionné : de faibles perturbations des mesures peuvent entraîner de fortes erreurs sur les sources. Le bruit est en outre dominé par la source centrale : son signal peut être retranché puisqu'il est connu, mais pas les fluctuations qu'il induit, si bien que le rapport signal sur bruit des sources recherchées est faible.
+Ce problème présente des difficultés à la fois théoriques et pratiques. Sur le plan théorique, la solution est unique, mais elle peut ne pas exister et ne dépend pas continûment des mesures : le problème est mal posé. Sur le plan pratique, le problème est mal conditionné : de faibles perturbations des mesures peuvent entraîner de fortes erreurs sur les sources. Le bruit est en outre dominé par la source centrale : son signal peut être retranché puisqu'il est connu, mais pas les fluctuations qu'il induit, si bien que le rapport signal sur bruit des sources recherchées est faible.
 
-De plus contrairement aux travaux sur des sources d'intensité sinusoïdale, où la dimension temporelle rend le problème bien posé, notre signal est constant : toute l'information vient de la répartition spatiale des capteurs. Pour finir la décroissance en $1\/r^2$ rend le modèle non linéaire et très lisse vu de loin, ce qui rend difficile la séparation de sources proches. Nous abordons ce problème avec trois familles de méthodes : algébriques (Prony), parcimonieuses (BLASSO) et statistiques (vraisemblance).
+De plus, la décroissance en $1\/r^2$ rend le modèle non linéaire et très lisse vu de loin, ce qui rend difficile la séparation de sources proches. Nous abordons ce problème avec trois familles de méthodes : algébriques (Prony), parcimonieuses (BLASSO) et statistiques (vraisemblance).
 
 Après l'état de l'art, nous présentons la méthode de l'industriel et nos trois méthodes de reconstruction, puis nous les comparons sur des simulations reproduisant le dispositif du projet. Nous terminons par des pistes d'amélioration pour la seconde moitié du projet.
 #pagebreak()
@@ -77,38 +77,9 @@ $ Phi_theta (s_k) = sum_(i=1)^N I_i thin phi(s_k, z_i) . $ <eq:modele>
 $ y_k^"brut" approx Phi_k + sqrt(Phi_k \/ a) thin epsilon_k , $ <eq:bruit>
 où les $epsilon_k$ sont des variables gaussiennes centrées réduites indépendantes : *le bruit croît comme la racine du signal reçu*. On retire de la mesure le signal connu de la source centrale, $y_k = y_k^"brut" - I_c thin phi(s_k, c)$, mais pas son bruit : la mesure exploitée $y_k$ ne contient que le signal des sources cherchées, avec un bruit dominé par la source centrale. L'écart type de ce bruit s'estime à partir de la seule mesure du capteur, sans connaître les sources : $sigma_k = sqrt(y_k^"brut" \/ a)$. Ce sont ces $sigma_k$ que nos méthodes utilisent. Seul le bruit de comptage est modélisé ; les autres erreurs d'un capteur réel sont discutées en ouverture.
 
-/*
-#figure(
-  image("images/fig_bruit_carte.png", width: 100%),
-  caption: [Où est le bruit, dans le cadre du projet ($sigma = 1","6 dot 10^(-3)$, $I_c = 50 S$). (a) Écart type du bruit de chaque capteur (cercle et grille), dû à la source centrale (étoile). (b, c) Précision atteignable sur la position d'une source d'intensité 25 placée en chaque point du hangar (borne de Cramér–Rao, en unités du hangar ; elle est divisée par 4 pour une source d'intensité 100), avec le cercle seul puis le cercle + la grille. Aucune méthode n'intervient : c'est ce que permettent les mesures. Courbes : précision de 0,01 et 0,1.],
-) <fig:bruit-carte>
-
-La @fig:bruit-carte b, c montre ce que ce bruit permet au mieux, quelle que soit la méthode. Avec le cercle seul, la précision se dégrade vers le centre, là où la source est loin de tous les capteurs et noyée dans le bruit de la source centrale. Avec la grille, un capteur est toujours proche de la source : la précision atteint le millième presque partout, sauf tout près de la source centrale.
-*/
-
 *Problème inverse.* Il s'agit d'estimer $N$ et $theta$ à partir des seules mesures $y_1, dots, y_K$. Pour un nombre de sources fixé, on cherche les sources qui expliquent le mieux les mesures :
 $ hat(theta) = op("arg min")_(theta) thin sum_(k=1)^K ((y_k - Phi_theta (s_k)) / sigma_k)^2 quad "sous les contraintes" z_i in D, thin I_i >= 0 . $ <eq:probleme>
-Chaque écart est divisé par $sigma_k$ : il est compté en nombre d'écarts types, et chaque capteur pèse selon sa fiabilité. Un écart de 10 coups compte peu sur un capteur qui en reçoit un million, beaucoup sur un capteur qui en reçoit cent. Toutes nos méthodes n'utilisent pas cette pondération (@tab:bruit-methodes).
-
-#[
-#set text(size: 9pt)
-#figure(
-  table(
-    columns: (auto, 1fr, 1fr),
-    align: (left, left, left),
-    stroke: none, inset: 4pt,
-    table.hline(),
-    table.header([*Méthode*], [*Pondère les capteurs par $1 \/ sigma_k$*], [*Utilise $sigma_k$ pour choisir $N$*]),
-    table.hline(stroke: 0.5pt),
-    [Descente, Gauss–Newton], [non : écart non pondéré], [non : $N$ est donné],
-    [Prony], [non : tous les capteurs du cercle comptent autant], [oui : seuil fixé par le bruit simulé des capteurs],
-    [Frank–Wolfe], [oui], [oui : pénalité $lambda$ réglée sur les mesures pondérées],
-    [ML + BIC], [oui], [oui : critère BIC en unités de bruit],
-    table.hline(),
-  ),
-  caption: [Comment chaque méthode utilise l'écart type $sigma_k$ du bruit de chaque capteur.],
-) <tab:bruit-methodes>
-]
+Chaque écart est divisé par $sigma_k$ : il est compté en nombre d'écarts types, et chaque capteur pèse selon sa fiabilité. Un écart de 10 coups compte peu sur un capteur qui en reçoit un million, beaucoup sur un capteur qui en reçoit cent. La descente de l'industriel, Gauss–Newton et Prony n'utilisent pas cette pondération.
 
 Trois difficultés distinguent ce problème d'un simple ajustement de courbe. Le nombre de sources est inconnu, et le critère @eq:probleme décroît toujours quand on en ajoute : il faut un critère supplémentaire pour le choisir. Le modèle @eq:modele est non linéaire en les positions, si bien que le critère a en général plusieurs minima locaux. Enfin, le signal en $1 \/ r^2$ varie lentement vu du cercle : deux sources proches produisent des mesures presque identiques, et le bruit empêche vite de les séparer.
 
@@ -143,7 +114,7 @@ Comme $abs(u_i) = rho_i \/ R < 1$, la suite d'une source s'éteint d'autant plus
 + *Positions.* Les $u_i$ sont les racines du polynôme $p(x) = product_i (x - u_i) = x^N + sum_(k < N) a_k x^k$, dont les coefficients vérifient $c_(m+N) + sum_(k < N) a_k c_(m+k) = 0$ pour tout $m$ : on les obtient par moindres carrés, puis $z_i = R thin overline(u_i)$.
 + *Intensités.* Les $w_i$ résolvent par moindres carrés $c_n = sum_i w_i u_i^n$, puis $I_i = w_i (R^2 - rho_i^2)$.
 
-*Garantie.* Si les $c_n$ sont exacts, la reconstruction est exacte (nombre, positions et intensités) dès $K >= 4N - 1$ capteurs équirépartis : c'est une conséquence du théorème d'unicité évoqué en introduction. Avec un nombre fini de capteurs, chaque $c_n$ calculé contient aussi une part des coefficients d'ordre élevé (repliement), mais la méthode reste exacte sans bruit en pratique (@sec:sans-bruit). Le calcul est direct, sans itération : quelques centièmes de seconde.
+*Coût.* Le calcul est direct, sans itération : quelques centièmes de seconde.
 
 *Limitations.*
 - *Géométrie imposée* : il faut des capteurs régulièrement répartis sur un cercle et une mesure en $1 \/ r^2$. Avec d'autres capteurs ou une physique plus réaliste, la méthode ne s'applique plus, et elle ne peut pas profiter de capteurs supplémentaires.
@@ -168,8 +139,6 @@ où $r_k$ est le résidu laissé par les sources déjà placées. Ajouter une pe
 
 *Réglages.* Nous prenons $lambda = 1","5 sqrt(K)$ : une source n'est ajoutée que si elle explique plus de signal que le bruit seul n'en produit. Nous remplaçons aussi, dans $eta$, le vecteur $phi(z) = (phi(s_k, z) \/ sigma_k)_k$ par $phi(z) \/ norm(phi(z))$, de norme 1 : sinon les positions proches des capteurs l'emportent toujours : aux coins du hangar, qui sont sur le cercle, $norm(phi(z))$ est environ 200 fois plus grand qu'au centre (64 capteurs), si bien que $eta > 1$ y est atteint au moindre résidu et que des sources parasites apparaissent aux coins.
 
-*Garantie* (Duval et Peyré @duval2015). Succès exact si les $3N$ colonnes $phi(z_i), partial_x phi(z_i), partial_y phi(z_i)$ sont indépendantes (il faut $K >= 3N$) et si le _pré-certificat_ $eta_V$ reste strictement sous 1 hors des sources. $eta_V (z) = sum_k p_k thin phi(s_k, z)$ est la fonction de cette forme, de plus petite norme $norm(p)$, qui vaut 1 en chaque source avec un gradient nul : c'est le $eta$ vers lequel tend l'algorithme quand le bruit et $lambda$ tendent vers 0.
-
 *Limitations.* Le résultat dépend de $lambda$ : trop petit, des sources parasites apparaissent près des vraies, comme sans bruit où $lambda$ est presque nul (@sec:sans-bruit) ; trop grand, les sources faibles sont perdues.
 
 == ML + BIC
@@ -182,8 +151,6 @@ où $r_k$ est le résidu laissé par les sources déjà placées. Ajouter une pe
 $ C(N) = chi^2(hat(theta)_N) + 3N log K . $
 Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ (cercle seul) et $3 log 576 approx 19$ avec la grille : elle n'est gardée que si elle fait baisser $chi^2$ d'au moins cette valeur.
 
-*Lien avec Cramér–Rao.* La matrice $H = J^top J$, où $J$ contient les dérivées du modèle divisées par $sigma_k$, est la matrice de Fisher du problème. Près de la vérité, l'erreur de $hat(theta)$ a pour covariance $H^(-1)$, la borne de Cramér–Rao : aucun estimateur sans biais ne fait mieux /*(@fig:bruit-carte b, c)*/.
-
 *Algorithme (glouton).* On ajoute les sources une à une, là où le résidu ressemble le plus à la signature $phi(s_k, z)$, puis on réajuste tout $theta$ en résolvant @eq:probleme. On s'arrête quand $C(N)$ remonte, puis on retire les sources dont la suppression fait baisser $C$.
 
 *Limitations.* L'ajustement de @eq:probleme n'est pas convexe : la méthode repose sur une bonne initialisation et peut s'arrêter dans un minimum local. Elle suppose connu le bruit $sigma_k$ de chaque capteur, et c'est la plus lente de nos trois méthodes, car chaque nombre de sources testé demande une optimisation complète.
@@ -193,7 +160,7 @@ Nous avons maintenant cinq méthodes à comparer. Il faut pour cela mesurer l'é
 
 == Évaluer une reconstruction <sec:mesure>
 
-*Idée de départ.* Pour comparer les méthodes, il faut mesurer l'écart entre la reconstruction et les vraies sources en des termes utiles à l'opérateur : le plutonium manqué et les zones nettoyées pour rien. Les mesures de recouvrement classiques (indices de Dice, de Jaccard) ne distinguent plus, au-delà d'un certain seuil, des erreurs de tailles différentes. Nous utilisons donc une mesure continue.
+*Idée de départ.* Pour comparer les méthodes, il faut mesurer l'écart entre la reconstruction et les vraies sources en des termes utiles à l'opérateur : le plutonium manqué et les zones nettoyées pour rien. Nous utilisons pour cela une mesure continue.
 
 *Transport optimal non équilibré.* On représente les vraies sources et la reconstruction par deux mesures discrètes, $mu = sum_(k=1)^N I_k delta_(z_k)$ et $hat(mu) = sum_(j=1)^(hat(N)) hat(I)_j delta_(hat(z)_j)$, avec éventuellement $hat(N) != N$, et l'on pose
 $ E_R (mu, hat(mu)) = min_(gamma >= 0) underbrace(sum_(k, j) gamma_(k j) abs(z_k - hat(z)_j), "déplacement") + R underbrace((sum_k I_k - sum_(k, j) gamma_(k j)), "plutonium manqué") + R underbrace((sum_j hat(I)_j - sum_(k, j) gamma_(k j)), "nettoyage inutile") $ <eq:transport>
@@ -205,8 +172,6 @@ sous les contraintes $sum_j gamma_(k j) <= I_k$ et $sum_k gamma_(k j) <= hat(I)_
 ) <fig:lecture-score>
 
 *Lecture du score.* On rapporte le score $E_R \/ (R sum_k I_k)$ : 0 pour une reconstruction parfaite, 1 si l'on n'annonce rien (@fig:lecture-score). *Au-delà de 1, la reconstruction est pire que de ne rien annoncer* : l'intensité placée à plus de $2R$ de sa vraie position est comptée deux fois, comme plutonium manqué et comme nettoyage inutile. Les trois termes de @eq:transport, normalisés de la même façon, donnent le *plutonium manqué*, l'*intensité en trop* et le *déplacement*. Les sources estimées à moins de 0,1 l'une de l'autre sont regroupées en une seule.
-
-*Pistes écartées.* Le taux de détection (part des sources retrouvées à moins de 0,1) ignore les fausses sources et l'erreur sous le seuil. Les mesures qui apparient les sources une à une, comme OSPA et ses variantes, comptent une source manquée sans égard à son intensité et sont discontinues.
 
 = Résultats <sec:resultats>
 // Figures : images/fig_sans_bruit, fig_cadre, fig_robustesse (python figures_resultats_comptage.py).
@@ -240,9 +205,9 @@ On retire d'abord le bruit, pour voir ce que chaque méthode peut faire dans le 
   caption: [Sans bruit : score de transport moyen ($R = 0","5$ ; 0 : parfait, 1 : rien annoncé), 100 tirages, intervalle de confiance à 95 %. (a) 2 sources, (b) 5 sources. Plein : cercle seul ; hachuré : cercle + grille. Prony n'utilise que le cercle.],
 ) <fig:sans-bruit>
 
-*La descente échoue par conditionnement.* Soit $J$ la jacobienne des mesures par rapport aux paramètres (positions et intensités). Les valeurs propres de $J^top J$ donnent la courbure du critère dans chaque direction, et le conditionnement est leur rapport $kappa = lambda_max \/ lambda_min$. La descente avance selon le gradient $J^top r$ : quand $kappa$ est grand, elle zigzague pendant de l'ordre de $kappa$ itérations. Or $kappa$ explose avec le nombre de sources : une source faible, ou proche d'une autre, rend le critère presque plat dans sa direction. Dans les variables de la descente, $kappa approx 70$ pour une source cherchée et $8 dot 10^6$ pour quatre : la descente converge en environ 500 itérations dans le premier cas, mais atteint son plafond de 20 000 itérations dans tous les tirages du second. Une amélioration serait d'utiliser Gauss–Newton qui utilise la même jacobienne, mais son pas $-(J^top J)^(-1) J^top r$ divise chaque direction par sa courbure : toutes avancent au même rythme, et sa vitesse ne dépend plus de $kappa$. À deux sources sur le cercle, il est exact là où la descente garde un score de 0,06 : c'est donc bien le conditionnement qui fait échouer la descente. À cinq sources, la descente fait pire que de ne rien annoncer (1,04). La descente de gradient n'est donc pas envisageable pour une étude à plusieurs sources. Même à deux sources sur le cercle seul, où elle converge, elle est moins précise que Gauss–Newton (score 0,19 contre 0,13 dans le cadre du projet) et cent fois plus lente : nous pouvons donc l'écarter de nos etudes pour la suite de ce projet.
+*La descente échoue par conditionnement.* Une source faible, ou proche d'une autre, rend le critère presque plat dans sa direction : le conditionnement $kappa$ de $J^top J$, où $J$ est la jacobienne du modèle, vaut 70 pour une source cherchée mais $8 dot 10^6$ pour quatre. La descente zigzague alors pendant de l'ordre de $kappa$ itérations et atteint son plafond de 20 000 itérations dans tous les tirages à cinq sources (score 1,04). Gauss–Newton, dont le pas $-(J^top J)^(-1) J^top r$ ne dépend pas de $kappa$, est exact à deux sources là où la descente garde un score de 0,06 : c'est bien le conditionnement qui la fait échouer. Moins précise et cent fois plus lente que Gauss–Newton, nous l'écartons pour la suite du projet.
 
-*Avec la grille, la descente et Gauss–Newton restent bloqués dans des minima locaux*, juste à côté de leur point de départ. Ils ne s'éloignent de leur point de départ que de quelques dizaines de centimètres (0,3 à 0,7 m). Partie loin de la vraie source, la source estimée prédit un fort signal sur les capteurs de la grille voisins, qui ne mesurent presque rien : l'ajustement fait tomber son intensité presque à zéro, et le critère devient plat en position, Nous tombons dans un minimum local et l'algorithm ne converge pas. Nous pouvons donc supprimer pour l'instant l'etude de la descente et de Gauss–Newton pour le cercle avec grille.
+*Avec la grille, la descente et Gauss–Newton restent bloqués dans des minima locaux*, à quelques dizaines de centimètres de leur point de départ. Partie loin de la vraie source, la source estimée prédit un fort signal sur les capteurs de la grille voisins, qui ne mesurent presque rien : son intensité tombe presque à zéro et le critère devient plat en position.
 
 *Le Frank–Wolfe éparpille l'intensité.* À cinq sources sur le cercle, il annonce en moyenne 9 sources pour 4 (score 0,52). Sans bruit, son paramètre $lambda$, réglé sur le niveau de bruit, est presque nul : rien n'empêche d'ajouter de petites sources qui expliquent un reste de signal, et une partie de l'intensité est placée à côté des vraies sources.
 
@@ -260,7 +225,7 @@ On retire d'abord le bruit, pour voir ce que chaque méthode peut faire dans le 
   caption: [Cadre du projet ($sigma = 1","6 dot 10^(-3)$) : score de transport moyen et sa décomposition en plutonium manqué, intensité en trop et déplacement (termes de @eq:transport), 100 tirages par barre. (a, b) 2 sources, (c, d) 5 sources ; cercle seul à gauche, cercle + grille à droite. Prony n'utilise que le cercle et n'apparaît qu'à gauche.],
 ) <fig:cadre>
 
-*À deux sources, ce sont les mesures qui limitent, pas la méthode* (@fig:cadre a). Gauss–Newton, ML + BIC, le Frank–Wolfe et Prony ont le même score, et presque tout ce score est du déplacement : la source est trouvée, mais placée à environ 0,1 de sa vraie position en moyenne. C'est la précision que permettent les mesures du cercle /*(@fig:bruit-carte)*/ : avec une seule source, ces méthodes tirent des mesures tout ce qu'elles contiennent.
+*À deux sources, ce sont les mesures qui limitent, pas la méthode* (@fig:cadre a). Gauss–Newton, ML + BIC, le Frank–Wolfe et Prony ont le même score, et presque tout ce score est du déplacement : la source est trouvée, mais placée à environ 0,1 de sa vraie position en moyenne. C'est la précision que permettent les mesures du cercle : avec une seule source, ces méthodes tirent des mesures tout ce qu'elles contiennent.
 
 *À cinq sources, le cercle ne voit pas assez bien l'intérieur du hangar* (@fig:cadre c). ML + BIC, le meilleur, a un score de 0,87 et dépasse 1 dans 39 % des tirages ; le Frank–Wolfe et Prony dépassent 1 en moyenne. Le plutonium manqué et l'intensité en trop sont presque égaux (23 % et 24 % pour ML + BIC) : les méthodes retrouvent la quantité totale, mais en placent une partie loin des vraies sources, si bien qu'elle est comptée deux fois, par exemple quand une source estimée est placée entre deux vraies sources. ML + BIC n'annonce que trois sources dans 81 % des tirages : la source la plus faible ou la plus proche du centre ne se distingue pas du bruit. Connaître le nombre de sources n'aide pas : Gauss–Newton, qui le reçoit, ne fait pas mieux (0,89).
 
