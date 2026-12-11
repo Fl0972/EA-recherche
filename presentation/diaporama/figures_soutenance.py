@@ -97,11 +97,10 @@ def fig_probleme():
     vraies(a, s.z, s.I)
     a.annotate("source centrale\nconnue, très forte", xy=P.CENTRE, xytext=(5, 7.2), ha="center", va="top",
                fontsize=16)
-    a.annotate("sources faibles\ncherchées", xy=s.z[1], xytext=(12.5, 19.5), ha="left", fontsize=16,
+    a.annotate("sources faibles\ncherchées", xy=s.z[np.argmax(s.z[:, 1])] + [0.5, 0.3], xytext=(11.5, 20.5), ha="left", fontsize=16,
                color=VRAI, arrowprops=dict(arrowstyle="->", color=VRAI, lw=1.5))
     a.annotate("capteurs", xy=P.capteurs_cercle()[56], xytext=(13.2, 1.2), fontsize=16, color="0.3",
                arrowprops=dict(arrowstyle="->", color="0.3", lw=1.5))
-    a.text(5, 20.6, "hangar 10 × 20", ha="center", fontsize=15)
     fig.savefig(IMAGES / "fig_s_probleme.png", dpi=200)
     plt.close(fig)
 
@@ -137,12 +136,12 @@ def fig_cadre():
     s2 = P.situation(1, 1, SIGMA, 100, "cercle", bruit="comptage")
     s5 = P.situation(4, TIRAGE_5, SIGMA, 25, "cercle", bruit="comptage")
     fig, ax = plt.subplots(1, 3, figsize=(14, 6.4))
-    for a, s, titre in [(ax[0], s2, "2 sources\nsource centrale = 100 × la source"),
-                        (ax[1], s5, "5 sources\nsource centrale = 100 × une source moyenne")]:
+    for a, s, titre in [(ax[0], s2, "2 sources\ncentrale = 100 × la source"),
+                        (ax[1], s5, "5 sources\ncentrale = 100 × leur moyenne")]:
         hangar(a)
         vraies(a, s.z, s.I)
         for z, I in zip(s.z, s.I):
-            a.text(z[0] + 0.9, z[1] + 0.6, f"{I:.0f}", fontsize=15, color=VRAI)
+            a.text(z[0] + 1.0, z[1], f"{I:.0f}", fontsize=15, color=VRAI, va="center")
         a.set_title(titre, fontsize=17)
     hangar(ax[2], grille=True)
     ax[2].set_title("cercle (64 capteurs)\n+ grille (512 capteurs)", fontsize=17)
@@ -208,8 +207,8 @@ def barres(d, sig, nom, titre_y="score de transport moyen", ylim=1.5):
                 xp = i + (j - 0.5) * larg
                 a.bar(xp, v, larg * 0.92, color=C[m] if cap == "cercle" else "white", edgecolor=C[m],
                       hatch=None if cap == "cercle" else "///", lw=2)
-                a.text(xp, min(v, ylim - 0.12) + 0.03, virg(v, 2 if v >= 0.01 else 3), ha="center",
-                       va="bottom", fontsize=13, rotation=90 if v >= 0.01 else 90)
+                a.text(xp, min(v, ylim - 0.12) + 0.03, "0" if v < 5e-4 else virg(v, 2 if v >= 0.01 else 3), ha="center",
+                       va="bottom", fontsize=13, rotation=90)
         a.axhline(1, color="k", lw=1.2, ls=":")
         a.set_xticks(range(len(METH)), [NOM[m].replace("–", "–\n") for m in METH], fontsize=15)
         a.set(title=f"{cas} sources", ylim=(0, ylim))
@@ -239,11 +238,11 @@ def fig_robustesse(d):
     a.set_xscale("log")
     a.axvline(1, color="0.5", lw=1.2, ls="-.")
     a.axhline(1, color="k", lw=1.2, ls=":")
-    a.text(1.1, 1.55, "projet", color="0.4", fontsize=14)
+    a.text(1.1, 1.75, "projet", color="0.4", fontsize=14)
     a.text(0.011, 1.02, "ne rien annoncer", va="bottom", fontsize=13)
     virgules(a)
     a.set_xticks([0.01, 0.1, 1, 10, 100], ["÷ 100", "÷ 10", "× 1", "× 10", "× 100"])
-    a.set(xlabel="durée de la mesure (par rapport au projet)", ylabel="score moyen, 5 sources", ylim=(0, 1.7))
+    a.set(xlabel="durée de la mesure (par rapport au projet)", ylabel="score moyen, 5 sources", ylim=(0, 1.9))
     h = [Line2D([], [], color=C[m], marker=M[m], label=NOM[m]) for m in rob] + [
         Line2D([], [], color="0.4", label="cercle seul"), Line2D([], [], color="0.4", ls="--", label="cercle + grille")]
     fig.legend(handles=h, loc="center left", frameon=False, bbox_to_anchor=(0.92, 0.55))
@@ -253,7 +252,7 @@ def fig_robustesse(d):
 
 # ---- 5. exemple à 5 sources ------------------------------------------------------------------------
 def fig_exemple5():
-    fig, ax = plt.subplots(1, 3, figsize=(14, 6.6))
+    fig, ax = plt.subplots(1, 3, figsize=(14, 6.0))
     for a, m, cap, titre in [(ax[0], "descente", "cercle", "Descente, cercle\n(N = 4 donné)"),
                              (ax[1], "ml_bic", "cercle", "ML + BIC, cercle"),
                              (ax[2], "ml_bic", "grille", "ML + BIC, cercle + grille")]:
@@ -268,7 +267,7 @@ def fig_exemple5():
         a.text(5, -4.2, f"{n} sources annoncées · score {virg(sc)}", ha="center", fontsize=16, weight="bold")
         print(f"exemple5 : {m} {cap} score {sc:.2f}, {n} sources")
     h, l = ax[1].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.07), markerscale=0.7)
+    fig.legend(h, l, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.02), markerscale=0.7)
     fig.tight_layout()
     fig.savefig(IMAGES / "fig_s_exemple5.png", dpi=200)
     plt.close(fig)
