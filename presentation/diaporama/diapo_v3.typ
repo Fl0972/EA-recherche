@@ -40,7 +40,7 @@
     #v(0.5em)
     - Retrouver la *position* et l'*intensité* de sources de plutonium *faibles* dans un hangar de 10 m × 20 m.
     - Une source *centrale connue*, 100 fois plus forte qu'une source cherchée.
-    - Intensités en *% du plutonium cherché* (le total vaut 100 %).
+    - Intensités en *unités de plutonium*.
     - Des capteurs autour du hangar mesurent le flux reçu.
 
     #cle[
@@ -62,9 +62,9 @@
 
 == Où est l'information ?
 
-#align(center, image("images/fig_precision.png", height: 74%))
+#align(center, image("images/fig_precision.png", height: 64%))
 #message[Vu du cercle, la source centrale *noie le centre du hangar*. Des capteurs à l'intérieur lèvent ce verrou.]
-#petit[Précision atteignable sur la position d'une source de 25 % (borne de Cramér–Rao), cas à 5 sources.]
+#petit[Précision atteignable sur la position d'une source d'intensité 25 unités de plutonium (borne de Cramér–Rao), cas à 5 sources.]
 
 == Cadre expérimental
 
@@ -103,7 +103,7 @@
 
     #moins[−] $N$ doit être connu ; une source faible rend la pente très plate : convergence lente.
     #v(1em)
-    #petit[Cas test (sources de 10 % et 90 %, à 2,7 m) : la forte est coupée en deux, la faible perdue. Score 1,99.]
+    #petit[Cas test (sources d'intensités 10 et 90 unités de plutonium, à 2,7 m) : la forte est coupée en deux, la faible perdue. Score 1,99.]
   ],
   align(center, image("images/fig_m_descente.png", height: 88%)),
 )
@@ -158,28 +158,6 @@
   ],
   align(center, image("images/fig_m_mlbic.png", height: 88%)),
 )
-
-== Sur le cas test
-
-#v(1em)
-#align(center)[
-  #set text(size: 23pt)
-  #table(
-    columns: (auto, auto, auto),
-    align: (left, center, left),
-    stroke: none, inset: 9pt,
-    table.hline(),
-    [Méthode], [Score], [Ce qui se passe],
-    table.hline(stroke: 0.5pt),
-    [Descente], [1,99], [la forte coupée en deux, la faible perdue],
-    [Prony], [1,14], [la faible passe sous le seuil du bruit],
-    [BLASSO], [1,14], [une source, décalée vers la faible],
-    [ML + BIC], [0,24], [les deux sources retrouvées],
-    table.hline(),
-  )
-]
-#v(1em)
-#petit[Un seul tirage, pour illustrer le fonctionnement de chaque méthode. Les résultats qui suivent portent sur 100 tirages par cas.]
 
 = Résultats
 
