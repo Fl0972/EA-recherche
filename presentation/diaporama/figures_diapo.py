@@ -2,7 +2,7 @@
 Figures du diaporama (images/*.png). Bruit de comptage, σ = 1,6·10⁻³ (cadre du projet), cercle seul.
 
     fig_precision.png   précision atteignable (Cramér–Rao), cercle seul puis cercle + grille
-                        (mêmes paramètres que la figure 1 b, c du rapport : I_c = 50 S, I = 25)
+                        (cas à 5 sources du rapport : I_c = 25 S, source d'intensité moyenne I = 25)
     fig_dur.png         problème dur : I_c = 100 S, 8 sources de somme S ; descente, BLASSO, ML + BIC
     fig_descente.png    une source cherchée (I = S) + source centrale I_c = 100 S : trajectoire, perte
     fig_blasso.png      même situation : η(z) à la première itération, source ajoutée, résultat
@@ -66,7 +66,7 @@ def score(s, r):
 
 
 # ---- 1. précision atteignable (Cramér–Rao) --------------------------------------------------
-def precision(X, Z, IC=50 * P.S_TOTAL, I=25.0):
+def precision(X, Z, IC=25 * P.S_TOTAL, I=25.0):
     A = 1.0 / (SIGMA**2 * P.Y_REF)
     d = X[None, :, :] - Z[:, None, :]
     r2 = (d ** 2).sum(-1)
