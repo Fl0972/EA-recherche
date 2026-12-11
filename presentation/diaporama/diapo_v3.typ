@@ -191,7 +191,7 @@
 #grid(columns: (1fr, 1fr), gutter: 1em,
   [- *ML + BIC et Prony sont exacts*, à 2 comme à 5 sources.
    - La descente est inexacte : *conditionnement*.],
-  [- Avec la grille, descente et Gauss–Newton échouent : *critère non pondéré*.
+  [- Avec la grille, descente et Gauss–Newton échouent : *départ aléatoire*, les sources s'éteignent ($I -> 0$).
    - BLASSO annonce trop de sources : sans bruit, $lambda approx 0$.],
 )
 
@@ -243,7 +243,7 @@
   [
     - *2 sources* : le cercle suffit, toutes les méthodes se valent sauf la descente.
     - *5 sources* : le cercle ne suffit plus ; avec la grille, *ML + BIC est quasi parfait*.
-    - *Pondérer par le bruit* est indispensable : sans elle, la descente échoue avec la grille.
+    - Avec la grille, *le départ compte* : partie au hasard, la descente échoue même pondérée par le bruit ; ML réussit grâce à son départ par corrélation.
     #cle[Le facteur limitant est la *disposition des capteurs*, pas la méthode.]
   ],
 )
