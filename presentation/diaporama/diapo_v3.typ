@@ -1,4 +1,4 @@
-// Diaporama v3 (soutenance du 15/12/2026, 20 minutes, 16 diapositives) : problème, cadre, méthodes, résultats.
+// Diaporama v3 (soutenance du 15/12/2026, 20 minutes) : problème, cadre, méthodes, résultats.
 // Figures : python figures_soutenance.py (fig_s_*), python figures_diapo.py (fig_precision),
 // python figures_methodes.py (fig_m_*, cas test à deux sources).
 // Compiler : typst compile diapo_v3.typ
@@ -24,12 +24,13 @@
 
 #let cle(body) = block(fill: rgb("#eef3f8"), inset: 10pt, radius: 4pt, width: 100%, body)
 #let petit(body) = text(size: 15pt, fill: luma(80), body)
-#let plus(body) = text(fill: rgb("#1b7a4a"), body)
-#let moins(body) = text(fill: rgb("#b03a2e"), body)
+#let plus(body) = text(fill: rgb("#1b7a4a"), weight: "bold", size: 26pt, body)
+#let moins(body) = text(fill: rgb("#b03a2e"), weight: "bold", size: 26pt, body)
 #let message(body) = align(center, block(fill: rgb("#eef3f8"), inset: 10pt, radius: 4pt, text(size: 21pt, body)))
 
 #title-slide()
 
+= Le problème
 
 == Le problème
 
@@ -37,12 +38,13 @@
   align(center + horizon, image("images/fig_s_probleme.png", width: 100%)),
   [
     #v(0.5em)
-    - Retrouver la *position* et l'*intensité* de sources de plutonium *faibles* dans un hangar.
+    - Retrouver la *position* et l'*intensité* de sources de plutonium *faibles* dans un hangar de 10 m × 20 m.
     - Une source *centrale connue*, 100 fois plus forte qu'une source cherchée.
+    - Intensités en *% du plutonium cherché* (le total vaut 100 %).
     - Des capteurs autour du hangar mesurent le flux reçu.
 
     #cle[
-      Modèle choisi : $ y_k = sum_i I_i / norm(s_k - z_i)^2 + "bruit" $
+      Modèle choisi (signal en unité arbitraire) : $ y_k = sum_i I_i / norm(s_k - z_i)^2 + "bruit" $
     ]
 
     - On retire le signal de la source centrale, *pas son bruit* : c'est lui qui masque les sources faibles.
@@ -62,7 +64,7 @@
 
 #align(center, image("images/fig_precision.png", height: 74%))
 #message[Vu du cercle, la source centrale *noie le centre du hangar*. Des capteurs à l'intérieur lèvent ce verrou.]
-#petit[Précision atteignable sur la position d'une source d'intensité 25 (borne de Cramér–Rao), cas à 5 sources.]
+#petit[Précision atteignable sur la position d'une source de 25 % (borne de Cramér–Rao), cas à 5 sources.]
 
 == Cadre expérimental
 
@@ -82,8 +84,9 @@
 == Noter une reconstruction
 
 #align(center, image("images/fig_s_score.png", height: 66%))
-#message[*Score de transport* : la quantité de plutonium mal placée, rapportée au total. \ 0 = parfait #h(1em) · #h(1em) 1 = ne rien annoncer #h(1em) · #h(1em) au-dessus de 1 = pire que rien]
+#message[*Score de transport* (sans unité) : la quantité de plutonium mal placée, rapportée au total. \ 0 = parfait #h(1em) · #h(1em) 1 = ne rien annoncer #h(1em) · #h(1em) au-dessus de 1 = pire que rien]
 
+= Les méthodes
 
 // Même cas test sur les quatre diapositives : 2 sources (intensités 10 et 90, à 2,7 l'une de l'autre),
 // source centrale 100 fois plus forte, bruit de comptage, cercle seul.
@@ -96,11 +99,11 @@
     *Idée* : le nombre de sources $N$ est donné ; on part d'un point au hasard et on descend la pente de l'écart aux mesures.
     #cle[$ L(theta) = 1/2 sum_k (Phi_theta (s_k) - y_k)^2 $]
     #v(0.5em)
-    #plus[*+*] simple, converge vers un minimum local.
+    #plus[+] simple, converge vers un minimum local.
 
-    #moins[*−*] $N$ doit être connu ; une source faible rend la pente très plate : convergence lente.
+    #moins[−] $N$ doit être connu ; une source faible rend la pente très plate : convergence lente.
     #v(1em)
-    #petit[Cas test (sources de 10 et 90) : la forte est coupée en deux, la faible perdue. Score 1,99.]
+    #petit[Cas test (sources de 10 % et 90 %, à 2,7 m) : la forte est coupée en deux, la faible perdue. Score 1,99.]
   ],
   align(center, image("images/fig_m_descente.png", height: 88%)),
 )
@@ -113,9 +116,9 @@
     *Idée* : sur un cercle, chaque source laisse une suite géométrique dans les coefficients de Fourier des mesures. Le nombre de suites donne $N$, leurs raisons les positions.
     #cle[$ c_n = sum_(i=1)^N w_i thin u_i^n $]
     #v(0.5em)
-    #plus[*+*] exacte sans bruit, instantanée, donne $N$.
+    #plus[+] exacte sans bruit, instantanée, donne $N$.
 
-    #moins[*−*] capteurs sur un cercle seulement ; une source faible passe sous le seuil du bruit.
+    #moins[−] capteurs sur un cercle seulement ; une source faible passe sous le seuil du bruit.
     #v(1em)
     #petit[Cas test : la 2#super[e] valeur singulière passe sous le seuil, 1 source annoncée. Score 1,14.]
   ],
@@ -130,9 +133,9 @@
     *Idée* : chercher une distribution de plutonium plutôt qu'une liste de sources. Le problème devient *convexe*, $N$ en découle ; une pénalité $lambda$ évite les sources parasites.
     #cle[$ min_(mu >= 0) thin 1/2 chi^2 (mu) + lambda thin mu(D) $]
     #v(0.5em)
-    #plus[*+*] un certificat dit quand le minimum global est atteint.
+    #plus[+] un certificat dit quand le minimum global est atteint.
 
-    #moins[*−*] dépend du réglage de $lambda$ ; intensités biaisées.
+    #moins[−] dépend du réglage de $lambda$ ; intensités biaisées.
     #v(1em)
     #petit[Cas test : une seule source annoncée, qui absorbe la faible. Score 1,14.]
   ],
@@ -147,9 +150,9 @@
     *Idée* : séparer *où* (meilleur ajustement aux mesures, pondéré par le bruit) et *combien* (on ajoute des sources tant que le gain dépasse une pénalité).
     #cle[$ C(N) = chi^2 (hat(theta)_N) + 3 N log K $]
     #v(0.5em)
-    #plus[*+*] proche de la meilleure précision possible quand le bruit est faible.
+    #plus[+] proche de la meilleure précision possible quand le bruit est faible.
 
-    #moins[*−*] non convexe, la plus lente.
+    #moins[−] non convexe, la plus lente.
     #v(1em)
     #petit[Cas test : les deux sources sont trouvées, $C(N)$ minimal en $N = 2$. Score 0,24.]
   ],
@@ -159,18 +162,26 @@
 == Sur le cas test
 
 #v(1em)
-#grid(columns: (1fr, 1fr, 1fr, 1fr), gutter: 0.8em,
-  ..((("1,99", "Descente", [la forte coupée en deux, la faible perdue]),
-      ("1,14", "Prony", [la faible sous le seuil du bruit]),
-      ("1,14", "BLASSO", [une source, décalée vers la faible]),
-      ("0,24", "ML + BIC", [les 2 sources retrouvées]))
-    .map(((s, m, d)) => cle[
-      #align(center)[#text(size: 40pt, weight: "bold", s) \ #text(size: 22pt)[*#m*] \ #text(size: 17pt, d)]
-    ]))
-)
+#align(center)[
+  #set text(size: 23pt)
+  #table(
+    columns: (auto, auto, auto),
+    align: (left, center, left),
+    stroke: none, inset: 9pt,
+    table.hline(),
+    [Méthode], [Score], [Ce qui se passe],
+    table.hline(stroke: 0.5pt),
+    [Descente], [1,99], [la forte coupée en deux, la faible perdue],
+    [Prony], [1,14], [la faible passe sous le seuil du bruit],
+    [BLASSO], [1,14], [une source, décalée vers la faible],
+    [ML + BIC], [0,24], [les deux sources retrouvées],
+    table.hline(),
+  )
+]
 #v(1em)
-#message[Un seul tirage : la suite porte sur 100 tirages par cas.]
+#petit[Un seul tirage, pour illustrer le fonctionnement de chaque méthode. Les résultats qui suivent portent sur 100 tirages par cas.]
 
+= Résultats
 
 == Sans bruit : ce que chaque méthode sait faire
 
@@ -186,11 +197,6 @@
 
 #align(center, image("images/fig_s_exemple5.png", height: 72%))
 #message[Sur le cercle, les sources proches se confondent. Avec la grille, les 4 sont retrouvées.]
-
-== Robustesse : la durée de mesure
-
-#align(center, image("images/fig_s_robustesse.png", height: 70%))
-#message[Avec la grille, une mesure *100 fois plus courte* suffit. Sur le cercle, même 100 fois plus longue ne suffit pas.]
 
 == Synthèse
 

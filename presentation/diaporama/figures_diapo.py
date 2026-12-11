@@ -36,7 +36,7 @@ TIRAGE_1, TIRAGE_8 = 1, 0          # tirages représentatifs (scores proches de 
 IMAGES = ICI / "images"
 IMAGES.mkdir(exist_ok=True)
 
-plt.rcParams.update({"font.size": 11, "axes.titlesize": 12, "legend.fontsize": 9.5,
+plt.rcParams.update({"font.size": 15, "axes.titlesize": 16, "legend.fontsize": 14,
                      "axes.spines.top": False, "axes.spines.right": False, "savefig.bbox": "tight"})
 VRAI, ESTIME = "#1b9e77", "#d95f02"
 
@@ -81,18 +81,19 @@ def fig_precision():
     xs, ys = np.arange(h / 2, 10, h), np.arange(h / 2, 20, h)
     XX, YY = np.meshgrid(xs, ys)
     Z = np.stack([XX.ravel(), YY.ravel()], 1)
-    fig, ax = plt.subplots(1, 2, figsize=(8.4, 4.8), constrained_layout=True)
-    for a, nom, titre in [(ax[0], "cercle", "Cercle seul (64 capteurs)"),
-                          (ax[1], "grille", "Cercle + grille (576 capteurs)")]:
+    fig, ax = plt.subplots(1, 2, figsize=(9.6, 5.4), constrained_layout=True)
+    for a, nom, titre in [(ax[0], "cercle", "Cercle seul\n(64 capteurs)"),
+                          (ax[1], "grille", "Cercle + grille\n(576 capteurs)")]:
         X = P.capteurs(nom)
         c = np.concatenate([precision(X, Z[i:i + 4000]) for i in range(0, len(Z), 4000)]).reshape(XX.shape)
         im = a.pcolormesh(XX, YY, np.clip(c, 1e-3, 1), cmap="Blues", norm=LogNorm(1e-3, 1), shading="auto")
         cs = a.contour(XX, YY, c, levels=[0.01, 0.1], colors="k", linewidths=0.9, linestyles=[":", "--"])
-        a.clabel(cs, fmt=lambda v: f"{v:g}".replace(".", ","), fontsize=9)
+        a.clabel(cs, fmt={0.01: "1 cm", 0.1: "10 cm"}, fontsize=14)
         hangar(a, nom)
         a.set_title(titre)
-    ax[0].annotate("source centrale\nconnue", xy=P.CENTRE, xytext=(5, 7.6), fontsize=10, color="w", ha="center")
-    fig.colorbar(im, ax=ax, shrink=0.8, label="écart type de la position")
+    ax[0].annotate("source centrale\nconnue", xy=P.CENTRE, xytext=(5, 7.0), fontsize=14, color="w", ha="center")
+    cb = fig.colorbar(im, ax=ax, shrink=0.8, label="écart type de la position")
+    cb.set_ticks([1e-3, 1e-2, 1e-1, 1], labels=["1 mm", "1 cm", "10 cm", "1 m"])
     fig.savefig(IMAGES / "fig_precision.png", dpi=200)
     plt.close(fig)
 

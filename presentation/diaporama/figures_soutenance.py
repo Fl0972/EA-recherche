@@ -99,6 +99,7 @@ def fig_probleme():
                fontsize=16)
     a.annotate("sources faibles\ncherchées", xy=s.z[np.argmax(s.z[:, 1])] + [0.5, 0.3], xytext=(11.5, 20.5), ha="left", fontsize=16,
                color=VRAI, arrowprops=dict(arrowstyle="->", color=VRAI, lw=1.5))
+    a.text(5, 0.8, "hangar 10 m × 20 m", ha="center", fontsize=14)
     a.annotate("capteurs", xy=P.capteurs_cercle()[56], xytext=(13.2, 1.2), fontsize=16, color="0.3",
                arrowprops=dict(arrowstyle="->", color="0.3", lw=1.5))
     fig.savefig(IMAGES / "fig_s_probleme.png", dpi=200)
@@ -117,10 +118,10 @@ def fig_difficile():
     deux = P.champ(X, [[2.6, 13.4], [3.4, 14.6]], [12.5, 12.5])
     fig, a = plt.subplots(figsize=(12, 5))
     a.fill_between(ang[o], -sk[o], sk[o], color="0.85", lw=0, label="bruit de la source centrale (± 1 écart type)")
-    a.plot(ang[o], une[o], "-", color=VRAI, label="1 source d'intensité 25")
-    a.plot(ang[o], deux[o], "--", color=ESTIME, label="2 sources de 12,5, à 1,4 l'une de l'autre")
+    a.plot(ang[o], une[o], "-", color=VRAI, label="1 source (25 % du plutonium cherché)")
+    a.plot(ang[o], deux[o], "--", color=ESTIME, label="2 sources de 12,5 %, à 1,4 m l'une de l'autre")
     a.plot(ang[o], (une - deux)[o], ":", color="k", lw=2, label="différence entre les deux")
-    a.set(xlabel="position du capteur sur le cercle (degrés)", ylabel="signal mesuré", xlim=(0, 360))
+    a.set(xlabel="position du capteur sur le cercle (degrés)", ylabel="signal (unité arbitraire)", xlim=(0, 360))
     a.set_xticks(range(0, 361, 90))
     a.axhline(0, color="k", lw=0.6)
     a.legend(loc="upper left", frameon=False, fontsize=14)
@@ -141,7 +142,7 @@ def fig_cadre():
         hangar(a)
         vraies(a, s.z, s.I)
         for z, I in zip(s.z, s.I):
-            a.text(z[0] + 1.0, z[1], f"{I:.0f}", fontsize=15, color=VRAI, va="center")
+            a.text(z[0] + 1.0, z[1], f"{I:.0f} %", fontsize=15, color=VRAI, va="center")
         a.set_title(titre, fontsize=17)
     hangar(ax[2], grille=True)
     ax[2].set_title("cercle (64 capteurs)\n+ grille (512 capteurs)", fontsize=17)
@@ -281,6 +282,5 @@ if __name__ == "__main__":
     d = donnees()
     barres(d, 0.0, "fig_s_sans_bruit.png")
     barres(d, SIGMA, "fig_s_cadre_res.png")
-    fig_robustesse(d)
     if "--sans-exemple" not in sys.argv:
         fig_exemple5()

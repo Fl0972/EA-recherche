@@ -27,3 +27,4 @@ resultats/tests/
 !resultats/images/*.png
 # ... et celles du rapport intermédiaire
 !presentation/Rapport interm*diaire/rapport v1/images/*.png
+!presentation/diaporama/images/*.png

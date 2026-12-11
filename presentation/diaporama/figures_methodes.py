@@ -22,6 +22,10 @@ from localisation import probleme as P
 from localisation.methodes import lancer
 from localisation.optimisation import certificate
 
+# textes lisibles en projection
+plt.rcParams.update({"font.size": 15, "axes.titlesize": 16, "axes.labelsize": 15, "legend.fontsize": 14,
+                     "xtick.labelsize": 13, "ytick.labelsize": 13})
+
 N, TIRAGE, IC = 2, 3, 100          # tirage choisi : une source faible (10) près d'une forte (90)
 
 
@@ -57,7 +61,8 @@ def fig_descente():
                label="trajectoires" if i == 0 else None)
         a.plot(*tr[0, i], "o", color="0.3", ms=6, label="départs (hasard)" if i == 0 else None)
     sources(a, s, res, "estimées")
-    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=9)
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=14,
+              columnspacing=0.8, handletextpad=0.3)
     titre(a, res, s)
     b = fig.add_subplot(gs[1])
     it, L = np.array(hist).T
@@ -82,10 +87,11 @@ def fig_blasso():
     im = a.pcolormesh(XX, YY, eta, cmap="viridis", shading="auto")
     k = np.unravel_index(np.argmax(eta), eta.shape)
     a.plot(XX[k], YY[k], "P", color="w", mec="k", mew=1, ms=13, zorder=9,
-           label=f"max η = {eta.max():.0f} > 1 : on ajoute ici")
+           label=f"max η = {eta.max():.0f} > 1 :\non ajoute ici")
     hangar(a)
     sources(a, s, r, "résultat")
-    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=9)
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=14,
+              columnspacing=0.8, handletextpad=0.3)
     fig.colorbar(im, ax=a, shrink=0.8, label="η(z) à la 1re itération")
     titre(a, r, s)
     fig.savefig(IMAGES / "fig_m_blasso.png", dpi=200)
@@ -103,7 +109,8 @@ def fig_mlbic():
     a = fig.add_subplot(gs[0])
     hangar(a)
     sources(a, s, res, "estimées")
-    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=9)
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=14,
+              columnspacing=0.8, handletextpad=0.3)
     titre(a, res, s)
     b = fig.add_subplot(gs[1])
     H = r["history"]
@@ -131,14 +138,15 @@ def fig_prony():
     a = fig.add_subplot(gs[0])
     hangar(a)
     sources(a, s, res, "estimées")
-    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=9)
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=14,
+              columnspacing=0.8, handletextpad=0.3)
     titre(a, res, s)
     b = fig.add_subplot(gs[1])
     k = np.arange(1, len(sv) + 1)
     b.semilogy(k, sv, "o-", color=ESTIME, ms=4)
     b.axhline(seuil, color="k", ls="--", lw=1, label="seuil fixé par le bruit")
-    b.set(xlabel="valeurs singulières de la matrice de Hankel", ylabel="valeur", xlim=(0.5, 8.5))
-    b.legend(frameon=False, fontsize=8)
+    b.set(xlabel="rang de la valeur singulière (Hankel)", ylabel="valeur", xlim=(0.5, 8.5))
+    b.legend(frameon=False, fontsize=14)
     fig.savefig(IMAGES / "fig_m_prony.png", dpi=200)
     plt.close(fig)
     print(f"prony : {len(I)} sources, score {score(s, res):.2f}", np.round(res["z"], 2).tolist(), np.round(res["I"], 1).tolist())
