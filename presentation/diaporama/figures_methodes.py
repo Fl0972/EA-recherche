@@ -8,6 +8,7 @@ traitée par la descente de gradient, le BLASSO et ML + BIC.
     images/fig_m_descente.png   trajectoires des deux sources et perte au fil des itérations
     images/fig_m_blasso.png     η(z) à la première itération, résultat
     images/fig_m_mlbic.png      résultat et critère C(N)
+    images/fig_m_prony.png      résultat et valeurs singulières de la matrice de Hankel, seuil du bruit
 
     python figures_methodes.py
 """
@@ -116,9 +117,37 @@ def fig_mlbic():
     print("ml_bic : C(N) =", [round(c, 1) for c in C], f"score {score(s, res):.2f}")
 
 
+def fig_prony():
+    from localisation import prony as PR
+    s = situation()
+    cercle = PR.Cercle(P.CENTRE, P.RAYON, P.N_CERCLE, 0.0)
+    y, sk = s.m[:P.N_CERCLE], s.s[:P.N_CERCLE]
+    z, I = PR.prony_circle(y, cercle, s_bruit=sk)
+    res = {"z": np.asarray(z, float).reshape(-1, 2), "I": np.asarray(I, float)}
+    sv = np.linalg.svd(PR.hankel(PR.fourier_coefficients(y, cercle)), compute_uv=False)
+    seuil = max(PR.RANK_PLANCHER * sv[0], PR.niveau_bruit(sk, cercle))
+    fig = plt.figure(figsize=(5.2, 6.8), constrained_layout=True)
+    gs = fig.add_gridspec(2, 1, height_ratios=[3, 1.1])
+    a = fig.add_subplot(gs[0])
+    hangar(a)
+    sources(a, s, res, "estimées")
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=9)
+    titre(a, res, s)
+    b = fig.add_subplot(gs[1])
+    k = np.arange(1, len(sv) + 1)
+    b.semilogy(k, sv, "o-", color=ESTIME, ms=4)
+    b.axhline(seuil, color="k", ls="--", lw=1, label="seuil fixé par le bruit")
+    b.set(xlabel="valeurs singulières de la matrice de Hankel", ylabel="valeur", xlim=(0.5, 8.5))
+    b.legend(frameon=False, fontsize=8)
+    fig.savefig(IMAGES / "fig_m_prony.png", dpi=200)
+    plt.close(fig)
+    print(f"prony : {len(I)} sources, score {score(s, res):.2f}", np.round(res["z"], 2).tolist(), np.round(res["I"], 1).tolist())
+
+
 if __name__ == "__main__":
     s = situation()
     print("vraies sources :", s.z.round(2).tolist(), s.I.round(1).tolist())
     fig_descente()
     fig_blasso()
     fig_mlbic()
+    fig_prony()

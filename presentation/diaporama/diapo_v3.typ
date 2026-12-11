@@ -105,6 +105,27 @@
   ],
 )
 
+== Méthode de Prony
+
+#grid(columns: (1.35fr, 1fr), gutter: 1em,
+  [
+    *Idée* : avec des capteurs sur un cercle, les coefficients de Fourier des mesures sont une somme de suites géométriques, une par source.
+    #cle[
+      $ c_n = sum_(i=1)^N w_i thin u_i^n , quad u_i = overline(z_i) / R quad ("position"), quad w_i = I_i / (R^2 - rho_i^2) $
+      $ op("rang") [c_(m+k)]_(m, k) = N $
+    ]
+    *Nombre de sources* : valeurs singulières de la matrice de Hankel au-dessus du seuil que le bruit seul atteint (bruit simulé, quantile 99 %). Puis racines d'un polynôme $arrow.r$ positions, moindres carrés $arrow.r$ intensités.
+
+    #plus[*Garantie*] : exacte sans bruit dès $K >= 4N - 1$ capteurs ; instantanée, sans itération.
+
+    #moins[*Limitations*] : capteurs sur un cercle obligatoires ; très sensible au bruit : une source faible passe sous le seuil.
+  ],
+  [
+    #image("images/fig_m_prony.png", height: 82%)
+    #petit[La 2#super[e] valeur singulière (source faible) passe juste sous le seuil : 1 source annoncée (98). Score 1,14.]
+  ],
+)
+
 == BLASSO (Frank–Wolfe glissant)
 
 #grid(columns: (1.35fr, 1fr), gutter: 1em,
@@ -149,12 +170,53 @@
   ],
 )
 
+== Sur le cas test
+
+#grid(columns: (1fr, 1fr, 1fr, 1fr), gutter: 0.8em,
+  ..((("1,99", "Descente", [$N$ donné : la forte coupée en deux, la faible perdue]),
+      ("1,14", "Prony", [la faible sous le seuil du bruit]),
+      ("1,14", "BLASSO", [1 source, décalée vers la faible]),
+      ("0,24", "ML + BIC", [les 2 sources retrouvées]))
+    .map(((s, m, d)) => cle[
+      #align(center)[#text(size: 34pt, weight: "bold", s) \ *#m* \ #text(size: 14pt, d)]
+    ]))
+)
+#petit[Score de transport : 0 = parfait, 1 = ne rien annoncer. Un seul tirage : les résultats qui suivent portent sur 100 tirages.]
+
 = Résultats
 
-== Nos cas de référence : 2 et 5 sources
+== Sans bruit : ce que chaque méthode sait faire
 
-#align(center, image("images/fig_r_cadre.png", height: 74%))
-#petit[Source centrale 100 fois plus forte qu'une source cherchée moyenne ($I_c = 100 S$ à 2 sources, $25 S$ à 5 sources), bruit de comptage $sigma = 1","6 dot 10^(-3)$, 100 tirages par barre. Score = plutonium manqué + intensité en trop + déplacement.]
+#align(center, image("images/fig_r_sans_bruit.png", height: 58%))
+#grid(columns: (1fr, 1fr), gutter: 1em,
+  [- *ML + BIC et Prony sont exacts*, à 2 comme à 5 sources.
+   - La descente est inexacte : *conditionnement*.],
+  [- Avec la grille, descente et Gauss–Newton échouent : *critère non pondéré*.
+   - BLASSO annonce trop de sources : sans bruit, $lambda approx 0$.],
+)
+
+== Cadre du projet : 2 et 5 sources
+
+#grid(columns: (1.6fr, 1fr), gutter: 1em,
+  [#image("images/fig_r_cadre.png", width: 100%)],
+  [
+    - *2 sources* : le cercle suffit, toutes les méthodes se valent (0,13) sauf la descente ; le score n'est que du déplacement.
+    - *5 sources, cercle* : tout approche ou dépasse 1 ; manqué ≈ en trop, la bonne quantité est *mal placée*.
+    - *Avec la grille* : ML + BIC quasi parfait (0,001), BLASSO suit (0,007).
+    #petit[Source centrale 100 fois une source cherchée moyenne, $sigma = 1","6 dot 10^(-3)$, 100 tirages par barre.]
+  ],
+)
+
+== Robustesse : bruit et source centrale
+
+#grid(columns: (1.6fr, 1fr), gutter: 1em,
+  [#image("images/fig_r_robustesse.png", width: 100%)],
+  [
+    - Le bruit croît comme $sigma sqrt(I_c)$ : source centrale $times 10$ $approx$ $sigma times 3$.
+    - *Grille* : ML + BIC reste sous 0,015 même avec une mesure 100 fois plus courte.
+    - *Cercle, 5 sources* : ni une mesure 100 fois plus longue (0,37) ni l'absence de source centrale (0,50) ne suffisent.
+  ],
+)
 
 == Synthèse
 
