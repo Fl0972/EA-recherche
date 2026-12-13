@@ -58,9 +58,9 @@ Si l'on connaît la loi du bruit, la meilleure estimation rend les mesures obser
 Nos trois méthodes viennent de ces trois familles : Prony des méthodes algébriques, le BLASSO de la super-résolution, ML + BIC de l'approche statistique. Mais aucun des travaux que nous avons lus ne traite notre difficulté principale : retrouver des sources faibles à côté d'une source centrale très intense.
 
 Cette difficulté existe aussi en astronomie, quand on cherche une planète peu lumineuse tout près de son étoile. Nous en tirons trois enseignements pour notre problème.
-- *Le bruit de la source intense fixe la plus petite source détectable.* Quand les capteurs comptent des particules, ce bruit croît comme la racine de l'intensité de la source @currie1968. Mesurer plus longtemps réduit son poids relatif, et permet de détecter des sources plus faibles.
-- *Il vaut mieux réestimer la source intense que la soustraire telle quelle.* Son intensité n'est jamais connue parfaitement. Or, si elle est cent fois plus forte qu'une source cherchée, une erreur de 1 % sur son intensité laisse un résidu aussi grand que cette source.
-- *Plus une source faible est proche de la source intense, plus elle est difficile à voir*, car leurs signaux se confondent.
+- Le bruit de la source intense fixe la plus petite source détectable. Quand les capteurs comptent des particules, ce bruit croît comme la racine de l'intensité de la source @currie1968. Mesurer plus longtemps réduit son poids relatif, et permet de détecter des sources plus faibles.
+- Il vaut mieux réestimer la source intense que la soustraire telle quelle. Son intensité n'est jamais connue parfaitement. Or, si elle est cent fois plus forte qu'une source cherchée, une erreur de 1 % sur son intensité laisse un résidu aussi grand que cette source.
+- Plus une source faible est proche de la source intense, plus elle est difficile à voir, car leurs signaux se confondent.
 
 #pagebreak()
 
