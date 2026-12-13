@@ -192,38 +192,36 @@ avec le signal prédit au capteur $s_k$ :
 
 == Synthèse
 
-#grid(columns: (1.2fr, 1fr), gutter: 1.5em,
+// Tableau en pleine largeur, avec le temps de calcul (rapport, tableau 1) ; message dessous.
+#align(center, block(width: 92%, {
+  set text(size: 20pt)
+  table(
+    columns: (auto, 1fr, 1fr, 1fr, 1fr, auto),
+    align: (left, center, center, center, center, center),
+    stroke: none, inset: 6pt,
+    table.hline(),
+    [], table.cell(colspan: 2)[*2 sources*], table.cell(colspan: 2)[*5 sources*], [],
+    [], [Cercle], [\+ grille], [Cercle], [\+ grille], [*Temps*],
+    table.hline(stroke: 0.5pt),
+    [Descente], [0,19], [1,00], [1,18], [1,08], [3 à 14 s],
+    [Gauss–Newton], [*0,13*], [1,03], [0,89], [1,12], [0,1 s],
+    [*ML + BIC*], [0,14], [*0,001*], [*0,87*], [*0,001*], [1,5 s],
+    [BLASSO], [*0,13*], [*0,001*], [1,26], [0,007], [0,9 s],
+    [Prony], [0,14], [--], [1,16], [--], [0,02 s],
+    table.hline(),
+  )
+}))
+#align(center, petit[Score de transport moyen, cadre du projet, 100 tirages par case ; temps médian d'une reconstruction à 5 sources. Prony n'utilise que le cercle.])
+#grid(columns: (1.5fr, 1fr), gutter: 1.2em, align: horizon,
   [
     #set text(size: 18pt)
-    #table(
-      columns: (auto, 1fr, 1fr, 1fr, 1fr),
-      align: (left, center, center, center, center),
-      stroke: none, inset: 6pt,
-      table.hline(),
-      [], table.cell(colspan: 2)[*2 sources*], table.cell(colspan: 2)[*5 sources*],
-      [], [Cercle], [\+ grille], [Cercle], [\+ grille],
-      table.hline(stroke: 0.5pt),
-      [Descente], [0,19], [1,00], [1,18], [1,08],
-      [Gauss–Newton], [*0,13*], [1,03], [0,89], [1,12],
-      [*ML + BIC*], [0,14], [*0,001*], [*0,87*], [*0,001*],
-      [BLASSO], [*0,13*], [*0,001*], [1,26], [0,007],
-      [Prony], [0,14], [--], [1,16], [--],
-      table.hline(),
-    )
-    #petit[Score de transport moyen, cadre du projet, 100 tirages par case. Prony n'utilise que le cercle.]
-  ],
-  [
-    #v(0.5em)
-    - *2 sources* : toutes les méthodes se valent, sauf la descente.
+    - *2 sources* : sur le cercle, toutes les méthodes se valent, sauf la descente.
     - *5 sources* : avec la grille, *ML + BIC est quasi parfait*.
-    - Le point de départ compte : partir au hasard ne suffit pas.
-    #v(0.5em)
-    #cle[Le facteur limitant est la *disposition des capteurs*, pas la méthode.]
+    - Partis au hasard, descente et Gauss–Newton se bloquent dans des minima locaux avec la grille.
   ],
-
-
-
+  cle[Le facteur limitant est la *disposition des capteurs*, pas la méthode.],
 )
+
   = conclusion
 
 // ---- Diapositives de secours, après la conclusion ----
