@@ -160,7 +160,7 @@ où $r_k$ est le résidu laissé par les sources déjà placées. Ajouter en $z$
 
 *Maximum de vraisemblance.* D'après le modèle de bruit, $y_k tilde cal(N)(Phi_theta (s_k), sigma_k^2)$, indépendamment pour chaque capteur. La vraisemblance vaut donc $p(y | theta) prop e^(-chi^2(theta) \/ 2)$, où $chi^2(theta)$ est le critère de @eq:probleme : maximiser la vraisemblance revient exactement à résoudre @eq:probleme.
 
-*Le BIC.* Pour choisir $N$, on compare les probabilités des mesures s'il y a $N$ sources, toutes configurations confondues, $p(y | N) = integral p(y | theta) thin pi(theta) dif theta$, avec un a priori $pi(theta)$. Une approximation de cette intégrale autour du minimum $hat(theta)_N$ (approximation de Laplace, @annexe-bic) donne le critère
+*Le BIC.* Pour choisir $N$, on compare les probabilités des mesures s'il y a $N$ sources, toutes configurations confondues, $p(y | N) = integral p(y | theta) thin pi(theta) dif theta$, avec un a priori $pi(theta)$. Une approximation de cette intégrale autour du minimum $hat(theta)_N$ (approximation de Laplace) donne le critère
 $ C(N) = chi^2(hat(theta)_N) + 3N log K . $
 Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ (cercle seul) et $3 log 576 approx 19$ avec la grille : elle n'est gardée que si elle fait baisser $chi^2$ d'au moins cette valeur.
 
@@ -177,7 +177,7 @@ Nous avons maintenant cinq méthodes à comparer. Il faut pour cela mesurer l'é
 
 *Transport optimal non équilibré.* On représente les vraies sources et la reconstruction par deux mesures discrètes, $mu = sum_(i=1)^N I_i delta_(z_i)$ et $hat(mu) = sum_(j=1)^(hat(N)) hat(I)_j delta_(hat(z)_j)$, avec éventuellement $hat(N) != N$, et l'on pose
 $ E_tau (mu, hat(mu)) = min_(gamma >= 0) underbrace(sum_(i, j) gamma_(i j) norm(z_i - hat(z)_j), "déplacement") + tau underbrace((sum_i I_i - sum_(i, j) gamma_(i j)), "plutonium manqué") + tau underbrace((sum_j hat(I)_j - sum_(i, j) gamma_(i j)), "nettoyage inutile") $ <eq:transport>
-sous les contraintes $sum_j gamma_(i j) <= I_i$ et $sum_i gamma_(i j) <= hat(I)_j$. Le plan $gamma$ apparie l'intensité vraie et l'intensité estimée : déplacer une unité coûte la distance parcourue, la créer ou la détruire coûte $tau$, si bien que deux sources ne sont appariées qu'à moins de $2 tau$. $E_tau$ est la norme de Kantorovich–Rubinstein de $mu - hat(mu)$ @lellmann2014 (@annexe-transport). Continue en position et en intensité, elle pèse chaque erreur par l'intensité concernée, et se calcule exactement par un petit programme linéaire.
+sous les contraintes $sum_j gamma_(i j) <= I_i$ et $sum_i gamma_(i j) <= hat(I)_j$. Le plan $gamma$ apparie l'intensité vraie et l'intensité estimée : déplacer une unité coûte la distance parcourue, la créer ou la détruire coûte $tau$, si bien que deux sources ne sont appariées qu'à moins de $2 tau$. $E_tau$ est la norme de Kantorovich–Rubinstein de $mu - hat(mu)$ @lellmann2014 . Continue en position et en intensité, elle pèse chaque erreur par l'intensité concernée, et se calcule exactement par un petit programme linéaire.
 
 #figure(
   image("images/fig_lecture_score.png", width: 100%),
@@ -314,7 +314,9 @@ Nos résultats montrent que ML + BIC localise très bien les sources dès que de
   + *Mieux modéliser le prior* : dans le cadre de ML+BIC, nous utilisons un prior uniforme ; une fois les données acquises, nous pourrions modéliser le problème avec plus de précision.
   + *Passer en trois dimensions* : les sources ne sont pas toutes au sol, et des capteurs à plusieurs hauteurs apporteraient une information que le plan ne donne pas.
   + *Mélange de mesures* : essayer de mélanger les méthodes afin d'obtenir de meilleures bornes ou d'accélérer la convergence de nos algorithmes.
+ 
 
+#pagebreak()
 
 #bibliography("biblio.bib", title: "Références", style: "ieee")
 
@@ -518,19 +520,3 @@ Au-delà, le résidu est gouverné par la variance de $q$ : il s'annule pour un 
 #preuve[L'ensemble est compact (contraintes larges et bornées). L'application directe est continue (forme fermée de la proposition B.2, avec $d_a^2 - rho^2 >= (R - r)^2 > 0$) et injective par le théorème B.6, chaque disque uniforme étant déterminé par sa loi $nu$. On conclut comme pour le théorème A.8.]
 
 Le module de continuité est bien plus mauvais que pour les sources ponctuelles. D'après la proposition B.9, deux disques de rayons $rho$ et $rho'$ ayant la même source apparente produisent des signaux distants de $O(abs(rho^4 - rho'^4))$. Pour un bruit d'amplitude $epsilon$, l'erreur sur le rayon est donc au mieux de l'ordre de $epsilon^(1\/4)$ près de $rho = 0$, contre $epsilon$ pour la position apparente.
-
-= Calculs détaillés <annexe>
-
-== Le critère BIC <annexe-bic>
-
-Soit $J$ la matrice $K times 3N$ des dérivées du modèle divisé par le bruit, $J_(k j) = partial_(theta_j) Phi_theta (s_k) \/ sigma_k$, et $H = J^top J$. Autour du minimum $hat(theta)_N$,
-$ chi^2(theta) approx chi^2(hat(theta)_N) + (theta - hat(theta)_N)^top H (theta - hat(theta)_N) . $
-L'intégrale $p(y | N) = integral p(y | theta) thin pi(theta) dif theta$ devient gaussienne (approximation de Laplace) :
-$ p(y | N) approx e^(-chi^2(hat(theta)_N) \/ 2) thin pi(hat(theta)_N) thin (2 pi)^(3N \/ 2) abs(H)^(-1\/2) . $
-$H$ est une somme de $K$ termes, un par capteur, donc $log abs(H) approx 3N log K$. En prenant $-2 log$ et en négligeant les termes d'ordre 1, on obtient $C(N) = chi^2(hat(theta)_N) + 3N log K$.
-
-== Forme duale du score de transport <annexe-transport>
-
-La quantité $E_tau$ de @eq:transport admet la forme duale
-$ E_tau (mu, hat(mu)) = sup { integral f upright(d) (mu - hat(mu)) : abs(f) <= tau, op("Lip")(f) <= 1 } , $
-qui en fait la norme de Kantorovich–Rubinstein de $mu - hat(mu)$ @lellmann2014, un cas particulier du transport optimal non équilibré.
