@@ -6,7 +6,7 @@ traitée par la descente de gradient, le BLASSO et ML + BIC.
     bruit de comptage σ = 1,6·10⁻³ (cadre du projet), 64 capteurs sur le cercle.
 
     images/fig_m_descente.png   trajectoires des deux sources et perte au fil des itérations
-    images/fig_m_blasso.png     η(z) à la première itération, résultat
+    images/fig_m_blasso.png     η(z) avant tout ajout, puis à l'arrêt (η ≤ 1)
     images/fig_m_mlbic.png      résultat et critère C(N)
     images/fig_m_prony.png      résultat et valeurs singulières de la matrice de Hankel, seuil du bruit
 
@@ -14,12 +14,15 @@ traitée par la descente de gradient, le BLASSO et ML + BIC.
 """
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.colors import TwoSlopeNorm
 
 from figures_diapo import IMAGES, ESTIME, hangar, sources, score, SIGMA
 from localisation import descente as D
 from localisation import ml_bic as ML
 from localisation import probleme as P
+from localisation.blasso import LAMBDA_FACTEUR, MAX_ITER, sliding_frank_wolfe
 from localisation.methodes import lancer
+from localisation.noyau import Grid
 from localisation.optimisation import certificate
 
 # textes lisibles en projection
@@ -75,28 +78,41 @@ def fig_descente():
 
 def fig_blasso():
     s = situation()
-    S0, _ = ML.setup_et_grille("cercle")
-    S = S0.with_weights(1.0 / s.s)
-    lam = 1.5 * np.sqrt(len(s.m))
     h = 0.05
     xs, ys = np.arange(h / 2, 10, h), np.arange(h / 2, 20, h)
     XX, YY = np.meshgrid(xs, ys)
-    eta = certificate(S.whiten(s.m), lam, np.stack([XX.ravel(), YY.ravel()], 1), S).reshape(XX.shape)
+    Z = np.stack([XX.ravel(), YY.ravel()], 1)
+    S0, g = ML.setup_et_grille("cercle")
+    S = S0.with_weights(1.0 / s.s)
+    lam = LAMBDA_FACTEUR * np.sqrt(len(s.m))
+    m = S.whiten(s.m)
+    gw = Grid(g.xs, g.ys, g.points, g.step, S.phi(g.flat).T)
+    fw = sliding_frank_wolfe(m, lam, setup=S, grid=gw, tol=1e-5, max_iter=MAX_ITER)
+    # η avant tout ajout (résidu = mesures), puis à l'arrêt (résidu de la solution, avant débiaisage)
+    etas = [certificate(res, lam, Z, S).reshape(XX.shape) for res in (m, m - fw["I"] @ S.phi(fw["z"]))]
     r = lancer("blasso", s)
-    fig, a = plt.subplots(figsize=(5.4, 5.9), constrained_layout=True)
-    im = a.pcolormesh(XX, YY, eta, cmap="viridis", shading="auto")
-    k = np.unravel_index(np.argmax(eta), eta.shape)
-    a.plot(XX[k], YY[k], "P", color="w", mec="k", mew=1, ms=13, zorder=9,
-           label=f"max η = {eta.max():.0f} > 1 :\non ajoute ici")
-    hangar(a)
-    sources(a, s, r, "résultat")
-    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=14,
-              columnspacing=0.8, handletextpad=0.3)
-    fig.colorbar(im, ax=a, shrink=0.8, label="η(z) à la 1re itération")
-    titre(a, r, s)
+    norme = TwoSlopeNorm(1.0, vmin=min(0.0, min(e.min() for e in etas)), vmax=etas[0].max())
+    fig, ax = plt.subplots(1, 2, figsize=(6.6, 6.6), constrained_layout=True)
+    for a, eta, t in zip(ax, etas, ["Au départ\nmax η = " + f"{etas[0].max():.0f}" + " : on ajoute",
+                                    "Après 1 ajout\nη ≤ 1 : on s'arrête"]):
+        im = a.pcolormesh(XX, YY, eta, cmap="RdBu_r", norm=norme, shading="auto", rasterized=True)
+        hangar(a, lim=False)
+        a.set(xlim=(-0.2, 10.2), ylim=(-0.2, 20.2), aspect="equal")
+        a.set_title(t)
+    k = np.unravel_index(np.argmax(etas[0]), etas[0].shape)
+    ax[0].plot(XX[k], YY[k], "P", color="w", mec="k", mew=1, ms=15, ls="none", zorder=9, label="max de η")
+    sources(ax[0], s, {"I": []})
+    sources(ax[1], s, r, "source annoncée")
+    h = {l: x for a in ax for x, l in zip(*a.get_legend_handles_labels())}
+    fig.legend(h.values(), h.keys(), loc="outside lower center", ncol=3, frameon=False, columnspacing=0.8,
+               handletextpad=0.3)
+    cb = fig.colorbar(im, ax=ax, shrink=0.8, ticks=[0, 0.5, 1, 4, 7, 10])
+    cb.ax.set_yticklabels(["0", "0,5", "1", "4", "7", "10"])
+    cb.set_label("η(z)")
     fig.savefig(IMAGES / "fig_m_blasso.png", dpi=200)
     plt.close(fig)
-    print(f"blasso : max η {eta.max():.1f}, score {score(s, r):.2f}")
+    print(f"blasso : max η {etas[0].max():.1f} puis {etas[1].max():.4f} (min {etas[1].min():.2f}), "
+          f"{fw['n_iter'] - 1} ajout(s), score {score(s, r):.2f}")
 
 
 def fig_mlbic():

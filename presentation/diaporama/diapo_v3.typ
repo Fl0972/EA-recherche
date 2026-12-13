@@ -40,7 +40,7 @@
     #v(0.5em)
     - Retrouver la *position* $z_i$ et l'*intensité* $I_i$ de $N$ sources de plutonium *faibles* dans un hangar de 10 m × 20 m.
     - Une source *centrale connue*, 100 fois plus forte qu'une source cherchée.
-    - Intensités en *unités de plutonium*.
+  
     - $K$ capteurs, placés en $s_k$ autour du hangar, mesurent le flux reçu.
 
     #cle[
@@ -51,20 +51,28 @@
   ],
 )
 
+== Ce que l'on veut minimiser
+
+#v(0.5em)
+On cherche les sources $theta = (z_1, I_1, dots, z_N, I_N)$ qui expliquent le mieux les mesures :
+#cle[#text(size: 24pt)[$ hat(theta) = op("arg min", limits: #true)_(z_i in "hangar", thin I_i >= 0) thin chi^2 (theta) , quad quad
+  chi^2 (theta) = sum_(k=1)^K ((y_k - Phi_theta (s_k)) / sigma_k)^2 $]]
+#v(0.3em)
+avec le signal prédit au capteur $s_k$ :
+#cle[#text(size: 24pt)[$ Phi_theta (s_k) = sum_(i=1)^N I_i / norm(s_k - z_i)^2 $]]
+#v(0.3em)
+- $y_k$ : mesure du capteur $k$, signal de la source centrale retiré.
+- $sigma_k$ : écart type du bruit. Un capteur *bruité* compte moins qu'un capteur *précis*.
+
 == Pourquoi c'est difficile
 
 #align(center, image("images/fig_s_difficile.png", height: 60%))
 #grid(columns: (1fr, 1fr, 1fr), gutter: 1em,
-  cle[*Une ou deux sources ?* Vu des capteurs, les mesures sont presque identiques, l'écart est sous le bruit.],
+  // σ_k / signal d'une source moyenne à la distance R : 0,047 / 0,2 (5 sources, I_c = 25 S).
+  cle[*Bruit fort.* $sigma_k prop sqrt(y_k^"brut")$, source centrale comprise : environ $1\/4$ du signal d'une source moyenne (cas à 5 sources).],
   cle[*Combien de sources ?* Le nombre $N$ est inconnu ; ajouter une source améliore toujours l'ajustement.],
   cle[*Minima locaux.* Le critère n'est pas convexe en les positions.],
 )
-
-== Où est l'information ?
-
-#align(center, image("images/fig_precision.png", height: 64%))
-#message[Vu du cercle, la source centrale *noie le centre du hangar*. Des capteurs à l'intérieur lèvent ce verrou.]
-#petit[Précision atteignable sur la position d'une source d'intensité 25 unités de plutonium (borne de Cramér–Rao), cas à 5 sources.]
 
 == Cadre expérimental
 
@@ -81,7 +89,7 @@
   ],
 )
 
-== Noter une reconstruction
+== Noter une reconstruction a changer image 
 
 #align(center, image("images/fig_s_score.png", height: 66%))
 #message[*Score de transport* (sans unité) : la quantité de plutonium mal placée, rapportée au total. \ 0 = parfait #h(1em) · #h(1em) 1 = ne rien annoncer #h(1em) · #h(1em) au-dessus de 1 = pire que rien]
@@ -129,17 +137,22 @@
 
 #grid(columns: (1.15fr, 1fr), gutter: 1.5em,
   [
-    #v(0.5em)
-    *Idée* : chercher une distribution de plutonium plutôt qu'une liste de sources. Le problème devient *convexe*, $N$ en découle ; une pénalité $lambda$ évite les sources parasites.
+    #set text(size: 18pt)
+    *Idée* : chercher une distribution de plutonium $mu$. Le problème devient *convexe*, $N$ en découle.
     #cle[$ min_(mu >= 0) thin 1/2 chi^2 (mu) + lambda sum_i I_i , quad mu = sum_i I_i thin delta_(z_i) $]
-    #v(0.5em)
-    #plus[+] un certificat dit quand le minimum global est atteint.
+    *Où ajouter une source ?* Là où elle ressemble le plus au résidu :
+    // Dans le code, le signal d'une source est en plus normalisé (rapport, section BLASSO).
+    #cle[$ eta(z) = 1/lambda sum_(k=1)^K r_k / sigma_k 1 / norm(s_k - z)^2 , quad r_k = (y_k - Phi_mu (s_k)) / sigma_k $]
+    Une petite source $I$ en $z$ change le critère de #box[$lambda (1 - eta(z)) thin I$] : *on ajoute si $eta > 1$, on s'arrête si $eta <= 1$ partout*.
+
+    #plus[+] $eta <= 1$ partout garantit le minimum global.
 
     #moins[−] dépend du réglage de $lambda$ ; intensités biaisées.
-    #v(1em)
-    #petit[Cas test : une seule source annoncée, qui absorbe la faible. Score 1,14.]
   ],
-  align(center, image("images/fig_m_blasso.png", height: 80%)),
+  [
+    #image("images/fig_m_blasso.png", width: 100%)
+    #petit[Cas test : une seule source suffit à ramener $eta <= 1$, la faible est absorbée. Score 1,14.]
+  ],
 )
 
 == ML + BIC
@@ -147,13 +160,14 @@
 #grid(columns: (1.15fr, 1fr), gutter: 1.5em,
   [
     #v(0.5em)
-    *Idée* : séparer *où* (meilleur ajustement $chi^2$ aux mesures, pondéré par le bruit $sigma_k$) et *combien* (on ajoute des sources tant que le gain dépasse une pénalité).
-    #cle[$ C(N) = chi^2 (hat(theta)_N) + 3 N log K $]
-    #v(0.5em)
+    *Idée* : séparer *où* (à $N$ fixé, $hat(theta)_N$ minimise $chi^2$) et *combien* (on choisit le $N$ qui minimise $C$).
+    #cle[$ hat(N) = op("arg min", limits: #true)_N thin C(N) \ C(N) = underbrace(chi^2 (hat(theta)_N), "ajustement") + underbrace(3 N log K, "pénalité") $]
+    Trop peu de sources : $chi^2$ est grand. Trop de sources : la pénalité l'emporte.
+
     #plus[+] proche de la meilleure précision possible quand le bruit est faible.
 
     #moins[−] non convexe, la plus lente.
-    #v(1em)
+
     #petit[Cas test : les deux sources sont trouvées, $C(N)$ minimal en $N = 2$. Score 0,24.]
   ],
   align(center, image("images/fig_m_mlbic.png", height: 88%)),

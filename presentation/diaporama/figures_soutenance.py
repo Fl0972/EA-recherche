@@ -145,6 +145,7 @@ def fig_cadre():
             a.text(z[0] + 1.0, z[1], f"{I:.0f}", fontsize=15, color=VRAI, va="center")
         a.set_title(titre, fontsize=17)
     hangar(ax[2], grille=True)
+    vraies(ax[2], s5.z, s5.I)        # mêmes sources que le panneau central
     ax[2].set_title("cercle (64 capteurs)\n+ grille (512 capteurs)", fontsize=17)
     fig.tight_layout()
     fig.savefig(IMAGES / "fig_s_cadre.png", dpi=200)
