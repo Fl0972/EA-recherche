@@ -320,7 +320,7 @@ Jusqu'ici, chaque source est un point. Sur le terrain, le plutonium se présente
 
 #block(fill: rgb("#fffd11a1"), inset: 8pt, radius: 4pt, width: 100%, breakable: false)[
   *Pistes pour la seconde moitié du projet.*
-  + *D'autres erreurs de mesure* : nous ne modélisons ; un capteur réel a aussi des erreurs d'étalonnage et un bruit de fond, à ajouter au modèle de bruit.
+  + *D'autres erreurs de mesure* : nous ne modélisons que le bruit de comptage ; un capteur réel a aussi des erreurs d'étalonnage et un bruit de fond, à ajouter au modèle de bruit.
   + *Une physique plus réaliste* : tenir compte des murs et des protections du hangar, qui atténuent le rayonnement, en simulant la réponse des capteurs comme à Fukushima @sugaya2017.
   + *Mieux placer les capteurs* : leur disposition compte plus que la méthode ; on peut chercher les positions qui apportent le plus d'information.
   + *Des sources étendues* : simuler nos méthodes sur des taches, réestimer la source centrale (intensité, position, allongement) avec les sources cherchées, et mesurer la taille des taches avec des capteurs placés près d'elles, seuls capables de la voir.
