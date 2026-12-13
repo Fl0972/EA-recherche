@@ -25,7 +25,7 @@ Ce problème présente des difficultés à la fois théoriques et pratiques. Sur
 
 De plus, la décroissance en $1\/r^2$ rend le modèle non linéaire et très lisse vu de loin, ce qui rend difficile la séparation de sources proches. Nous abordons ce problème avec trois familles de méthodes : algébriques (Prony), parcimonieuses (BLASSO) et statistiques (vraisemblance).
 
-Après l'état de l'art, nous présentons la méthode de l'industriel et nos trois méthodes de reconstruction, puis nous les comparons sur des simulations reproduisant le dispositif du projet. Nous terminons par donner les nouvelles pistes de r pour la seconde moitié du projet.
+Après l'état de l'art, nous présentons la méthode de l'industriel et nos trois méthodes de reconstruction, puis nous les comparons sur des simulations reproduisant le dispositif du projet. Nous terminons par donner les nouvelles pist pour la seconde moitié du projet.
 #pagebreak()
 
 
