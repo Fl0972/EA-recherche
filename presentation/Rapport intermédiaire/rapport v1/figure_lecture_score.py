@@ -1,5 +1,5 @@
 """
-Figure de la section « Méthodes de mesure » : comment lire le score de transport (R = 0,5).
+Figure de la section « Méthodes de mesure » : comment lire le score de transport (tolérance τ = 0,5, « R » dans le code).
 Trois reconstructions de ML + BIC dans le cadre du projet (σ = 10⁻³, I_c = 50 S) :
     (a) bonne         N = 10, cercle + grille   (tirage 85, lu dans resultats/sources/comparaison.jsonl)
     (b) intermédiaire N = 5,  cercle seul       (tirage 4, ML + BIC relancé : N = 5 n'est pas enregistré)
@@ -61,9 +61,9 @@ def virgule(v, n=2):
     return f"{v:.{n}f}".replace(".", ",")
 
 
-cas = [("(a) Bon : 10 sources, cercle + grille", "grille", enregistre(10, 85, "grille")),
-       ("(b) Intermédiaire : 5 sources, cercle seul", "cercle", relance(5, 4, "cercle")),
-       ("(c) Mauvais : 10 sources, cercle seul", "cercle", enregistre(10, 85, "cercle"))]
+cas = [("(a) Bon : N = 10, cercle + grille", "grille", enregistre(10, 85, "grille")),
+       ("(b) Intermédiaire : N = 5, cercle seul", "cercle", relance(5, 4, "cercle")),
+       ("(c) Mauvais : N = 10, cercle seul", "cercle", enregistre(10, 85, "cercle"))]
 
 fig, ax = plt.subplots(1, 3, figsize=(14, 6.4))
 rayon = np.sqrt(125)
@@ -106,7 +106,7 @@ for a, (titre, cap, (zv, Iv, ze, Ie)) in zip(ax, cas):
 
 h = [Line2D([], [], marker="o", mfc="none", mec="k", ls="", ms=8, label="vraie source retrouvée (nombre : intensité)"),
      Line2D([], [], marker="o", mfc="#bdbdbd", mec="k", ls="", ms=8, label="vraie source manquée"),
-     Line2D([], [], color="k", ls=":", label="tolérance (rayon 2R = 1)"),
+     Line2D([], [], color="k", ls=":", label="tolérance (rayon 2τ = 1)"),
      Line2D([], [], marker="s", color=ROUGE, ls="", ms=7, label="source estimée par ML + BIC, appariée"),
      Line2D([], [], marker="s", mfc="white", mec=ROUGE, ls="", ms=7, label="source estimée en trop"),
      Line2D([], [], color="#555555", label="appariement (plan de transport)"),

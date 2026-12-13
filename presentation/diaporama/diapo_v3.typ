@@ -38,13 +38,13 @@
   align(center + horizon, image("images/fig_s_probleme.png", width: 100%)),
   [
     #v(0.5em)
-    - Retrouver la *position* et l'*intensité* de sources de plutonium *faibles* dans un hangar de 10 m × 20 m.
+    - Retrouver la *position* $z_i$ et l'*intensité* $I_i$ de $N$ sources de plutonium *faibles* dans un hangar de 10 m × 20 m.
     - Une source *centrale connue*, 100 fois plus forte qu'une source cherchée.
     - Intensités en *unités de plutonium*.
-    - Des capteurs autour du hangar mesurent le flux reçu.
+    - $K$ capteurs, placés en $s_k$ autour du hangar, mesurent le flux reçu.
 
     #cle[
-      Modèle choisi (signal en unité arbitraire) : $ y_k = sum_i I_i / norm(s_k - z_i)^2 + "bruit" $
+      Modèle choisi (signal en unité arbitraire) : $ y_k = underbrace(sum_(i=1)^N I_i / norm(s_k - z_i)^2, Phi_theta (s_k)) + "bruit" $
     ]
 
     - On retire le signal de la source centrale, *pas son bruit* : c'est lui qui masque les sources faibles.
@@ -71,7 +71,7 @@
 #align(center, image("images/fig_s_cadre.png", height: 58%))
 #grid(columns: (1fr, 1fr), gutter: 1.5em,
   [
-    - *Deux cas* : 2 sources et 5 sources (centrale comprise).
+    - *Deux cas* : 2 sources ($N = 1$) et 5 sources ($N = 4$), centrale comprise.
     - Source centrale *100 fois* une source cherchée moyenne.
   ],
   [
@@ -97,13 +97,13 @@
   [
     #v(0.5em)
     *Idée* : le nombre de sources $N$ est donné ; on part d'un point au hasard et on descend la pente de l'écart aux mesures.
-    #cle[$ L(theta) = 1/2 sum_k (Phi_theta (s_k) - y_k)^2 $]
+    #cle[$ L(theta) = 1/2 sum_(k=1)^K (Phi_theta (s_k) - y_k)^2 $]
     #v(0.5em)
     #plus[+] simple, converge vers un minimum local.
 
     #moins[−] $N$ doit être connu ; une source faible rend la pente très plate : convergence lente.
     #v(1em)
-    #petit[Cas test (sources d'intensités 10 et 90 unités de plutonium, à 2,7 m) : la forte est coupée en deux, la faible perdue. Score 1,99.]
+    #petit[Cas test ($N = 2$ sources cherchées, d'intensités 10 et 90 unités de plutonium, à 2,7 m) : la forte est coupée en deux, la faible perdue. Score 1,99.]
   ],
   align(center, image("images/fig_m_descente.png", height: 88%)),
 )
@@ -131,7 +131,7 @@
   [
     #v(0.5em)
     *Idée* : chercher une distribution de plutonium plutôt qu'une liste de sources. Le problème devient *convexe*, $N$ en découle ; une pénalité $lambda$ évite les sources parasites.
-    #cle[$ min_(mu >= 0) thin 1/2 chi^2 (mu) + lambda thin mu(D) $]
+    #cle[$ min_(mu >= 0) thin 1/2 chi^2 (mu) + lambda sum_i I_i , quad mu = sum_i I_i thin delta_(z_i) $]
     #v(0.5em)
     #plus[+] un certificat dit quand le minimum global est atteint.
 
@@ -147,7 +147,7 @@
 #grid(columns: (1.15fr, 1fr), gutter: 1.5em,
   [
     #v(0.5em)
-    *Idée* : séparer *où* (meilleur ajustement aux mesures, pondéré par le bruit) et *combien* (on ajoute des sources tant que le gain dépasse une pénalité).
+    *Idée* : séparer *où* (meilleur ajustement $chi^2$ aux mesures, pondéré par le bruit $sigma_k$) et *combien* (on ajoute des sources tant que le gain dépasse une pénalité).
     #cle[$ C(N) = chi^2 (hat(theta)_N) + 3 N log K $]
     #v(0.5em)
     #plus[+] proche de la meilleure précision possible quand le bruit est faible.

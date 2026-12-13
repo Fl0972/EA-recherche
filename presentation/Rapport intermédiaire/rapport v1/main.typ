@@ -18,8 +18,8 @@
 La localisation de sources radioactives à partir de mesures à distance est un problème aux applications très concrètes : en médecine, elle permet par exemple de détecter des cancers à partir de traceurs radioactifs ; dans le nucléaire, elle sert à l'assainissement et au démantèlement des installations. C'est le cas de ce projet, proposé par un industriel du nucléaire : localiser des sources de plutonium dans un hangar. Une contrainte particulière rend ce problème unique : une source massive et connue est placée au centre du hangar, et son rayonnement domine celui de toutes les autres sources.
 
 Nous considérons $N$ sources ponctuelles inconnues, de positions $z_1, dots, z_N$ et d'intensités $I_1, dots, I_N > 0$, observées par $K$ capteurs placés en $s_1, dots, s_K$. Le capteur $k$ mesure
-$ y_k = sum_(i=1)^N I_i / norm(s_k - z_i)^2 + I_c / norm(s_k - c)^2 + epsilon_k , $
-où le second terme est la contribution de la source centrale, d'intensité $I_c$ et de position $c$ connues, et $epsilon_k$ un bruit de mesure. Il s'agit d'estimer conjointement le nombre de sources $N$, leurs positions et leurs intensités à partir des mesures $y_1, dots, y_K$ : c'est un problème inverse.
+$ y_k^"brut" = sum_(i=1)^N I_i / norm(s_k - z_i)^2 + I_c / norm(s_k - c)^2 + sigma_k epsilon_k , $
+où le second terme est la contribution de la source centrale, d'intensité $I_c$ et de position $c$ connues, et $sigma_k epsilon_k$ un bruit de mesure d'écart type $sigma_k$. Il s'agit d'estimer conjointement le nombre de sources $N$, leurs positions et leurs intensités à partir de ces $K$ mesures : c'est un problème inverse.
 
 Ce problème présente des difficultés à la fois théoriques et pratiques. Sur le plan théorique, la solution est unique, mais elle peut ne pas exister et ne dépend pas continûment des mesures : le problème est mal posé. Sur le plan pratique, le problème est mal conditionné : de faibles perturbations des mesures peuvent entraîner de fortes erreurs sur les sources. Le bruit est en outre dominé par la source centrale : son signal peut être retranché puisqu'il est connu, mais pas les fluctuations qu'il induit, si bien que le rapport signal sur bruit des sources recherchées est faible.
 
@@ -73,9 +73,9 @@ $ phi(s, z) = 1 / norm(s - z)^2 . $
 Les contributions s'additionnent : une fois retirée la contribution connue de la source centrale, le capteur $k$ mesure en l'absence de bruit
 $ Phi_theta (s_k) = sum_(i=1)^N I_i thin phi(s_k, z_i) . $ <eq:modele>
 
-*Bruit.* Un capteur compte les désintégrations qu'il reçoit : son nombre de coups $n_k$ suit une loi de Poisson de moyenne $a Phi_k$, où $Phi_k$ est le signal total reçu, *source centrale comprise*, et $a$ l'exposition (temps de mesure fois rendement du détecteur). Il lit $y_k^"brut" = n_k \/ a$, de moyenne $Phi_k$ et de variance $Phi_k \/ a$. Avec des centaines de milliers de coups, cette loi est très proche d'une gaussienne :
-$ y_k^"brut" approx Phi_k + sqrt(Phi_k \/ a) thin epsilon_k , $ <eq:bruit>
-où les $epsilon_k$ sont des variables gaussiennes centrées réduites indépendantes : *le bruit croît comme la racine du signal reçu*. On retire de la mesure le signal connu de la source centrale, $y_k = y_k^"brut" - I_c thin phi(s_k, c)$, mais pas son bruit : la mesure exploitée $y_k$ ne contient que le signal des sources cherchées, avec un bruit dominé par la source centrale. L'écart type de ce bruit s'estime à partir de la seule mesure du capteur, sans connaître les sources : $sigma_k = sqrt(y_k^"brut" \/ a)$. Ce sont ces $sigma_k$ que nos méthodes utilisent. Seul le bruit de comptage est modélisé ; les autres erreurs d'un capteur réel sont discutées en ouverture.
+*Bruit.* Un capteur compte les désintégrations qu'il reçoit : son nombre de coups $n_k$ suit une loi de Poisson de moyenne $a Phi_k^"tot"$, où $Phi_k^"tot"$ est le signal total reçu, *source centrale comprise*, et $a$ l'exposition (temps de mesure fois rendement du détecteur). Il lit $y_k^"brut" = n_k \/ a$, de moyenne $Phi_k^"tot"$ et de variance $Phi_k^"tot" \/ a$. Avec des centaines de milliers de coups, cette loi est très proche d'une gaussienne :
+$ y_k^"brut" approx Phi_k^"tot" + sqrt(Phi_k^"tot" \/ a) thin epsilon_k , $ <eq:bruit>
+où les $epsilon_k$ sont des variables gaussiennes centrées réduites indépendantes : *le bruit croît comme la racine du signal reçu*. On retire de la mesure le signal connu de la source centrale, $y_k = y_k^"brut" - I_c thin phi(s_k, c)$, mais pas son bruit : la mesure exploitée $y_k$ ne contient que le signal des sources cherchées, avec un bruit dominé par la source centrale. L'écart type de ce bruit s'estime à partir de la seule mesure du capteur, sans connaître les sources : $sigma_k = sqrt(y_k^"brut" \/ a)$. Ce sont ces $sigma_k$ que nos méthodes utilisent. On règle l'exposition par le *niveau de bruit* $sigma$, bruit relatif d'un capteur du cercle quand $I_c = 50 S$ : $a = R^2 \/ (50 S sigma^2)$. Seul le bruit de comptage est modélisé ; les autres erreurs d'un capteur réel sont discutées en ouverture.
 
 *Problème inverse.* Il s'agit d'estimer $N$ et $theta$ à partir des seules mesures $y_1, dots, y_K$. Pour un nombre de sources fixé, on cherche les sources qui expliquent le mieux les mesures :
 $ hat(theta) = op("arg min")_(theta) thin sum_(k=1)^K ((y_k - Phi_theta (s_k)) / sigma_k)^2 quad "sous les contraintes" z_i in D, thin I_i >= 0 . $ <eq:probleme>
@@ -104,21 +104,21 @@ Nous présentons maintenant des méthodes qui estiment aussi le nombre de source
 
 *Idée.* Quand les capteurs sont régulièrement répartis sur un cercle, on peut décomposer les mesures en série de Fourier selon l'angle du capteur. Chaque source y laisse une suite géométrique, dont la raison donne la position et le premier terme l'intensité. Retrouver les sources revient à démêler $N$ suites géométriques mélangées, un problème algébrique classique que résout la méthode de Prony @prony1795.
 
-*Les suites géométriques.* On place le centre du cercle à l'origine du plan complexe : les capteurs sont en $s_k = R e^(i t_k)$, $t_k = 2 pi k \/ K$, et les sources en $z_i$, de module $rho_i < R$. Les coefficients de Fourier des mesures, $c_n = 1/K sum_k y_k e^(-i n t_k)$, valent
-$ c_n = sum_(i=1)^N w_i u_i^n, quad u_i = overline(z_i) / R quad ("position"), quad w_i = I_i / (R^2 - rho_i^2) quad ("intensité") . $
-Comme $abs(u_i) = rho_i \/ R < 1$, la suite d'une source s'éteint d'autant plus vite que la source est proche du centre.
+*Les suites géométriques.* On place le centre du cercle à l'origine du plan complexe : les capteurs sont en $s_k = R e^(upright(i) t_k)$, $t_k = 2 pi k \/ K$, et les sources en $z_i$, avec $abs(z_i) < R$. Les coefficients de Fourier des mesures, $c_n = 1/K sum_k y_k e^(-upright(i) n t_k)$, valent
+$ c_n = sum_(i=1)^N w_i u_i^n, quad u_i = overline(z_i) / R quad ("position"), quad w_i = I_i / (R^2 - abs(z_i)^2) quad ("intensité") . $
+Comme $abs(u_i) = abs(z_i) \/ R < 1$, la suite d'une source s'éteint d'autant plus vite que la source est proche du centre.
 
 *Algorithme.* À partir des mesures $y_1, dots, y_K$ :
 + *Coefficients.* Calculer $c_0, dots, c_(2M-1)$ par transformée de Fourier discrète, avec $M >= N$.
-+ *Nombre de sources.* Sans bruit, la matrice de Hankel $H = [c_(m+k)]_(0 <= m, k < M)$ a exactement $N$ valeurs singulières non nulles. Avec du bruit, on ne garde que celles qui dépassent ce que le bruit seul produit : on simule le bruit des capteurs (écarts types $sigma_k$), et le seuil est le quantile à 99 % de la plus grande valeur singulière de sa matrice de Hankel. Par l'inégalité de Weyl, le bruit ne crée alors une fausse source qu'une fois sur cent. Sans bruit, le seuil est $10^(-12)$ fois la plus grande valeur singulière.
-+ *Positions.* Les $u_i$ sont les racines du polynôme $p(x) = product_i (x - u_i) = x^N + sum_(k < N) a_k x^k$, dont les coefficients vérifient $c_(m+N) + sum_(k < N) a_k c_(m+k) = 0$ pour tout $m$ : on les obtient par moindres carrés, puis $z_i = R thin overline(u_i)$.
-+ *Intensités.* Les $w_i$ résolvent par moindres carrés $c_n = sum_i w_i u_i^n$, puis $I_i = w_i (R^2 - rho_i^2)$.
++ *Nombre de sources.* Sans bruit, la matrice de Hankel $H = [c_(m+ell)]_(0 <= m, ell < M)$ a exactement $N$ valeurs singulières non nulles. Avec du bruit, on ne garde que celles qui dépassent ce que le bruit seul produit : on simule le bruit des capteurs (écarts types $sigma_k$), et le seuil est le quantile à 99 % de la plus grande valeur singulière de sa matrice de Hankel. Par l'inégalité de Weyl, le bruit ne crée alors une fausse source qu'une fois sur cent. Sans bruit, le seuil est $10^(-12)$ fois la plus grande valeur singulière.
++ *Positions.* Les $u_i$ sont les racines du polynôme $p(x) = product_i (x - u_i) = x^N + sum_(ell < N) b_ell x^ell$, dont les coefficients vérifient $c_(m+N) + sum_(ell < N) b_ell c_(m+ell) = 0$ pour tout $m$ : on les obtient par moindres carrés, puis $z_i = R thin overline(u_i)$.
++ *Intensités.* Les $w_i$ résolvent par moindres carrés $c_n = sum_i w_i u_i^n$, puis $I_i = w_i (R^2 - abs(z_i)^2)$.
 
 *Coût.* Le calcul est direct, sans itération : quelques centièmes de seconde.
 
 *Limitations.*
 - *Géométrie imposée* : il faut des capteurs régulièrement répartis sur un cercle et une mesure en $1 \/ r^2$. Avec d'autres capteurs ou une physique plus réaliste, la méthode ne s'applique plus, et elle ne peut pas profiter de capteurs supplémentaires.
-- *Très sensible au bruit* : l'information sur une source décroît comme $(rho_i \/ R)^n$, alors que le bruit de la source centrale touche tous les coefficients. Une source faible, proche du centre ou d'une autre source, a une petite valeur singulière : elle passe sous le seuil et est perdue, quel que soit le réglage.
+- *Très sensible au bruit* : l'information sur une source décroît comme $(abs(z_i) \/ R)^n$, alors que le bruit de la source centrale touche tous les coefficients. Une source faible, proche du centre ou d'une autre source, a une petite valeur singulière : elle passe sous le seuil et est perdue, quel que soit le réglage.
 
 Instantanée mais fragile, la méthode de Prony peut surtout servir de point de départ à des méthodes plus précises.
 
@@ -130,14 +130,14 @@ $lambda$ est le « prix » d'une unité d'intensité : une source n'est gardée 
 
 *Algorithme.* Soit $eta(z)$ la ressemblance, divisée par $lambda$, entre le résidu et le signal d'une source placée en $z$, mesures et signal divisés par $sigma_k$ :
 $ eta(z) = 1/lambda sum_(k=1)^K r_k thin phi(s_k, z) / sigma_k , quad quad r_k = (y_k - sum_i I_i thin phi(s_k, z_i)) / sigma_k , $
-où $r_k$ est le résidu laissé par les sources déjà placées. Ajouter une petite source $epsilon$ en $z$ change le critère de $epsilon lambda (1 - eta(z))$. On part de zéro source et on répète :
+où $r_k$ est le résidu laissé par les sources déjà placées. Ajouter en $z$ une petite source d'intensité $Delta I$ change le critère de $lambda (1 - eta(z)) Delta I$. On part de zéro source et on répète :
 + *Où ajouter ?* On cherche le maximum $z^star$ de $eta$ (grille fine du domaine, puis affinage) : c'est là qu'un ajout fait le plus baisser le critère.
 + *Faut-il ajouter ?* Si $eta(z^star) <= 1$, plus aucun ajout ne fait baisser le critère : comme il est convexe, on est au minimum global, et $N$ est le nombre de sources placées.
 + *Ajouter et glisser.* Sinon, on place une source en $z^star$ et on recalcule les intensités, problème convexe à positions fixées ; puis on ajuste ensemble positions et intensités par descente de gradient, correction locale à partir d'un bon point.
 + *Nettoyer.* On supprime les sources d'intensité nulle, on fusionne celles qui se superposent, et on revient en 1.
 À la fin, on recalcule les intensités sans pénalité (débiaisage), car $lambda$ les a tirées vers le bas.
 
-*Réglages.* Nous prenons $lambda = 1","5 sqrt(K)$ : une source n'est ajoutée que si elle explique plus de signal que le bruit seul n'en produit. Nous remplaçons aussi, dans $eta$, le vecteur $phi(z) = (phi(s_k, z) \/ sigma_k)_k$ par $phi(z) \/ norm(phi(z))$, de norme 1 : sinon les positions proches des capteurs l'emportent toujours : aux coins du hangar, qui sont sur le cercle, $norm(phi(z))$ est environ 200 fois plus grand qu'au centre (64 capteurs), si bien que $eta > 1$ y est atteint au moindre résidu et que des sources parasites apparaissent aux coins.
+*Réglages.* Nous prenons $lambda = 1","5 sqrt(K)$ : une source n'est ajoutée que si elle explique plus de signal que le bruit seul n'en produit. Nous remplaçons aussi, dans $eta$, le vecteur $psi(z) = (phi(s_k, z) \/ sigma_k)_k$ par $psi(z) \/ norm(psi(z))$, de norme 1 : sinon les positions proches des capteurs l'emportent toujours : aux coins du hangar, qui sont sur le cercle, $norm(psi(z))$ est environ 200 fois plus grand qu'au centre (64 capteurs), si bien que $eta > 1$ y est atteint au moindre résidu et que des sources parasites apparaissent aux coins.
 
 *Limitations.* Le résultat dépend de $lambda$ : trop petit, des sources parasites apparaissent près des vraies, comme sans bruit où $lambda$ est presque nul (@sec:sans-bruit) ; trop grand, les sources faibles sont perdues.
 
@@ -162,16 +162,16 @@ Nous avons maintenant cinq méthodes à comparer. Il faut pour cela mesurer l'é
 
 *Idée de départ.* Pour comparer les méthodes, il faut mesurer l'écart entre la reconstruction et les vraies sources en des termes utiles à l'opérateur : le plutonium manqué et les zones nettoyées pour rien. Nous utilisons pour cela une mesure continue.
 
-*Transport optimal non équilibré.* On représente les vraies sources et la reconstruction par deux mesures discrètes, $mu = sum_(k=1)^N I_k delta_(z_k)$ et $hat(mu) = sum_(j=1)^(hat(N)) hat(I)_j delta_(hat(z)_j)$, avec éventuellement $hat(N) != N$, et l'on pose
-$ E_R (mu, hat(mu)) = min_(gamma >= 0) underbrace(sum_(k, j) gamma_(k j) abs(z_k - hat(z)_j), "déplacement") + R underbrace((sum_k I_k - sum_(k, j) gamma_(k j)), "plutonium manqué") + R underbrace((sum_j hat(I)_j - sum_(k, j) gamma_(k j)), "nettoyage inutile") $ <eq:transport>
-sous les contraintes $sum_j gamma_(k j) <= I_k$ et $sum_k gamma_(k j) <= hat(I)_j$. Le plan $gamma$ apparie l'intensité vraie et l'intensité estimée : déplacer une unité coûte la distance parcourue, la créer ou la détruire coûte $R$, si bien que deux sources ne sont appariées qu'à moins de $2R$. $E_R$ est la norme de Kantorovich–Rubinstein de $mu - hat(mu)$ @lellmann2014. Continue en position et en intensité, elle pèse chaque erreur par l'intensité concernée, et se calcule exactement par un petit programme linéaire.
+*Transport optimal non équilibré.* On représente les vraies sources et la reconstruction par deux mesures discrètes, $mu = sum_(i=1)^N I_i delta_(z_i)$ et $hat(mu) = sum_(j=1)^(hat(N)) hat(I)_j delta_(hat(z)_j)$, avec éventuellement $hat(N) != N$, et l'on pose
+$ E_tau (mu, hat(mu)) = min_(gamma >= 0) underbrace(sum_(i, j) gamma_(i j) norm(z_i - hat(z)_j), "déplacement") + tau underbrace((sum_i I_i - sum_(i, j) gamma_(i j)), "plutonium manqué") + tau underbrace((sum_j hat(I)_j - sum_(i, j) gamma_(i j)), "nettoyage inutile") $ <eq:transport>
+sous les contraintes $sum_j gamma_(i j) <= I_i$ et $sum_i gamma_(i j) <= hat(I)_j$. Le plan $gamma$ apparie l'intensité vraie et l'intensité estimée : déplacer une unité coûte la distance parcourue, la créer ou la détruire coûte $tau$, si bien que deux sources ne sont appariées qu'à moins de $2 tau$. $E_tau$ est la norme de Kantorovich–Rubinstein de $mu - hat(mu)$ @lellmann2014. Continue en position et en intensité, elle pèse chaque erreur par l'intensité concernée, et se calcule exactement par un petit programme linéaire.
 
 #figure(
   image("images/fig_lecture_score.png", width: 100%),
-  caption: [Intuition et lecture du score de transport ($R = 0","5$) sur trois reconstructions de sources dans le hangar. Score = manqué + en trop + déplacement, termes de @eq:transport normalisés.],
+  caption: [Intuition et lecture du score de transport ($tau = 0","5$) sur trois reconstructions de sources dans le hangar. Score = manqué + en trop + déplacement, termes de @eq:transport normalisés.],
 ) <fig:lecture-score>
 
-*Lecture du score.* On rapporte le score $E_R \/ (R sum_k I_k)$ : 0 pour une reconstruction parfaite, 1 si l'on n'annonce rien (@fig:lecture-score). *Au-delà de 1, la reconstruction est pire que de ne rien annoncer* : l'intensité placée à plus de $2R$ de sa vraie position est comptée deux fois, comme plutonium manqué et comme nettoyage inutile. Les trois termes de @eq:transport, normalisés de la même façon, donnent le *plutonium manqué*, l'*intensité en trop* et le *déplacement*. Les sources estimées à moins de 0,1 l'une de l'autre sont regroupées en une seule.
+*Lecture du score.* On rapporte le score $E_tau \/ (tau sum_i I_i)$ : 0 pour une reconstruction parfaite, 1 si l'on n'annonce rien (@fig:lecture-score). *Au-delà de 1, la reconstruction est pire que de ne rien annoncer* : l'intensité placée à plus de $2 tau$ de sa vraie position est comptée deux fois, comme plutonium manqué et comme nettoyage inutile. Les trois termes de @eq:transport, normalisés de la même façon, donnent le *plutonium manqué*, l'*intensité en trop* et le *déplacement*. Les sources estimées à moins de 0,1 l'une de l'autre sont regroupées en une seule.
 
 = Résultats <sec:resultats>
 // Figures : images/fig_sans_bruit, fig_cadre, fig_robustesse (python figures_resultats_comptage.py).
@@ -181,11 +181,11 @@ sous les contraintes $sum_j gamma_(k j) <= I_k$ et $sum_k gamma_(k j) <= hat(I)_
 
 #block(fill: luma(248), stroke: 0.4pt + luma(200), inset: 10pt, radius: 4pt, width: 100%)[
   *Protocole commun.*
-  - *Deux cas.* « 2 sources » : la source centrale et une source cherchée d'intensité $I = S$, avec $I_c = 100 S$. « 5 sources » : la source centrale et quatre sources cherchées, d'intensités tirées au hasard de somme $S$, avec $I_c = 25 S$. Dans les deux cas, la source centrale est 100 fois plus intense qu'une source cherchée moyenne. Elle est connue et retirée des mesures, et n'agit que par son bruit : le score ne porte que sur les sources cherchées.
+  - *Deux cas.* « 2 sources » : la source centrale et une source cherchée ($N = 1$) d'intensité $I_1 = S$, avec $I_c = 100 S$. « 5 sources » : la source centrale et quatre sources cherchées ($N = 4$), d'intensités tirées au hasard de somme $S$, avec $I_c = 25 S$. Dans les deux cas, la source centrale est 100 fois plus intense qu'une source cherchée moyenne. Elle est connue et retirée des mesures, et n'agit que par son bruit : le score ne porte que sur les sources cherchées.
   - *Cadre du projet.* Bruit de comptage de niveau $sigma = 1","6 dot 10^(-3)$ (@eq:bruit). Les positions des sources cherchées sont tirées au hasard dans le hangar.
   - *100 tirages par cas*, identiques pour toutes les méthodes. Les figures donnent les intervalles de confiance à 95 %.
   - La descente et Gauss–Newton reçoivent le vrai nombre de sources ; ML + BIC, le Frank–Wolfe et Prony l'estiment. Prony n'utilise que les capteurs du cercle.
-  - Les reconstructions sont évaluées par le score de transport (@sec:mesure, $R = 0","5$) : 0 pour une reconstruction parfaite, 1 si l'on n'annonce rien.
+  - Les reconstructions sont évaluées par le score de transport (@sec:mesure, $tau = 0","5$) : 0 pour une reconstruction parfaite, 1 si l'on n'annonce rien.
   - Calculs sur un processeur Intel Core i5-10210U (4 cœurs).
 ]
 
@@ -202,10 +202,10 @@ On retire d'abord le bruit, pour voir ce que chaque méthode peut faire dans le 
 
 #figure(
   image("images/fig_sans_bruit.png", width: 100%),
-  caption: [Sans bruit : score de transport moyen ($R = 0","5$ ; 0 : parfait, 1 : rien annoncé), 100 tirages, intervalle de confiance à 95 %. (a) 2 sources, (b) 5 sources. Plein : cercle seul ; hachuré : cercle + grille. Prony n'utilise que le cercle.],
+  caption: [Sans bruit : score de transport moyen ($tau = 0","5$ ; 0 : parfait, 1 : rien annoncé), 100 tirages, intervalle de confiance à 95 %. (a) 2 sources, (b) 5 sources. Plein : cercle seul ; hachuré : cercle + grille. Prony n'utilise que le cercle.],
 ) <fig:sans-bruit>
 
-*La descente échoue par conditionnement.* Une source faible, ou proche d'une autre, rend le critère presque plat dans sa direction : le conditionnement $kappa$ de $J^top J$, où $J$ est la jacobienne du modèle, vaut 70 pour une source cherchée mais $8 dot 10^6$ pour quatre. La descente zigzague alors pendant de l'ordre de $kappa$ itérations et atteint son plafond de 20 000 itérations dans tous les tirages à cinq sources (score 1,04). Gauss–Newton, dont le pas $-(J^top J)^(-1) J^top r$ ne dépend pas de $kappa$, est exact à deux sources là où la descente garde un score de 0,06 : c'est bien le conditionnement qui la fait échouer. Moins précise et cent fois plus lente que Gauss–Newton, nous l'écartons pour la suite du projet.
+*La descente échoue par conditionnement.* Une source faible, ou proche d'une autre, rend le critère presque plat dans sa direction : le conditionnement $kappa$ de $J^top J$, où $J$ est la jacobienne du modèle, vaut 70 pour une source cherchée mais $8 dot 10^6$ pour quatre. La descente zigzague alors pendant de l'ordre de $kappa$ itérations et atteint son plafond de 20 000 itérations dans tous les tirages à cinq sources (score 1,04). Gauss–Newton, dont le pas $-(J^top J)^(-1) nabla L$ ne dépend pas de $kappa$, est exact à deux sources là où la descente garde un score de 0,06 : c'est bien le conditionnement qui la fait échouer. Moins précise et cent fois plus lente que Gauss–Newton, nous l'écartons pour la suite du projet.
 
 *Avec la grille, la descente et Gauss–Newton restent bloqués dans des minima locaux*, à quelques dizaines de centimètres de leur point de départ. Partie loin de la vraie source, la source estimée prédit un fort signal sur les capteurs de la grille voisins, qui ne mesurent presque rien : son intensité tombe presque à zéro et le critère devient plat en position.
 
@@ -303,17 +303,17 @@ Jusqu'ici, chaque source est un point. Sur le terrain, le plutonium se présente
 == Modéliser une tache
 
 Une tache est une densité d'intensité $f >= 0$ dans le hangar : chaque élément de surface $dif A(z)$ rayonne comme une source ponctuelle d'intensité $f(z) dif A(z)$. Le modèle @eq:modele devient
-$ Phi(s) = integral f(z) / norm(s - z)^2 dif A(z), quad M = integral f dif A , $
-où $M$ est l'intensité totale de la tache. Pour une tache radiale de centre $a$ et de rayon $rho$, c'est-à-dire $f(z) = h(abs(z - a))$, on découpe la tache en anneaux concentriques. Un anneau de rayon $r$ et d'intensité $m$ produit exactement le signal $m \/ (norm(s - a)^2 - r^2)$ : son rayon n'intervient que par son carré. On pose donc $q = abs(z - a)^2$. Le signal de la tache est la somme de ceux de ses anneaux, et il ne dépend du profil $h$ qu'à travers la loi de $q$. Comme $q < norm(s - a)^2$, on développe $1 \/ (norm(s - a)^2 - q)$ en série géométrique :
-$ Phi(s) = M / norm(s - a)^2 + (M ⟨q⟩) / norm(s - a)^4 + dots, quad ⟨q⟩ = 1/M integral abs(z - a)^2 f(z) dif A(z) . $
-Le premier terme est celui d'une source ponctuelle en $a$ ; les suivants sont des corrections qui font intervenir les moments du profil. Les profils usuels (disque uniforme, anneau, profil en cloche) donnent des formes fermées. La famille *Bêta*, $h(s) prop (1 - s^2 \/ rho^2)^beta$, les contient tous : $beta = 0$ est le disque uniforme, $beta -> -1$ l'anneau, et $beta$ grand un profil proche d'une gaussienne. C'est le modèle de travail que nous retenons.
+$ Phi(s) = integral f(z) / norm(s - z)^2 dif A(z), quad I_0 = integral f dif A , $
+où $I_0$ est l'intensité totale de la tache. Pour une tache radiale de centre $z_0$ et de rayon $rho$, c'est-à-dire $f(z) = h(norm(z - z_0))$, on découpe la tache en anneaux concentriques. Un anneau de rayon $r$ et d'intensité $I_r$ produit exactement le signal $I_r \/ (norm(s - z_0)^2 - r^2)$ : son rayon n'intervient que par son carré. On pose donc $q = norm(z - z_0)^2$. Le signal de la tache est la somme de ceux de ses anneaux, et il ne dépend du profil $h$ qu'à travers la loi de $q$. Comme $q < norm(s - z_0)^2$, on développe $1 \/ (norm(s - z_0)^2 - q)$ en série géométrique :
+$ Phi(s) = I_0 / norm(s - z_0)^2 + (I_0 ⟨q⟩) / norm(s - z_0)^4 + dots, quad ⟨q⟩ = 1/I_0 integral norm(z - z_0)^2 f(z) dif A(z) . $
+Le premier terme est celui d'une source ponctuelle en $z_0$ ; les suivants sont des corrections qui font intervenir les moments du profil. Les profils usuels (disque uniforme, anneau, profil en cloche) donnent des formes fermées. La famille *Bêta*, $h(r) prop (1 - r^2 \/ rho^2)^beta$, les contient tous : $beta = 0$ est le disque uniforme, $beta -> -1$ l'anneau, et $beta$ grand un profil proche d'une gaussienne. C'est le modèle de travail que nous retenons.
 
 == Un disque n'est pas un point, mais presque
 
 L'intuition « une tache ronde rayonne comme un point en son centre » viendrait de la propriété de la moyenne des fonctions harmoniques. Elle est fausse ici : le noyau $1 \/ r^2$ n'est pas harmonique, c'est le noyau de Poisson du cercle des capteurs qui l'est. Deux résultats exacts la remplacent (@fig:surf-equivalence).
 
-- *Un anneau est exactement un point.* Un anneau uniforme de centre $a$, de rayon $rho$ et d'intensité $M$ produit, sur le cercle des capteurs, exactement le signal d'une source ponctuelle d'intensité $lambda M$ placée en $lambda a$, avec $lambda > 1$ racine d'une équation du second degré. Le point équivalent est donc un peu plus loin du milieu du hangar que le centre de l'anneau.
-- *Un disque est un petit segment de points.* Un disque est une superposition d'anneaux concentriques ; chacun équivaut à un point de la demi-droite qui part du milieu du hangar et passe par $a$. Le disque équivaut donc à une ligne de sources ponctuelles sur un court segment, qui part de $a$ vers les capteurs.
+- *Un anneau est exactement un point.* Un anneau uniforme de centre $z_0$, de rayon $rho$ et d'intensité $I_0$ produit, sur le cercle des capteurs, exactement le signal d'une source ponctuelle d'intensité $alpha I_0$ placée en $c + alpha (z_0 - c)$, avec $alpha > 1$ racine d'une équation du second degré. Le point équivalent est donc un peu plus loin du milieu du hangar que le centre de l'anneau.
+- *Un disque est un petit segment de points.* Un disque est une superposition d'anneaux concentriques ; chacun équivaut à un point de la demi-droite qui part du milieu du hangar et passe par $z_0$. Le disque équivaut donc à une ligne de sources ponctuelles sur un court segment, qui part de $z_0$ vers les capteurs.
 
 #figure(
   image("images/fig_surf_equivalence.png", width: 100%),
@@ -329,10 +329,10 @@ Plusieurs cas échappent à ce résultat. Les *anneaux* ne sont pas identifiable
 == Ce que voient vraiment les capteurs
 
 L'identifiabilité exacte ne dit rien de la précision. Le développement ci-dessus montre que la correction d'ordre $rho^2$ se confond avec un léger déplacement et une légère amplification du terme ponctuel. *Au premier ordre, une tache est vue comme une source ponctuelle apparente*
-$ a_"app" = (1 + kappa) a, quad M_"app" = (1 + kappa) M, quad kappa = ⟨q⟩ / (R^2 - abs(a)^2) , $
-où $R$ est le rayon du cercle des capteurs. Ce point est décalé vers les capteurs et un peu plus intense. Le rayon et le profil n'apparaissent qu'à l'ordre $rho^4$. Pour une tache uniforme de rayon 1 m à 5 m du milieu du hangar, $kappa = 0","005$ : le point apparent est décalé de 2,5 cm, et de 10 cm pour un rayon de 2 m.
+$ z_"app" = c + (1 + xi) (z_0 - c), quad I_"app" = (1 + xi) I_0, quad xi = ⟨q⟩ / (R^2 - norm(z_0 - c)^2) , $
+où $c$ est le centre et $R$ le rayon du cercle des capteurs. Ce point est décalé vers les capteurs et un peu plus intense. Le rayon et le profil n'apparaissent qu'à l'ordre $rho^4$. Pour une tache uniforme de rayon 1 m à 5 m du milieu du hangar, $xi = 0","005$ : le point apparent est décalé de 2,5 cm, et de 10 cm pour un rayon de 2 m.
 
-Dans le cadre du projet, cette correction d'ordre $rho^4$ reste invisible (@fig:surf-cadre a). Le gain de $chi^2$ qu'apporterait le rayon, c'est-à-dire l'écart entre la tache et sa meilleure source ponctuelle en unités de bruit, ne dépasse pas 0,16, pour la tache la plus favorable (intensité $S$, rayon 2 m, à 8 m du milieu du hangar, près du mur du fond). Il faudrait au moins $log K approx 4$ pour que le BIC retienne un paramètre de plus. Le rayon n'est donc pas mesurable depuis le cercle, et la tache compte pour *trois paramètres*, comme une source ponctuelle. Côté stabilité, le problème reste bien posé au sens de Tikhonov sur un ensemble compact de taches, mais l'erreur sur le rayon se dégrade comme $epsilon^(1\/4)$ pour un bruit $epsilon$, contre $epsilon$ pour la position.
+Dans le cadre du projet, cette correction d'ordre $rho^4$ reste invisible (@fig:surf-cadre a). Le gain de $chi^2$ qu'apporterait le rayon, c'est-à-dire l'écart entre la tache et sa meilleure source ponctuelle en unités de bruit, ne dépasse pas 0,16, pour la tache la plus favorable (intensité $S$, rayon 2 m, à 8 m du milieu du hangar, près du mur du fond). Il faudrait au moins $log K approx 4$ pour que le BIC retienne un paramètre de plus. Le rayon n'est donc pas mesurable depuis le cercle, et la tache compte pour *trois paramètres*, comme une source ponctuelle. Côté stabilité, le problème reste bien posé au sens de Tikhonov sur un ensemble compact de taches, mais l'erreur sur le rayon se dégrade comme $sigma^(1\/4)$ pour un niveau de bruit $sigma$, contre $sigma$ pour la position.
 
 #figure(
   image("images/fig_surf_cadre.png", width: 100%),
