@@ -181,7 +181,7 @@ sous les contraintes $sum_j gamma_(i j) <= I_i$ et $sum_i gamma_(i j) <= hat(I)_
 *Lecture du score.* On rapporte le score $E_tau \/ (tau sum_i I_i)$ : 0 pour une reconstruction parfaite, 1 si l'on n'annonce rien (@fig:lecture-score). *Au-delà de 1, la reconstruction est pire que de ne rien annoncer* : l'intensité placée à plus de $2 tau$ de sa vraie position est comptée deux fois, comme plutonium manqué et comme nettoyage inutile. Les trois termes de @eq:transport, normalisés de la même façon, donnent le *plutonium manqué*, l'*intensité en trop* et le *déplacement*. Les sources estimées à moins de 0,1 l'une de l'autre sont regroupées en une seule.
 
 = Résultats <sec:resultats>
-// Figures : images/fig_sans_bruit, fig_cadre, fig_robustesse (python figures_resultats_comptage.py).
+// Figures : images/fig_sans_bruit, fig_cadre (python figures_resultats_comptage.py).
 // Sources : resultats/sources/une_source_comptage.jsonl (I_c = 100 S), deux_sources_bruit.jsonl,
 // quatre_sources_comptage.jsonl (I_c = 25 S) ; calculs : resultats/calculs_poisson.sh et
 // resultats/calculs_resultats_comptage.sh.
@@ -238,30 +238,9 @@ On retire d'abord le bruit, pour voir ce que chaque méthode peut faire dans le 
 
 *Avec la grille, ML + BIC est quasi parfait* (@fig:cadre b, d). Il trouve le bon nombre de sources dans 96 % des tirages et place l'intensité à quelques millièmes près. Le BLASSO est un peu moins précis : il trouve le bon nombre de sources dans 74 % des tirages et annonce sinon de petites sources parasites, qui pèsent peu dans le score. La descente et Gauss–Newton restent bloqués dans des minima locaux, comme sans bruit.
 
-== Robustesse : bruit et source centrale <sec:robustesse>
-
-#block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
-  *À retenir.*
-  + *Avec la grille, ML + BIC et le BLASSO résistent à tout le balayage* : même avec une mesure cent fois plus courte, ML + BIC reste sous 0,015 à cinq sources.
-  + *Sur le cercle, le bruit et la source centrale dégradent toutes les méthodes de la même façon.* À cinq sources, ni une mesure cent fois plus longue ni l'absence de source centrale ne suffisent : ML + BIC reste entre 0,37 et 0,50.
-]
-
-On fait varier, autour du cadre du projet, le niveau de bruit, de $sigma = 1","6 dot 10^(-4)$ (mesure cent fois plus longue) à $1","6 dot 10^(-2)$ (mesure cent fois plus courte), puis l'intensité de la source centrale, de 0 à 1000 fois une source cherchée moyenne à deux sources, et jusqu'à 4000 fois à cinq sources (@fig:robustesse). On ne compare que les trois méthodes qui estiment le nombre de sources.
-
-#figure(
-  image("images/fig_robustesse.png", width: 100%),
-  caption: [Robustesse : score de transport moyen, 100 tirages par point, intervalle de confiance à 95 %. (a, b) Selon le niveau de bruit $sigma$, à source centrale fixée. (c, d) Selon l'intensité de la source centrale, rapportée à une source cherchée moyenne, à $sigma = 1","6 dot 10^(-3)$. Traits pleins : cercle seul ; pointillés : cercle + grille ; trait mixte : cadre du projet.],
-) <fig:robustesse>
-
-*Le bruit et la source centrale agissent de la même façon.* Le bruit d'un capteur est dominé par la source centrale et croît comme $sigma sqrt(I_c)$ : multiplier la source centrale par dix revient à multiplier $sigma$ par environ 3. Les courbes le confirment : à deux sources sur le cercle, le score vaut 0,42 avec une source centrale dix fois plus forte, comme avec $sigma$ multiplié par 3.
-
-*À deux sources, le cercle tient jusqu'à une mesure trois fois plus courte* (score 0,42 à $sigma = 5 dot 10^(-3)$). Avec une mesure cent fois plus courte, toutes les méthodes dépassent 1, sauf le BLASSO (0,85) : sa pénalité l'empêche d'annoncer une source trop faible, et il manque la moitié du plutonium, sans rien annoncer en trop.
-
-*À cinq sources, le cercle reste insuffisant dans tous les cas.* Même avec une mesure cent fois plus longue, ML + BIC n'atteint que 0,37, et 0,50 sans source centrale. Le BLASSO et Prony font nettement moins bien. Avec la grille, au contraire, ML + BIC reste sous 0,015 et le BLASSO sous 0,05 sur tout le balayage.
-
 == Synthèse <sec:synthese>
 
-Le @tab:synthese rassemble les scores des sections 4.2 et 4.3 et le temps de calcul de chaque méthode.
+Le @tab:synthese rassemble les scores obtenus dans le cadre du projet (@sec:cadre-resultats) et le temps de calcul de chaque méthode.
 
 #[
 #set text(size: 9pt)
@@ -293,7 +272,7 @@ Le @tab:synthese rassemble les scores des sections 4.2 et 4.3 et le temps de cal
 - *Il part d'un bon point.* Chaque nouvelle source est placée là où le résidu ressemble le plus à une source, avant d'être ajustée : on évite les minima locaux où s'arrête la descente.
 Son temps de calcul, de l'ordre de la seconde, est négligeable devant la durée d'une campagne de mesures.
 
-*Le facteur limitant est la disposition des capteurs, pas la méthode.* Avec le cercle seul, on localise bien une source à côté de la source centrale, mais pas quatre : toutes les méthodes y font alors presque aussi mal, ou pire, que de ne rien annoncer, et ni une mesure plus longue ni une source centrale plus faible n'y changent beaucoup. Des capteurs dans le hangar changent complètement le résultat.
+*Le facteur limitant est la disposition des capteurs, pas la méthode.* Avec le cercle seul, on localise bien une source à côté de la source centrale, mais pas quatre : toutes les méthodes y font alors presque aussi mal, ou pire, que de ne rien annoncer. Des capteurs dans le hangar changent complètement le résultat.
 
 *Les sources faibles comptent peu dans le score*, puisqu'il est pondéré par l'intensité. C'est voulu pour un inventaire de plutonium : l'échec à éviter est de ne voir que la source centrale, pas de manquer une source minuscule.
 
