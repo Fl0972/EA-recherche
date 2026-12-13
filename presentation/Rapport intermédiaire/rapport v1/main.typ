@@ -39,7 +39,7 @@ Retrouver des sources à partir de mesures faites à distance est un problème c
 
 *Le démantèlement de Fukushima Daiichi.* Il faut y localiser des débris de combustible qui émettent des neutrons. Sugaya et al. @sugaya2017 simulent le trajet des neutrons à travers un mur de béton pour calculer la réponse des détecteurs, mais supposent connue la position des sources et n'en cherchent que l'intensité. Dumazert et al. @dumazert2020 déplacent un petit détecteur sous l'eau, juste au-dessus des débris, et retrouvent l'activité de cases de 5 cm, d'autant plus finement que le comptage est long ; leur détecteur passe tout près de sources de même intensité. Dans ces deux travaux, les positions possibles sont fixées à l'avance et le problème est linéaire ; nous cherchons au contraire les positions elles-mêmes, et leur nombre.
 
-*Les approches par sources ponctuelles.* Avec peu de sources, on cherche directement leurs positions et leurs intensités. Hellfeld et al. @hellfeld2019 ajoutent les sources une à une, tant que chacune explique nettement mieux les mesures : c'est le principe de ML + BIC. Mais leur détecteur se déplace et peut s'approcher des sources, alors que nos capteurs sont fixes et que la source centrale bruite toutes les mesures.
+*Les approches par sources ponctuelles.* Hellfeld et al. @hellfeld2019 ajoutent les sources une à une, tant que chacune explique nettement mieux les mesures : c'est le principe de ML + BIC. Mais leur détecteur se déplace et peut s'approcher des sources, alors que nos capteurs sont fixes et que la source centrale bruite toutes les mesures.
 
 == Lire les sources dans les mesures : la méthode de Prony
 
