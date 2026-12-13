@@ -89,7 +89,7 @@ avec le signal prédit au capteur $s_k$ :
   ],
 )
 
-== Noter une reconstruction a changer image 
+== Noter une reconstruction a mieux faire 
 
 #align(center, image("images/fig_s_score.png", height: 66%))
 #message[*Score de transport* (sans unité) : la quantité de plutonium mal placée, rapportée au total. \ 0 = parfait #h(1em) · #h(1em) 1 = ne rien annoncer #h(1em) · #h(1em) au-dessus de 1 = pire que rien]
@@ -139,7 +139,7 @@ avec le signal prédit au capteur $s_k$ :
   [
     #set text(size: 18pt)
     *Idée* : chercher une distribution de plutonium $mu$. Le problème devient *convexe*, $N$ en découle.
-    #cle[$ min_(mu >= 0) thin 1/2 chi^2 (mu) + lambda sum_i I_i , quad mu = sum_i I_i thin delta_(z_i) $]
+    #cle[$ min_(mu >= 0) thin 1/2 chi^2 (mu) + lambda sum_i I_i $]
     *Où ajouter une source ?* Là où elle ressemble le plus au résidu :
     // Dans le code, le signal d'une source est en plus normalisé (rapport, section BLASSO).
     #cle[$ eta(z) = 1/lambda sum_(k=1)^K r_k / sigma_k 1 / norm(s_k - z)^2 , quad r_k = (y_k - Phi_mu (s_k)) / sigma_k $]
@@ -220,4 +220,51 @@ avec le signal prédit au capteur $s_k$ :
     #v(0.5em)
     #cle[Le facteur limitant est la *disposition des capteurs*, pas la méthode.]
   ],
+
+
+
 )
+  = conclusion
+
+// ---- Diapositives de secours, après la conclusion ----
+#show: appendix
+
+= Annexes
+
+== Garanties du BLASSO (Frank–Wolfe)
+
+// Garantie 2 : reprise de main_ouverture_courte.typ (Duval et Peyré 2015).
+// Pourcentages : python verif_garantie_blasso.py.
+#set text(size: 18pt)
+*1. L'algorithme trouve le minimum global.* Le critère est convexe : si $eta(z) <= 1$ partout, aucun ajout ne peut le faire baisser.
+
+*2. Ce minimum redonne les vraies sources* (Duval et Peyré, 2015), si le bruit et $lambda$ sont assez petits et si :
+#cle[
+  - *les capteurs voient tout* : les signaux $phi(z_i)$ des sources et leurs dérivées $partial_x phi(z_i), partial_y phi(z_i)$ sont $3N$ vecteurs indépendants (il faut #box[$K >= 3N$]) ;
+  - *aucune fausse source n'est tentante* : $eta_V (z) < 1$ hors des sources. $eta_V$ est la limite idéale de $eta$, sans bruit et avec $lambda -> 0$ : elle vaut 1 en chaque source, avec un gradient nul.
+]
+Alors $hat(N) = N$, et l'erreur sur les positions et les intensités est de l'ordre du bruit.
+
+#grid(columns: (1fr, 1.1fr), gutter: 1.5em, align: horizon,
+  align(center, table(
+    columns: 3, align: (left, center, center), stroke: none, inset: 6pt,
+    table.hline(),
+    [*$eta_V < 1$ vérifiée*], [Cercle], [\+ grille],
+    table.hline(stroke: 0.5pt),
+    [2 sources ($N = 1$)], [100 %], [100 %],
+    [5 sources ($N = 4$)], [*6 %*], [*72 %*],
+    table.hline(),
+  )),
+  [À 5 sources, la garantie tombe presque toujours sur le cercle : le BLASSO y échoue (score 1,26), et réussit avec la grille (0,007).],
+)
+
+== D'où vient le $log K$ de ML + BIC ?
+
+#set text(size: 18pt)
+*Choisir $N$* : prendre le $N$ qui rend les mesures les plus probables, toutes configurations confondues.
+#cle[$ p(y | N) = integral p(y | theta) thin pi(theta) thin dif theta , quad quad p(y | theta) prop e^(-chi^2 (theta) \/ 2) $]
+*Laplace* : près du minimum $hat(theta)_N$, $chi^2$ est une parabole de courbure $H$ ; l'intégrale est gaussienne.
+#cle[$ p(y | N) prop e^(-chi^2 (hat(theta)_N) \/ 2) thin abs(H)^(-1\/2) , quad quad H = sum_(k=1)^K g_k g_k^top , quad g_k = (nabla_theta Phi_theta (s_k)) / sigma_k $]
+*Le $K$ apparaît ici* : $H$ a *un terme par capteur*, donc $H approx K thin overline(H)$, de taille $3N times 3N$ : #box[$abs(H) approx K^(3N) abs(overline(H))$].
+#cle[$ -2 log p(y | N) approx chi^2 (hat(theta)_N) + 3N log K + "termes indépendants de" K $]
+*Lecture* : une source a 3 paramètres $(x, y, I)$, chacun coûte $log K$. Elle n'est gardée que si elle fait baisser $chi^2$ d'au moins $3 log K$ : *12,5* avec le cercle ($K = 64$), *19* avec la grille ($K = 576$).
