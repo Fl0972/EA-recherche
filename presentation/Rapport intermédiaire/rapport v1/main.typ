@@ -245,6 +245,7 @@ Le @tab:synthese rassemble les scores obtenus dans le cadre du projet (@sec:cadr
 #[
 #set text(size: 9pt)
 #figure(
+  placement: none, // reste dans la synthèse, après la phrase qui l'annonce
   table(
     columns: (auto, 1fr, 1fr, 1fr, 1fr, auto),
     align: (left, center, center, center, center, center),
