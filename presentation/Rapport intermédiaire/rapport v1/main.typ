@@ -19,15 +19,7 @@
 
 = Introduction
 
-La localisation de sources radioactives à partir de mesures à distance est un problème aux applications très concrètes : en médecine, elle permet par exemple de détecter des cancers à partir de traceurs radioactifs ; dans le nucléaire, elle sert à l'assainissement et au démantèlement des installations. C'est le cas de ce projet, proposé par un industriel du nucléaire : localiser des sources de plutonium dans un hangar. Une contrainte particulière rend ce problème unique : une source massive d'intensité connue est placée au centre du hangar, et son rayonnement domine celui de toutes les autres sources (@fig:probleme).
-
-// Figures 1 à 3 et vignettes des méthodes : copies de presentation/diaporama/images/
-// (figures_soutenance.py et figures_methodes.py).
-#figure(
-  placement: none,
-  image("images/fig_s_probleme.png", width: 42%),
-  caption: [Le problème. Le hangar (10 m × 20 m) est entouré d'un cercle de capteurs. Une source centrale connue et très intense (étoile) domine le signal des sources faibles cherchées (cercles verts).],
-) <fig:probleme>
+La localisation de sources radioactives à partir de mesures à distance est un problème aux applications très concrètes : en médecine, elle permet par exemple de détecter des cancers à partir de traceurs radioactifs ; dans le nucléaire, elle sert à l'assainissement et au démantèlement des installations. C'est le cas de ce projet, proposé par un industriel du nucléaire : localiser des sources de plutonium dans un hangar. Une contrainte particulière rend ce problème unique : une source massive d'intensité connue est placée au centre du hangar, et son rayonnement domine celui de toutes les autres sources.
 
 Nous considérons $N$ sources ponctuelles inconnues, de positions $z_1, dots, z_N$ et d'intensités $I_1, dots, I_N > 0$, observées par $K$ capteurs placés en $s_1, dots, s_K$. Le capteur $k$ mesure
 $ y_k^"brut" = sum_(i=1)^N I_i / norm(s_k - z_i)^2 + I_c / norm(s_k - c)^2 + sigma_k epsilon_k , $
@@ -81,13 +73,7 @@ Cette difficulté existe aussi en astronomie, quand on cherche une planète peu 
 
 == Cadre <sec:cadre>
 
-*Dispositif.* Le hangar est modélisé par le domaine plan $D = [0, 10] times [0, 20]$. Il contient un nombre inconnu $N$ de sources ponctuelles de plutonium ; la source $i$ est caractérisée par sa position $z_i in D$ et son intensité $I_i > 0$, et on regroupe ces $3N$ inconnues dans $theta = (z_1, I_1, dots, z_N, I_N)$. Une source supplémentaire, connue et très intense, occupe le centre $c = (5, 10)$ du hangar : dans le cadre du projet, elle est 100 fois plus intense qu'une source recherchée moyenne, $I_c = 100 S \/ N$, où $S = 100$ est l'intensité totale des sources recherchées. Les mesures sont fournies par $K = 64$ capteurs $s_1, dots, s_K$ régulièrement répartis sur le cercle de centre $c$ et de rayon $R = sqrt(125) approx 11","2$, qui passe par les coins de $D$. Nous étudions aussi une seconde disposition, où ce cercle est complété par une grille de capteurs à l'intérieur du hangar (576 capteurs au total). La @fig:dispositif montre ces deux dispositions et les deux cas étudiés en @sec:resultats.
-
-#figure(
-  placement: none,
-  image("images/fig_s_cadre.png", width: 100%),
-  caption: [Les deux cas étudiés et les deux dispositions de capteurs. (a) 2 sources : une source cherchée d'intensité $S = 100$ et la source centrale, 100 fois plus intense. (b) 5 sources : quatre sources cherchées, d'intensités indiquées et de somme $S$, et la source centrale, 100 fois plus intense que leur moyenne. (c) Le cercle de 64 capteurs complété par une grille de 512 capteurs dans le hangar.],
-) <fig:dispositif>
+*Dispositif.* Le hangar est modélisé par le domaine plan $D = [0, 10] times [0, 20]$. Il contient un nombre inconnu $N$ de sources ponctuelles de plutonium ; la source $i$ est caractérisée par sa position $z_i in D$ et son intensité $I_i > 0$, et on regroupe ces $3N$ inconnues dans $theta = (z_1, I_1, dots, z_N, I_N)$. Une source supplémentaire, connue et très intense, occupe le centre $c = (5, 10)$ du hangar : dans le cadre du projet, elle est 100 fois plus intense qu'une source recherchée moyenne, $I_c = 100 S \/ N$, où $S = 100$ est l'intensité totale des sources recherchées. Les mesures sont fournies par $K = 64$ capteurs $s_1, dots, s_K$ régulièrement répartis sur le cercle de centre $c$ et de rayon $R = sqrt(125) approx 11","2$, qui passe par les coins de $D$. Nous étudions aussi une seconde disposition, où ce cercle est complété par une grille de capteurs à l'intérieur du hangar (576 capteurs au total).
 
 *Modèle de mesure.* Le signal reçu d'une source décroît comme l'inverse du carré de la distance : une source d'intensité unité placée en $z$ produit au point $s$ le signal
 $ phi(s, z) = 1 / norm(s - z)^2 . $
@@ -104,6 +90,7 @@ Chaque écart est divisé par $sigma_k$ : il est compté en nombre d'écarts typ
 
 Trois difficultés distinguent ce problème d'un simple ajustement de courbe. Le nombre de sources est inconnu, et le critère @eq:probleme décroît toujours quand on en ajoute : il faut un critère supplémentaire pour le choisir. Le modèle @eq:modele est non linéaire en les positions, si bien que le critère a en général plusieurs minima locaux. Enfin, le signal en $1 \/ r^2$ varie lentement vu du cercle : deux sources proches produisent des mesures presque identiques, et le bruit empêche vite de les séparer (@fig:difficile).
 
+// Copie de presentation/diaporama/images/fig_s_difficile.png (figures_soutenance.py).
 #figure(
   image("images/fig_s_difficile.png", width: 90%),
   caption: [Pourquoi le problème est difficile. Signal reçu par les capteurs du cercle, source centrale retirée, pour une source d'intensité 25 et pour deux sources d'intensité 12,5 distantes de 1,4 m. Les deux courbes se superposent, et leur différence reste dans la bande du bruit de la source centrale ($plus.minus$ 1 écart type, $I_c = 25 S$).],
@@ -142,21 +129,9 @@ Comme $abs(u_i) = abs(z_i) \/ R < 1$, la suite d'une source s'éteint d'autant p
 
 *Coût.* Le calcul est direct, sans itération : quelques centièmes de seconde.
 
-// Vignette à droite du texte de la méthode
-#grid(columns: (1fr, 40%), column-gutter: 1.2em,
-  [
 *Limitations.*
 - *Géométrie imposée* : il faut des capteurs régulièrement répartis sur un cercle et une mesure en $1 \/ r^2$. Avec d'autres capteurs ou une physique plus réaliste, la méthode ne s'applique plus, et elle ne peut pas profiter de capteurs supplémentaires.
 - *Très sensible au bruit* : l'information sur une source décroît comme $(abs(z_i) \/ R)^n$, alors que le bruit de la source centrale touche tous les coefficients. Une source faible, proche du centre ou d'une autre source, a une petite valeur singulière : elle passe sous le seuil et est perdue, quel que soit le réglage.
-
-Sur le cas test de la @fig:m-prony, la source faible passe ainsi sous le seuil, et une seule source est annoncée.
-  ],
-  [#figure(
-  placement: none,
-  image("images/fig_m_prony.png", width: 100%),
-  caption: [Prony sur un cas test : deux sources cherchées d'intensités 10 et 90, distantes de 2,7 m, 64 capteurs sur le cercle, cadre du projet ($I_c = 100 S$, $sigma = 1","6 dot 10^(-3)$). En haut : vraies sources (cercles) et sources estimées (croix). En bas : valeurs singulières de la matrice de Hankel ; seule la première dépasse le seuil fixé par le bruit (score 1,14).],
-) <fig:m-prony>],
-)
 
 Instantanée mais fragile, la méthode de Prony peut surtout servir de point de départ à des méthodes plus précises.
 
@@ -175,21 +150,9 @@ où $r_k$ est le résidu laissé par les sources déjà placées. Ajouter en $z$
 + *Nettoyer.* On supprime les sources d'intensité nulle, on fusionne celles qui se superposent, et on revient en 1.
 À la fin, on recalcule les intensités sans pénalité (débiaisage), car $lambda$ les a tirées vers le bas.
 
-// Vignette à droite du texte de la méthode
-#grid(columns: (1fr, 40%), column-gutter: 1.2em,
-  [
 *Réglages.* Nous prenons $lambda = 1","5 sqrt(K)$ : une source n'est ajoutée que si elle explique plus de signal que le bruit seul n'en produit. Nous remplaçons aussi, dans $eta$, le vecteur $psi(z) = (phi(s_k, z) \/ sigma_k)_k$ par $psi(z) \/ norm(psi(z))$, de norme 1 : sinon les positions proches des capteurs l'emportent toujours : aux coins du hangar, qui sont sur le cercle, $norm(psi(z))$ est environ 200 fois plus grand qu'au centre (64 capteurs), si bien que $eta > 1$ y est atteint au moindre résidu et que des sources parasites apparaissent aux coins.
 
 *Limitations.* Le résultat dépend de $lambda$ : trop petit, des sources parasites apparaissent près des vraies, comme sans bruit où $lambda$ est presque nul (@sec:sans-bruit) ; trop grand, les sources faibles sont perdues.
-
-Sur le même cas test (@fig:m-blasso), le BLASSO n'annonce qu'une source, qui absorbe la source faible.
-  ],
-  [#figure(
-  placement: none,
-  image("images/fig_m_blasso.png", width: 100%),
-  caption: [BLASSO sur le cas test de la @fig:m-prony. Carte de $eta(z)$ à la première itération : son maximum (10 > 1, croix blanche) donne l'emplacement de la première source. Une seule source est annoncée (score 1,14).],
-) <fig:m-blasso>],
-)
 
 == ML + BIC
 
@@ -201,21 +164,9 @@ Sur le même cas test (@fig:m-blasso), le BLASSO n'annonce qu'une source, qui ab
 $ C(N) = chi^2(hat(theta)_N) + 3N log K . $
 Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ (cercle seul) et $3 log 576 approx 19$ avec la grille : elle n'est gardée que si elle fait baisser $chi^2$ d'au moins cette valeur.
 
-// Vignette à droite du texte de la méthode
-#grid(columns: (1fr, 40%), column-gutter: 1.2em,
-  [
 *Algorithme (glouton).* On ajoute les sources une à une, là où le résidu ressemble le plus à la signature $phi(s_k, z)$, puis on réajuste tout $theta$ en résolvant @eq:probleme. On s'arrête quand $C(N)$ remonte, puis on retire les sources dont la suppression fait baisser $C$.
 
 *Limitations.* L'ajustement de @eq:probleme n'est pas convexe : la méthode repose sur une bonne initialisation et peut s'arrêter dans un minimum local. Elle suppose connu le bruit $sigma_k$ de chaque capteur, et c'est la plus lente de nos trois méthodes, car chaque nombre de sources testé demande une optimisation complète.
-
-Sur le même cas test (@fig:m-mlbic), ML + BIC trouve les deux sources : $C(N)$ est minimal en $N = 2$.
-  ],
-  [#figure(
-  placement: none,
-  image("images/fig_m_mlbic.png", width: 100%),
-  caption: [ML + BIC sur le cas test de la @fig:m-prony. En bas : critère $C(N)$, minimal en $N = 2$ (entouré) ; les deux sources sont trouvées (score 0,24).],
-) <fig:m-mlbic>],
-)
 
 Nous avons maintenant cinq méthodes à comparer. Il faut pour cela mesurer l'écart entre une reconstruction et les vraies sources.
 
