@@ -293,67 +293,39 @@ Son temps de calcul, de l'ordre de la seconde, est négligeable devant la durée
 Ces conclusions supposent des sources ponctuelles. Sur le terrain, la contamination forme plutôt des taches : la section suivante examine ce que cela change.
 
 
-= Ouverture : des sources ponctuelles aux sources surfaciques <sec:ouverture>
-// Détails et preuves : sources-surfaciques.pdf (racine du dépôt).
+= Ouverture : vers des sources étendues <sec:ouverture>
+// Version courte. Version longue et preuves : historique git de main.typ, annexe.typ, sources-surfaciques.pdf.
 // Applications numériques refaites dans le cadre du rapport (64 capteurs, sigma = 1,6e-3, I_c = 100 S / N) :
 // script verif_surfacique_cadre_rapport.py ; figures images/fig_surf_*.png (figures_surfaciques.py).
 
-Jusqu'ici, chaque source est un point. Sur le terrain, le plutonium se présente souvent en *taches* : un déversement, un ruissellement, un matériau entreposé sur une surface. Cette section examine ce que devient le problème quand une source occupe un disque : le modèle ponctuel reste-t-il valable, et que peut-on espérer reconstruire d'une tache ? Les preuves sont omises.
+Jusqu'ici, chaque source est un point. Sur le terrain, le plutonium se présente souvent en *taches* : un déversement, un ruissellement, un matériau entreposé sur une surface. Nous avons commencé à étudier ce cas, par une analyse théorique et quelques calculs dans le cadre du projet, mais sans simuler encore nos méthodes sur des taches : les résultats ci-dessous sont *préliminaires*, et les preuves sont omises.
 
-== Modéliser une tache
-
-Une tache est une densité d'intensité $f >= 0$ dans le hangar : chaque élément de surface $dif A(z)$ rayonne comme une source ponctuelle d'intensité $f(z) dif A(z)$. Le modèle @eq:modele devient
-$ Phi(s) = integral f(z) / norm(s - z)^2 dif A(z), quad I_0 = integral f dif A , $
-où $I_0$ est l'intensité totale de la tache. Pour une tache radiale de centre $z_0$ et de rayon $rho$, c'est-à-dire $f(z) = h(norm(z - z_0))$, on découpe la tache en anneaux concentriques. Un anneau de rayon $r$ et d'intensité $I_r$ produit exactement le signal $I_r \/ (norm(s - z_0)^2 - r^2)$ : son rayon n'intervient que par son carré. On pose donc $q = norm(z - z_0)^2$. Le signal de la tache est la somme de ceux de ses anneaux, et il ne dépend du profil $h$ qu'à travers la loi de $q$. Comme $q < norm(s - z_0)^2$, on développe $1 \/ (norm(s - z_0)^2 - q)$ en série géométrique :
-$ Phi(s) = I_0 / norm(s - z_0)^2 + (I_0 ⟨q⟩) / norm(s - z_0)^4 + dots, quad ⟨q⟩ = 1/I_0 integral norm(z - z_0)^2 f(z) dif A(z) . $
-Le premier terme est celui d'une source ponctuelle en $z_0$ ; les suivants sont des corrections qui font intervenir les moments du profil. Les profils usuels (disque uniforme, anneau, profil en cloche) donnent des formes fermées. La famille *Bêta*, $h(r) prop (1 - r^2 \/ rho^2)^beta$, les contient tous : $beta = 0$ est le disque uniforme, $beta -> -1$ l'anneau, et $beta$ grand un profil proche d'une gaussienne. C'est le modèle de travail que nous retenons.
-
-== Un disque n'est pas un point, mais presque
-
-L'intuition « une tache ronde rayonne comme un point en son centre » viendrait de la propriété de la moyenne des fonctions harmoniques. Elle est fausse ici : le noyau $1 \/ r^2$ n'est pas harmonique, c'est le noyau de Poisson du cercle des capteurs qui l'est. Deux résultats exacts la remplacent (@fig:surf-equivalence).
-
-- *Un anneau est exactement un point.* Un anneau uniforme de centre $z_0$, de rayon $rho$ et d'intensité $I_0$ produit, sur le cercle des capteurs, exactement le signal d'une source ponctuelle d'intensité $alpha I_0$ placée en $c + alpha (z_0 - c)$, avec $alpha > 1$ racine d'une équation du second degré. Le point équivalent est donc un peu plus loin du milieu du hangar que le centre de l'anneau.
-- *Un disque est un petit segment de points.* Un disque est une superposition d'anneaux concentriques ; chacun équivaut à un point de la demi-droite qui part du milieu du hangar et passe par $z_0$. Le disque équivaut donc à une ligne de sources ponctuelles sur un court segment, qui part de $z_0$ vers les capteurs.
+*Peut-on se ramener au cas ponctuel ?* L'intuition voudrait qu'une tache ronde rayonne comme un point placé en son centre, par la propriété de la moyenne des fonctions harmoniques. C'est faux ici : le noyau $1 \/ r^2$ n'est pas harmonique (c'est le noyau de Poisson du cercle des capteurs qui l'est). On peut pourtant s'en approcher. Un anneau uniforme produit exactement, sur le cercle des capteurs, le signal d'une source ponctuelle un peu plus intense et un peu plus éloignée du milieu du hangar que son centre. Une tache ronde étant une superposition d'anneaux concentriques, elle équivaut à un court segment de sources ponctuelles, porté par la demi-droite qui part du milieu du hangar et passe par le centre de la tache (@fig:surf-equivalence).
 
 #figure(
   image("images/fig_surf_equivalence.png", width: 100%),
   caption: [(a) Ces anneaux, de centres et de rayons différents, produisent exactement le même signal que la source ponctuelle orange : les capteurs du cercle ne peuvent pas les distinguer. (b) Un disque est une superposition d'anneaux, donc une ligne de points sur un segment de cette demi-droite ; au premier ordre, on n'en voit que la moyenne, le point apparent.],
 ) <fig:surf-equivalence>
 
-== Identifiabilité avec des données exactes
+*En théorie, une tache est entièrement identifiable.* Cette structure en segments suffit à étendre le théorème d'unicité des sources ponctuelles (@annexe-theorie) : avec des mesures exactes, on retrouve le nombre de taches, leurs positions, leurs intensités et même leur profil, pourvu qu'aucune tache ne soit centrée au milieu du hangar et que deux taches ne soient jamais vues dans la même direction depuis ce point. Mais ce résultat ne dit rien de la précision atteignable avec des mesures bruitées.
 
-C'est le pendant, pour les taches, du théorème d'unicité des sources ponctuelles. *Avec des mesures exactes, les taches radiales sont identifiables à deux conditions : aucune n'est centrée au milieu du hangar, et deux taches ne sont jamais vues dans la même direction depuis ce point.* On retrouve alors leur nombre, leurs positions, leurs intensités et même leur profil complet. La preuve repose sur la structure en segments : des mesures portées par des segments disjoints sont déterminées par leurs moments, ce qui ne serait pas vrai pour des mesures étalées dans le plan.
+*En pratique, une tache est vue comme un point légèrement décalé.* Pour une tache de centre $z_0$ et d'intensité $I_0$, le signal sur les capteurs est, au premier ordre, celui d'une source ponctuelle apparente d'intensité $(1 + xi) I_0$ placée en $c + (1 + xi) (z_0 - c)$, avec $xi = ⟨q⟩ \/ (R^2 - norm(z_0 - c)^2)$, où $⟨q⟩$ est la moyenne du carré de la distance au centre de la tache, et $c$ et $R$ le centre et le rayon du cercle des capteurs. On retrouve donc la position et l'intensité de la tache à quelques centimètres et quelques pour cent près : le décalage est de 2,5 cm pour une tache de rayon 1 m à 5 m du milieu du hangar. Le rayon, lui, est hors de portée. Son effet principal se confond exactement avec ce léger décalage, et ce qui reste n'apparaît qu'à l'ordre $rho^4$ : dans le cadre du projet, ajouter le rayon au modèle ferait baisser le $chi^2$ d'au plus 0,16, très loin du seuil $log K approx 4$ du BIC (@fig:surf-cadre a). Une tache compte donc pour trois paramètres, comme un point.
 
-Plusieurs cas échappent à ce résultat. Les *anneaux* ne sont pas identifiables, puisque toute une famille d'anneaux donne le même signal (@fig:surf-equivalence a). Une tache *placée au milieu du hangar* ne produit qu'un signal constant : seule une combinaison de son intensité et de sa taille est connue. Deux taches *vues dans la même direction* depuis le milieu du hangar peuvent s'échanger une partie de leur intensité. Enfin, une *densité quelconque* n'est jamais identifiable : il existe des densités non nulles qui ne produisent aucun signal sur le cercle.
+*Nos méthodes restent valables pour les taches faibles.* Il suffit de lire chaque source reconstruite comme le point apparent d'une tache : le vrai centre est sur la même demi-droite, quelques centimètres plus près du milieu du hangar.
 
-== Ce que voient vraiment les capteurs
-
-L'identifiabilité exacte ne dit rien de la précision. Le développement ci-dessus montre que la correction d'ordre $rho^2$ se confond avec un léger déplacement et une légère amplification du terme ponctuel. *Au premier ordre, une tache est vue comme une source ponctuelle apparente*
-$ z_"app" = c + (1 + xi) (z_0 - c), quad I_"app" = (1 + xi) I_0, quad xi = ⟨q⟩ / (R^2 - norm(z_0 - c)^2) , $
-où $c$ est le centre et $R$ le rayon du cercle des capteurs. Ce point est décalé vers les capteurs et un peu plus intense. Le rayon et le profil n'apparaissent qu'à l'ordre $rho^4$. Pour une tache uniforme de rayon 1 m à 5 m du milieu du hangar, $xi = 0","005$ : le point apparent est décalé de 2,5 cm, et de 10 cm pour un rayon de 2 m.
-
-Dans le cadre du projet, cette correction d'ordre $rho^4$ reste invisible (@fig:surf-cadre a). Le gain de $chi^2$ qu'apporterait le rayon, c'est-à-dire l'écart entre la tache et sa meilleure source ponctuelle en unités de bruit, ne dépasse pas 0,16, pour la tache la plus favorable (intensité $S$, rayon 2 m, à 8 m du milieu du hangar, près du mur du fond). Il faudrait au moins $log K approx 4$ pour que le BIC retienne un paramètre de plus. Le rayon n'est donc pas mesurable depuis le cercle, et la tache compte pour *trois paramètres*, comme une source ponctuelle. Côté stabilité, le problème reste bien posé au sens de Tikhonov sur un ensemble compact de taches, mais l'erreur sur le rayon se dégrade comme $sigma^(1\/4)$ pour un niveau de bruit $sigma$, contre $sigma$ pour la position.
+*La source centrale, en revanche, devra être réestimée.* Retirée des mesures comme un point d'intensité connue, une source centrale en forme de tache, même ronde et centrée, crée une fausse source au milieu du hangar : 10 % de l'intensité cherchée pour un rayon de 0,5 m, 40 % pour 1 m (@fig:surf-cadre b). Un décalage non modélisé de 1 cm de sa position déplace une source cherchée située à 5 m de 25 à 34 cm, soit trois à quatre fois la borne de Cramér–Rao. Cela confirme la recommandation de l'état de l'art (section 2.5) : il faut estimer l'intensité, la position et l'allongement de la source centrale en même temps que les sources cherchées.
 
 #figure(
   image("images/fig_surf_cadre.png", width: 100%),
   caption: [Taches dans le cadre du projet (64 capteurs, $sigma = 1","6 dot 10^(-3)$). (a) Gain de $chi^2$ apporté par le rayon d'une tache uniforme d'intensité $S$, par rapport à la meilleure source ponctuelle : il reste très loin du seuil du BIC. (b) Source centrale en disque uniforme centré, retirée des mesures comme un point d'intensité connue : la constante résiduelle est expliquée par une fausse source au centre, dont l'intensité est donnée en part de l'intensité totale cherchée $S$.],
 ) <fig:surf-cadre>
 
-== Conséquences pour la suite
-
-*Les méthodes ponctuelles restent valables pour les taches faibles.* Prony, le BLASSO et ML + BIC n'ont pas à être modifiés : il suffit de lire chaque source reconstruite comme le point apparent d'une tache. Le vrai centre de la tache est sur la même demi-droite, un peu plus près du milieu du hangar, à quelques centimètres près.
-
-*La source centrale, en revanche, ne peut plus être retirée telle quelle.* Dans nos méthodes, son intensité est connue et elle est retirée comme un point. Si c'est une tache, même ronde et parfaitement centrée, elle laisse sur tous les capteurs une constante que ML + BIC explique par une fausse source au centre : 10 % de l'intensité cherchée pour un rayon de 0,5 m et 40 % pour 1 m, à une source cherchée (@fig:surf-cadre b). Une erreur sur sa position est encore plus coûteuse : un décalage non modélisé de 1 cm déplace une source cherchée située à 5 m de 25 à 34 cm, soit trois à quatre fois la borne de Cramér–Rao (9 cm). Un allongement de 2 m sur 1,6 m la déplace de 50 cm à 1 m selon son orientation. Cela confirme la recommandation de l'état de l'art (section 2.5) : il faut *réestimer la source centrale*, au moins son intensité, sa position et son allongement, en même temps que les sources cherchées.
-
-*Mesurer la taille d'une tache demande d'autres capteurs.* Le rayon devient accessible avec une information supplémentaire : une intensité connue par inventaire, ou surtout des capteurs plus proches des taches. On retrouve la conclusion de @sec:synthese : la disposition des capteurs compte plus que la méthode, et des capteurs dans le hangar sont aussi le moyen de voir la forme des taches, et pas seulement leur position.
-
-
-#block(fill: rgb("#fffd11a1"), inset: 8pt, radius: 4pt, width: 100%)[
+#block(fill: rgb("#fffd11a1"), inset: 8pt, radius: 4pt, width: 100%, breakable: false)[
   *Pistes pour la seconde moitié du projet.*
   + *D'autres erreurs de mesure* : nous ne modélisons que le bruit de comptage ; un capteur réel a aussi des erreurs d'étalonnage et un bruit de fond, à ajouter au modèle de bruit.
   + *Une physique plus réaliste* : tenir compte des murs et des protections du hangar, qui atténuent le rayonnement, en simulant la réponse des capteurs comme à Fukushima @sugaya2017.
   + *Mieux placer les capteurs* : leur disposition compte plus que la méthode ; on peut chercher les positions qui apportent le plus d'information.
-  + *Des sources étendues* : des dépôts répartis sur une surface, et non plus des points.
+  + *Des sources étendues* : simuler nos méthodes sur des taches, réestimer la source centrale (intensité, position, allongement) avec les sources cherchées, et mesurer la taille des taches avec des capteurs placés près d'elles, seuls capables de la voir.
   + *Passer en trois dimensions* : les sources ne sont pas toutes au sol, et des capteurs à plusieurs hauteurs apporteraient une information que le plan ne donne pas.
 ]
 
