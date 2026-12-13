@@ -12,6 +12,10 @@
 // Mise en page : figures et tableaux flottants (en haut ou en bas de page), pour éviter les blancs
 #set figure(placement: auto, scope: "column")
 
+// Renvoi à une équation affiché « (5) » et non « Équation 5 »
+#set math.equation(supplement: none)
+#show ref: it => if it.element != none and it.element.func() == math.equation [(#it)] else { it }
+
 
 = Introduction
 
