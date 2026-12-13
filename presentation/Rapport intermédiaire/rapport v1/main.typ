@@ -21,7 +21,7 @@ Nous considérons $N$ sources ponctuelles inconnues, de positions $z_1, dots, z_
 $ y_k^"brut" = sum_(i=1)^N I_i / norm(s_k - z_i)^2 + I_c / norm(s_k - c)^2 + sigma_k epsilon_k , $
 où le second terme est la contribution de la source centrale, d'intensité $I_c$ et de position $c$ connues, et $sigma_k epsilon_k$ un bruit de mesure d'écart type $sigma_k$. Il s'agit d'estimer conjointement le nombre de sources $N$, leurs positions et leurs intensités à partir de ces $K$ mesures : c'est un problème inverse.
 
-Ce problème présente des difficultés à la fois théoriques et pratiques. Sur le plan théorique, la solution est unique, mais elle peut ne pas exister et ne dépend pas continûment des mesures : le problème est mal posé. Sur le plan pratique, le problème est mal conditionné : de faibles perturbations des mesures peuvent entraîner de fortes erreurs sur les sources. Le bruit est en outre dominé par la source centrale : son signal peut être retranché puisqu'il est connu, mais pas les fluctuations qu'il induit, si bien que le rapport signal sur bruit des sources recherchées est faible.
+Ce problème présente des difficultés à la fois théoriques et pratiques. Sur le plan théorique, la solution est unique, mais elle peut ne pas exister et ne dépend pas continûment des mesures : le problème est mal posé (@annexe-theorie). Sur le plan pratique, le problème est mal conditionné : de faibles perturbations des mesures peuvent entraîner de fortes erreurs sur les sources. Le bruit est en outre dominé par la source centrale : son signal peut être retranché puisqu'il est connu, mais pas les fluctuations qu'il induit, si bien que le rapport signal sur bruit des sources recherchées est faible.
 
 De plus, la décroissance en $1\/r^2$ rend le modèle non linéaire et très lisse vu de loin, ce qui rend difficile la séparation de sources proches. Nous abordons ce problème avec trois familles de méthodes : algébriques (Prony), parcimonieuses (BLASSO) et statistiques (vraisemblance).
 
@@ -104,7 +104,7 @@ Nous présentons maintenant des méthodes qui estiment aussi le nombre de source
 
 *Idée.* Quand les capteurs sont régulièrement répartis sur un cercle, on peut décomposer les mesures en série de Fourier selon l'angle du capteur. Chaque source y laisse une suite géométrique, dont la raison donne la position et le premier terme l'intensité. Retrouver les sources revient à démêler $N$ suites géométriques mélangées, un problème algébrique classique que résout la méthode de Prony @prony1795.
 
-*Les suites géométriques.* On place le centre du cercle à l'origine du plan complexe : les capteurs sont en $s_k = R e^(upright(i) t_k)$, $t_k = 2 pi k \/ K$, et les sources en $z_i$, avec $abs(z_i) < R$. Les coefficients de Fourier des mesures, $c_n = 1/K sum_k y_k e^(-upright(i) n t_k)$, valent
+*Les suites géométriques.* On place le centre du cercle à l'origine du plan complexe : les capteurs sont en $s_k = R e^(upright(i) t_k)$, $t_k = 2 pi k \/ K$, et les sources en $z_i$, avec $abs(z_i) < R$. Les coefficients de Fourier des mesures, $c_n = 1/K sum_k y_k e^(-upright(i) n t_k)$, valent (lemme A.1 de l'@annexe-theorie)
 $ c_n = sum_(i=1)^N w_i u_i^n, quad u_i = overline(z_i) / R quad ("position"), quad w_i = I_i / (R^2 - abs(z_i)^2) quad ("intensité") . $
 Comme $abs(u_i) = abs(z_i) \/ R < 1$, la suite d'une source s'éteint d'autant plus vite que la source est proche du centre.
 
@@ -147,7 +147,7 @@ où $r_k$ est le résidu laissé par les sources déjà placées. Ajouter en $z$
 
 *Maximum de vraisemblance.* D'après le modèle de bruit, $y_k tilde cal(N)(Phi_theta (s_k), sigma_k^2)$, indépendamment pour chaque capteur. La vraisemblance vaut donc $p(y | theta) prop e^(-chi^2(theta) \/ 2)$, où $chi^2(theta)$ est le critère de @eq:probleme : maximiser la vraisemblance revient exactement à résoudre @eq:probleme.
 
-*Le BIC.* Pour choisir $N$, on compare les probabilités des mesures s'il y a $N$ sources, toutes configurations confondues, $p(y | N) = integral p(y | theta) thin pi(theta) dif theta$, avec un a priori $pi(theta)$. Une approximation de cette intégrale autour du minimum $hat(theta)_N$ (approximation de Laplace) donne le critère
+*Le BIC.* Pour choisir $N$, on compare les probabilités des mesures s'il y a $N$ sources, toutes configurations confondues, $p(y | N) = integral p(y | theta) thin pi(theta) dif theta$, avec un a priori $pi(theta)$. Une approximation de cette intégrale autour du minimum $hat(theta)_N$ (approximation de Laplace, @annexe-bic) donne le critère
 $ C(N) = chi^2(hat(theta)_N) + 3N log K . $
 Chaque source coûte $3 log K approx 12","5$ pour $K = 64$ (cercle seul) et $3 log 576 approx 19$ avec la grille : elle n'est gardée que si elle fait baisser $chi^2$ d'au moins cette valeur.
 
@@ -164,7 +164,7 @@ Nous avons maintenant cinq méthodes à comparer. Il faut pour cela mesurer l'é
 
 *Transport optimal non équilibré.* On représente les vraies sources et la reconstruction par deux mesures discrètes, $mu = sum_(i=1)^N I_i delta_(z_i)$ et $hat(mu) = sum_(j=1)^(hat(N)) hat(I)_j delta_(hat(z)_j)$, avec éventuellement $hat(N) != N$, et l'on pose
 $ E_tau (mu, hat(mu)) = min_(gamma >= 0) underbrace(sum_(i, j) gamma_(i j) norm(z_i - hat(z)_j), "déplacement") + tau underbrace((sum_i I_i - sum_(i, j) gamma_(i j)), "plutonium manqué") + tau underbrace((sum_j hat(I)_j - sum_(i, j) gamma_(i j)), "nettoyage inutile") $ <eq:transport>
-sous les contraintes $sum_j gamma_(i j) <= I_i$ et $sum_i gamma_(i j) <= hat(I)_j$. Le plan $gamma$ apparie l'intensité vraie et l'intensité estimée : déplacer une unité coûte la distance parcourue, la créer ou la détruire coûte $tau$, si bien que deux sources ne sont appariées qu'à moins de $2 tau$. $E_tau$ est la norme de Kantorovich–Rubinstein de $mu - hat(mu)$ @lellmann2014. Continue en position et en intensité, elle pèse chaque erreur par l'intensité concernée, et se calcule exactement par un petit programme linéaire.
+sous les contraintes $sum_j gamma_(i j) <= I_i$ et $sum_i gamma_(i j) <= hat(I)_j$. Le plan $gamma$ apparie l'intensité vraie et l'intensité estimée : déplacer une unité coûte la distance parcourue, la créer ou la détruire coûte $tau$, si bien que deux sources ne sont appariées qu'à moins de $2 tau$. $E_tau$ est la norme de Kantorovich–Rubinstein de $mu - hat(mu)$ @lellmann2014 (@annexe-transport). Continue en position et en intensité, elle pèse chaque erreur par l'intensité concernée, et se calcule exactement par un petit programme linéaire.
 
 #figure(
   image("images/fig_lecture_score.png", width: 100%),
@@ -358,3 +358,115 @@ Dans le cadre du projet, cette correction d'ordre $rho^4$ reste invisible (@fig:
 ]
 
 #bibliography("biblio.bib", title: "Références", style: "ieee")
+
+// ======================================================================
+// ANNEXES
+// ======================================================================
+#pagebreak()
+#counter(heading).update(0)
+#set heading(numbering: "A.1", supplement: [Annexe])
+// Énoncés numérotés par annexe (A.1, A.2…), sur le modèle de template.typ
+#let _env-annexe(nom, titre, corps, italique: true) = {
+  counter("thm").step()
+  block(above: 15pt, below: 15pt, width: 100%, {
+    set par(first-line-indent: 0pt)
+    context {
+      let s = counter(heading).get().first()
+      let n = counter("thm").get().first()
+      strong(nom + " " + numbering("A", s) + "." + str(n))
+    }
+    if titre != none [ (#titre)]
+    strong[.]
+    h(5pt)
+    if italique { emph(corps) } else { corps }
+  })
+}
+#let lemme-a(titre: none, corps) = _env-annexe("Lemme", titre, corps)
+#let proposition-a(titre: none, corps) = _env-annexe("Proposition", titre, corps)
+#let theoreme-a(titre: none, corps) = _env-annexe("Théorème", titre, corps)
+#let corollaire-a(titre: none, corps) = _env-annexe("Corollaire", titre, corps)
+#let definition-a(titre: none, corps) = _env-annexe("Définition", titre, corps)
+
+= Cadre théorique : unicité, problème mal posé, Tikhonov <annexe-theorie>
+
+*Cadre.* On place le centre $c$ du hangar à l'origine du plan complexe. Les capteurs sont sur le cercle de rayon $R$, en $R e^(upright(i) t)$, et l'on note $D_R = {z in CC : abs(z) < R}$ le disque qu'ils entourent ; le hangar est contenu dans $D_R$. On idéalise la mesure en un signal continu sur tout le cercle (les $K$ capteurs en sont un échantillonnage). Une _configuration_ est la donnée de $N >= 1$, de points $z_1, dots, z_N in D_R$ deux à deux distincts et de réels $I_1, dots, I_N$ non nuls. Elle produit le signal
+$ Phi(t) = sum_(i=1)^N I_i / abs(R e^(upright(i) t) - z_i)^2 , quad t in [0, 2 pi] . $
+On pose $rho_i = abs(z_i)$, $u_i = overline(z_i) \/ R$ et $w_i = I_i \/ (R^2 - rho_i^2)$, comme pour la méthode de Prony (section 3.3). Ainsi $abs(u_i) < 1$ et $w_i != 0$.
+
+== Unicité
+
+#lemme-a(titre: [coefficients de Fourier])[Pour $z = rho e^(upright(i) theta) in D_R$ et $n >= 0$,
+$ 1/(2 pi) integral_0^(2 pi) e^(-upright(i) n t) / abs(R e^(upright(i) t) - z)^2 dif t = 1/(R^2 - rho^2) (overline(z) / R)^n . $]
+
+#preuve[Posons $q = (rho \/ R) e^(upright(i)(t - theta))$, de sorte que $abs(q) < 1$ et $abs(R e^(upright(i) t) - z) = R abs(1 - q)$. Par les séries géométriques,
+$ (R^2 - rho^2) / abs(R e^(upright(i) t) - z)^2 = (1 - abs(q)^2) / abs(1 - q)^2 = 1/(1 - q) + overline(q) / (1 - overline(q)) = sum_(n in ZZ) (rho / R)^abs(n) e^(upright(i) n (t - theta)) . $
+La convergence est normale : on intègre terme à terme, et l'orthogonalité des $e^(upright(i) n t)$ donne le coefficient $(rho\/R)^n e^(-upright(i) n theta) \/ (R^2 - rho^2) = (overline(z)\/R)^n \/ (R^2 - rho^2)$.]
+
+Par linéarité, les coefficients de Fourier du signal sont des sommes de suites géométriques :
+$ c_n := hat(Phi)(n) = sum_(i=1)^N w_i u_i^n , quad n >= 0 . $
+
+#lemme-a(titre: [Vandermonde])[Si $v_1, dots, v_M in CC$ sont deux à deux distincts et si $sum_(k=1)^M a_k v_k^n = 0$ pour $n = 0, dots, M - 1$, alors $a_1 = dots = a_M = 0$.]
+
+#preuve[Par combinaison linéaire des $M$ égalités, $sum_k a_k P(v_k) = 0$ pour tout polynôme $P$ de degré au plus $M - 1$. On l'applique au polynôme de Lagrange $P_(k_0) = product_(l != k_0) (X - v_l) \/ (v_(k_0) - v_l)$, qui vérifie $P_(k_0)(v_k) = delta_(k k_0)$ : on obtient $a_(k_0) = 0$.]
+
+#theoreme-a(titre: [unicité])[Si deux configurations $(z_i, I_i)_(i <= N)$ et $(z'_j, I'_j)_(j <= N')$ produisent le même signal, alors $N = N'$ et, quitte à renuméroter, $z_i = z'_i$ et $I_i = I'_i$ pour tout $i$.]
+
+#preuve[Les deux signaux ont les mêmes coefficients de Fourier, donc d'après le lemme A.1, $sum_i w_i u_i^n = sum_j w'_j u'^n_j$ pour tout $n >= 0$. L'application $z |-> overline(z)\/R$ est injective, donc les $u_i$ sont distincts, de même que les $u'_j$. Soient $v_1, dots, v_M$ ($M <= N + N'$) les valeurs distinctes de ${u_i} union {u'_j}$. On pose $a_k = alpha_k - beta_k$, où $alpha_k = w_i$ si $v_k = u_i$ et $0$ sinon, et $beta_k = w'_j$ si $v_k = u'_j$ et $0$ sinon. En regroupant les termes, $sum_k a_k v_k^n = 0$ pour tout $n >= 0$, donc $a = 0$ par le lemme A.2.
+
+Si $u_i = v_k$, alors $beta_k = alpha_k = w_i != 0$, donc $v_k = u'_j$ pour un certain $j$, avec $w'_j = w_i$. Ainsi ${u_i} subset {u'_j}$, et l'inclusion inverse s'obtient par symétrie. Les deux ensembles ont des éléments distincts, donc $N = N'$, et après renumérotation $u_i = u'_i$ et $w_i = w'_i$. On conclut avec $z_i = R overline(u_i)$ et $I_i = w_i (R^2 - abs(z_i)^2)$.]
+
+*Remarques.*
+- Seuls les indices $n <= M - 1 <= 2 N_max - 1$ ont servi : si l'on sait que $N <= N_max$, les coefficients $c_0, dots, c_(2 N_max - 1)$ suffisent. C'est ce qui rend la méthode de Prony (section 3.3) exacte sans bruit, aux effets du repliement près quand le signal n'est connu qu'en $K$ points : la transformée de Fourier discrète replie sur $c_n$ les coefficients d'ordre $n + K$, $n + 2K$, etc.
+- L'hypothèse $z_i in D_R$ est nécessaire. Pour $abs(zeta) = R$, on a $abs(zeta - R^2 \/ overline(z)) = (R \/ abs(z)) abs(zeta - z)$ : une source extérieure en $z$ d'intensité $I$ donne le même signal qu'une source en $R^2 \/ overline(z)$ d'intensité $I R^2 \/ abs(z)^2$.
+
+== Le problème est mal posé au sens d'Hadamard
+
+On note $cal(A)$ l'ensemble des configurations, $cal(A)_N$ celles à $N$ sources, et $F : cal(A) -> C([0, 2 pi])$, $F(S) = Phi$, l'application directe. L'espace des données est muni de la norme $norm(dot)_infinity$, et $cal(A)_N$ de la distance
+$ d(S, S') = min_(tau in frak(S)_N) max_(i <= N) (abs(z_i - z'_(tau(i))) + abs(I_i - I'_(tau(i)))) . $
+Le problème est _bien posé au sens d'Hadamard_ s'il y a existence pour toute donnée, unicité, et dépendance continue de la solution par rapport aux données. L'unicité vient d'être démontrée ; les deux autres conditions échouent.
+
+#lemme-a(titre: [décroissance géométrique])[Pour toute configuration, avec $r = max_i abs(u_i) < 1$ et $C = sum_i abs(w_i)$, on a $abs(hat(Phi)(n)) <= C r^n$ pour tout $n >= 0$.]
+
+#preuve[D'après le lemme A.1, $hat(Phi)(n) = sum_i w_i u_i^n$, et l'inégalité triangulaire donne $abs(hat(Phi)(n)) <= sum_i abs(w_i) abs(u_i)^n <= C r^n$.]
+
+#proposition-a(titre: [non-existence])[Pour tout $Phi in F(cal(A))$ et tout $epsilon > 0$, il existe $Phi_epsilon in C([0, 2 pi])$ tel que $norm(Phi_epsilon - Phi)_infinity <= epsilon$ et $Phi_epsilon in.not F(cal(A))$. Le complémentaire de l'image de $F$ est donc dense : une donnée quelconque, par exemple bruitée, n'a en général aucune solution exacte.]
+
+#preuve[Soit $g(t) = sum_(m >= 1) cos(m t) \/ m^2$. La série converge normalement, donc $g$ est continue, $norm(g)_infinity <= pi^2 \/ 6$ et $hat(g)(n) = 1 \/ (2 n^2)$ pour $n >= 1$. On pose $eta = 6 epsilon \/ pi^2$ et $Phi_epsilon = Phi + eta g$, de sorte que $norm(Phi_epsilon - Phi)_infinity <= epsilon$. Supposons $Phi_epsilon = F(S')$. Le lemme A.4, appliqué à $Phi$ et à $Phi_epsilon$, fournit des constantes $C, C'$ et des rayons $r, r' < 1$. Avec $s = max(r, r')$, on obtient pour tout $n >= 1$
+$ eta / (2 n^2) = abs(hat(Phi)_epsilon (n) - hat(Phi)(n)) <= (C + C') s^n , $
+donc $eta \/ 2 <= (C + C') n^2 s^n$, qui tend vers $0$ : contradiction.]
+
+#proposition-a(titre: [instabilité])[Soit $z_0 in D_R without {0}$, et pour $epsilon in (0, 1\/2]$ soient $S_epsilon = {(0, 1), (z_0, epsilon)}$ et $S_0 = {(0, 1)}$.
++ $norm(F(S_epsilon) - F(S_0))_infinity -> 0$, alors que $S_epsilon$ a deux sources et $S_0$ une seule : $F^(-1)$ n'est pas continue en $F(S_0)$.
++ Même à $N$ fixé, soit $z_1 in D_R without {0, z_0}$ et $S'_epsilon = {(0, 1), (z_1, epsilon)}$. Alors $norm(F(S_epsilon) - F(S'_epsilon))_infinity -> 0$, mais $d(S_epsilon, S'_epsilon) >= min(abs(z_0 - z_1), 1\/2)$ : $F^(-1)$ n'est pas uniformément continue sur $F(cal(A)_2)$.]
+
+#preuve[Pour $abs(z) < R$ et tout $t$, on a $abs(R e^(upright(i) t) - z) >= R - abs(z)$, d'où
+$ norm(F(S_epsilon) - F(S_0))_infinity <= epsilon / (R - abs(z_0))^2 -> 0 , $
+et de même $norm(F(S_epsilon) - F(S'_epsilon))_infinity <= epsilon ((R - abs(z_0))^(-2) + (R - abs(z_1))^(-2)) -> 0$. Pour la distance, l'appariement identité coûte $abs(z_0 - z_1)$, et l'appariement croisé coûte au moins $1 - epsilon >= 1\/2$ sur les intensités.]
+
+Le problème est donc *mal posé au sens d'Hadamard* : l'existence et la stabilité échouent, seule l'unicité tient. La proposition A.6 est exactement la difficulté du projet : une source faible change très peu les mesures.
+
+== Le cadre de Tikhonov
+
+#definition-a(titre: [Tikhonov])[Soit $cal(M) subset cal(A)$. Le problème $F(S) = Phi$ est bien posé au sens de Tikhonov sur $cal(M)$ si (i) la donnée exacte est supposée a priori dans $F(cal(M))$, (ii) $F$ est injective sur $cal(M)$, et (iii) $F^(-1) : F(cal(M)) -> cal(M)$ est continue.]
+
+#theoreme-a[Soient $N >= 1$, $0 < r < R$, $delta > 0$ et $0 < I_min <= I_max$, et soit $cal(M)$ l'ensemble des configurations à $N$ sources telles que $abs(z_i) <= r$, $abs(z_i - z_j) >= delta$ pour $i != j$, et $I_min <= abs(I_i) <= I_max$. Le problème est bien posé au sens de Tikhonov sur $cal(M)$.]
+
+#preuve[(i) est une hypothèse et (ii) découle du théorème A.3. Pour (iii), l'ensemble $K subset (CC times RR)^N$ des $N$-uplets vérifiant ces contraintes est fermé (inégalités larges) et borné, donc compact. $cal(M)$ est son image par la projection qui oublie l'ordre, qui est 1-lipschitzienne pour $d$, donc $cal(M)$ est compact. Comme $abs(R e^(upright(i) t) - z_i) >= R - r > 0$ sur $cal(M)$, l'application $F$ est lipschitzienne de $(cal(M), d)$ dans $(C([0, 2 pi]), norm(dot)_infinity)$. Une bijection continue d'un compact sur un espace séparé est un homéomorphisme (l'image d'un fermé est compacte, donc fermée), donc $F^(-1)$ est continue sur $F(cal(M))$.]
+
+Les contre-exemples de la proposition A.6 sortent de $cal(M)$ : l'intensité $epsilon -> 0$ finit par violer $abs(I_i) >= I_min$, et le nombre de sources change. Le module de continuité de $F^(-1)$ se dégrade quand $delta -> 0$, $I_min -> 0$ ou $r -> R$. C'est ce qui justifie, en présence de bruit, de restreindre la recherche (nombre de sources borné, intensité minimale) et de choisir le nombre de sources par un critère comme le BIC.
+
+= Calculs détaillés <annexe>
+
+== Le critère BIC <annexe-bic>
+
+Soit $J$ la matrice $K times 3N$ des dérivées du modèle divisé par le bruit, $J_(k j) = partial_(theta_j) Phi_theta (s_k) \/ sigma_k$, et $H = J^top J$. Autour du minimum $hat(theta)_N$,
+$ chi^2(theta) approx chi^2(hat(theta)_N) + (theta - hat(theta)_N)^top H (theta - hat(theta)_N) . $
+L'intégrale $p(y | N) = integral p(y | theta) thin pi(theta) dif theta$ devient gaussienne (approximation de Laplace) :
+$ p(y | N) approx e^(-chi^2(hat(theta)_N) \/ 2) thin pi(hat(theta)_N) thin (2 pi)^(3N \/ 2) abs(H)^(-1\/2) . $
+$H$ est une somme de $K$ termes, un par capteur, donc $log abs(H) approx 3N log K$. En prenant $-2 log$ et en négligeant les termes d'ordre 1, on obtient $C(N) = chi^2(hat(theta)_N) + 3N log K$.
+
+== Forme duale du score de transport <annexe-transport>
+
+La quantité $E_tau$ de @eq:transport admet la forme duale
+$ E_tau (mu, hat(mu)) = sup { integral f upright(d) (mu - hat(mu)) : abs(f) <= tau, op("Lip")(f) <= 1 } , $
+qui en fait la norme de Kantorovich–Rubinstein de $mu - hat(mu)$ @lellmann2014, un cas particulier du transport optimal non équilibré.
