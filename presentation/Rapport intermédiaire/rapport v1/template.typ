@@ -78,18 +78,30 @@
   context {
     let titres = query(heading.where(outlined: true)).filter(
       t => t.numbering != none and t.level <= profondeur)
+    // Annexes (titres numérotés « A.1 ») : une entrée « Annexes », puis seulement A, B, C…
+    let annexes-vues = false
     for t in titres {
+      let annexe = t.numbering == "A.1"
+      if annexe and t.level > 1 { continue }
       let loc = t.location()
       let num = numbering(t.numbering, ..counter(heading).at(loc))
       let pg = counter(page).at(loc).first()
-      let ligne = if t.level == 1 {
+      if annexe and not annexes-vues {
+        annexes-vues = true
+        block(above: 17pt, below: 0pt, link(loc, strong(grid(
+          columns: (1.5em, 1fr, auto),
+          [], [Annexes], str(pg),
+        ))))
+      }
+      let niveau = if annexe { 2 } else { t.level }
+      let ligne = if niveau == 1 {
         strong(grid(
           columns: (1.5em, 1fr, auto),
           num, t.body, str(pg),
         ))
       } else {
-        let retrait = if t.level == 2 { 1.5em } else { 3.8em }
-        let largeur = if t.level == 2 { 2.3em } else { 3.2em }
+        let retrait = if niveau == 2 { 1.5em } else { 3.8em }
+        let largeur = if niveau == 2 { 2.3em } else { 3.2em }
         grid(
           columns: (retrait, largeur, 1fr, 1.55em),
           [], num,
@@ -97,7 +109,7 @@
           align(right, str(pg)),
         )
       }
-      block(above: if t.level == 1 { 17pt } else { 6pt }, below: 0pt, link(loc, ligne))
+      block(above: if niveau == 1 { 17pt } else { 6pt }, below: 0pt, link(loc, ligne))
     }
   }
 }
