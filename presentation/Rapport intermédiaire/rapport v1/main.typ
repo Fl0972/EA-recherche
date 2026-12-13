@@ -25,7 +25,7 @@ Ce problème présente des difficultés à la fois théoriques et pratiques. Sur
 
 De plus, la décroissance en $1\/r^2$ rend le modèle non linéaire et très lisse vu de loin, ce qui rend difficile la séparation de sources proches. Nous abordons ce problème avec trois familles de méthodes : algébriques (Prony), parcimonieuses (BLASSO) et statistiques (vraisemblance).
 
-Après l'état de l'art, nous présentons la méthode de l'industriel et nos trois méthodes de reconstruction, puis nous les comparons sur des simulations reproduisant le dispositif du projet. Nous terminons par donner les nouvelles pistes de rechecerh pour la seconde moitié du projet.
+Après l'état de l'art, nous présentons la méthode de l'industriel et nos trois méthodes de reconstruction, puis nous les comparons sur des simulations reproduisant le dispositif du projet. Nous terminons par donner les nouvelles pistes de recherche pour la seconde moitié du projet.
 #pagebreak()
 
 
@@ -35,7 +35,7 @@ Retrouver des sources à partir de mesures faites à distance est un problème c
 
 == Localiser des sources radioactives
 
-*La tomographie par émission.* En imagerie médicale, on reconstruit la répartition d'un produit radioactif à partir de comptages de particules, en cherchant l'intensité de chaque case d'un découpage de l'espace @shepp1982. Le principe est le nôtre, dans un cadre plus favorable : des détecteurs très nombreux entourent le patient, et aucune source ne domine. Avec nos quelques dizaines de capteurs, un découpage fin du hangar donnerait plus de cases que de mesures, et plusieurs images expliqueraient les mêmes données : il faudrait plus de capteurs, ou supposer, comme nos méthodes, que les sources sont peu nombreuses.
+*La tomographie par émission.* En imagerie médicale, on reconstruit la répartition d'un produit radioactif à partir de comptages de particules, en cherchant l'intensité de chaque case d'un découpage de l'espace @shepp1982. Le principe est le nôtre, dans un cadre plus favorable : des détecteurs très nombreux entourent le patient, et aucune source ne domine. 
 
 *Le démantèlement de Fukushima Daiichi.* Il faut y localiser des débris de combustible qui émettent des neutrons. Sugaya et al. @sugaya2017 simulent le trajet des neutrons à travers un mur de béton pour calculer la réponse des détecteurs, mais supposent connue la position des sources et n'en cherchent que l'intensité. Dumazert et al. @dumazert2020 déplacent un petit détecteur sous l'eau, juste au-dessus des débris, et retrouvent l'activité de cases de 5 cm, d'autant plus finement que le comptage est long ; leur détecteur passe tout près de sources de même intensité. Dans ces deux travaux, les positions possibles sont fixées à l'avance et le problème est linéaire ; nous cherchons au contraire les positions elles-mêmes, et leur nombre.
 
