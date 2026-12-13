@@ -451,6 +451,7 @@ Le noyau $z |-> 1 \/ abs(R e^(i t) - z)^2$ n'est pas harmonique : son laplacien 
 - *Un disque est un petit segment de points.* Un disque est une superposition d'anneaux concentriques ; chacun équivaut à un point de la demi-droite qui part du milieu du hangar et passe par $a$. Le disque équivaut donc à une ligne de sources ponctuelles sur un court segment, qui part de $a$ vers les capteurs.
 
 #figure(
+  placement: none,
   image("images/fig_surf_equivalence.png", width: 100%),
   caption: [(a) Ces anneaux, de centres et de rayons différents, produisent exactement le même signal que la source ponctuelle orange : les capteurs du cercle ne peuvent pas les distinguer. (b) Un disque est une superposition d'anneaux, donc une ligne de points sur un segment de cette demi-droite ; au premier ordre, on n'en voit que la moyenne, le point apparent.],
 ) <fig:surf-equivalence>
@@ -496,6 +497,7 @@ où $R$ est le rayon du cercle des capteurs. Ce point est décalé vers les capt
 Dans le cadre du projet, cette correction d'ordre $rho^4$ reste invisible (@fig:surf-cadre a). Le gain de $chi^2$ qu'apporterait le rayon, c'est-à-dire l'écart entre la tache et sa meilleure source ponctuelle en unités de bruit, ne dépasse pas 0,16, pour la tache la plus favorable (intensité $S$, rayon 2 m, à 8 m du milieu du hangar, près du mur du fond). Il faudrait au moins $log K approx 4$ pour que le BIC retienne un paramètre de plus. Le rayon n'est donc pas mesurable depuis le cercle, et la tache compte pour *trois paramètres*, comme une source ponctuelle. Côté stabilité, le problème reste bien posé au sens de Tikhonov sur un ensemble compact de taches (théorème B.10), mais l'erreur sur le rayon se dégrade comme $epsilon^(1\/4)$ pour un bruit $epsilon$, contre $epsilon$ pour la position.
 
 #figure(
+  placement: none,
   image("images/fig_surf_cadre.png", width: 100%),
   caption: [Taches dans le cadre du projet (64 capteurs, $sigma = 1","6 dot 10^(-3)$). (a) Gain de $chi^2$ apporté par le rayon d'une tache uniforme d'intensité $S$, par rapport à la meilleure source ponctuelle : il reste très loin du seuil du BIC. (b) Source centrale en disque uniforme centré, retirée des mesures comme un point d'intensité connue : la constante résiduelle est expliquée par une fausse source au centre, dont l'intensité est donnée en part de l'intensité totale cherchée $S$.],
 ) <fig:surf-cadre>
