@@ -300,10 +300,12 @@ Son temps de calcul, de l'ordre de la seconde, est négligeable devant la durée
 Ces conclusions supposent des sources ponctuelles. Sur le terrain, la contamination forme plutôt des taches : la section suivante examine ce que cela change.
 
 
-= Ouverture : vers des sources étendues <sec:ouverture>
+= Ouverture <sec:ouverture>
 // Version courte. Modèle, résultats détaillés et preuves : annexe B (annexe-surfacique).
 // Applications numériques refaites dans le cadre du rapport (64 capteurs, sigma = 1,6e-3, I_c = 100 S / N) :
 // script verif_surfacique_cadre_rapport.py ; figures images/fig_surf_*.png (figures_surfaciques.py).
+
+== Des sources ponctuelles aux sources surfaciques <sec:ouverture-surf>
 
 Jusqu'ici, chaque source est un point. Sur le terrain, le plutonium se présente souvent en *taches* : un déversement, un ruissellement, un matériau entreposé sur une surface. Nous avons commencé à étudier ce cas, par une analyse théorique et quelques calculs dans le cadre du projet, mais sans simuler encore nos méthodes sur des taches : les résultats ci-dessous sont *préliminaires*. Le modèle, les résultats détaillés et les preuves figurent en @annexe-surfacique.
 
@@ -317,8 +319,9 @@ Jusqu'ici, chaque source est un point. Sur le terrain, le plutonium se présente
 
 *La source centrale, en revanche, devra être réestimée.* Retirée des mesures comme un point d'intensité connue, une source centrale en forme de tache, même ronde et centrée, crée une fausse source au milieu du hangar : 10 % de l'intensité cherchée pour un rayon de 0,5 m, 40 % pour 1 m (@fig:surf-cadre b). Un décalage non modélisé de 1 cm de sa position déplace une source cherchée située à 5 m de 25 à 34 cm, soit trois à quatre fois la borne de Cramér–Rao. Cela confirme la recommandation de l'état de l'art (section 2.5) : il faut estimer l'intensité, la position et l'allongement de la source centrale en même temps que les sources cherchées.
 
- == Pistes pour la seconde moitié du projet.
- Nos résultats montrent que ML + BIC localise très bien les sources dès que des capteurs sont placés dans le hangar, mais dans un cadre simplifié : un hangar plan et sans obstacle, et des capteurs dont la seule erreur est le bruit de comptage. Outre les sources étendues et la réestimation de la source centrale, nous envisageons donc, pour la suite du projet, de rendre ce cadre plus réaliste, d'optimiser la disposition des capteurs et d'améliorer nos méthodes :
+== Pistes pour la seconde moitié du projet
+
+Nos résultats montrent que ML + BIC localise très bien les sources dès que des capteurs sont placés dans le hangar, mais dans un cadre simplifié : un hangar plan et sans obstacle, et des capteurs dont la seule erreur est le bruit de comptage. Outre les sources étendues et la réestimation de la source centrale, nous envisageons donc, pour la suite du projet, de rendre ce cadre plus réaliste, d'optimiser la disposition des capteurs et d'améliorer nos méthodes :
   + *D'autres erreurs de mesure* : nous ne modélisons que le bruit de comptage ; un capteur réel a aussi des erreurs d'étalonnage et un bruit de fond, à ajouter au modèle de bruit.
   + *Une physique plus réaliste* : tenir compte des murs et des protections du hangar, qui atténuent le rayonnement, en simulant la réponse des capteurs comme à Fukushima @sugaya2017.
   + *Mieux placer les capteurs* : leur disposition compte plus que la méthode ; on peut chercher les positions qui apportent le plus d'information.
@@ -427,15 +430,9 @@ Les contre-exemples de la proposition A.6 sortent de $cal(M)$ : l'intensité $ep
 
 = Sources surfaciques : étude préliminaire <annexe-surfacique>
 
-On reprend le cadre de l'annexe A. Une _tache_ est une densité d'intensité $f >= 0$, intégrable et à support compact dans $D_R$, de masse $M = integral f dif A$, et de signal $Phi(t) = integral f(z) \/ abs(R e^(i t) - z)^2 dif A(z)$. Le lemme A.1 et le théorème de Fubini donnent, pour $n >= 0$,
-$ c_n = integral f(z) / (R^2 - abs(z)^2) (overline(z) / R)^n dif A(z) . $
-Une tache est _radiale_ de centre $a$ si $f(z) = h(abs(z - a))$, nulle hors du disque $B(a, rho)$, avec $abs(a) + rho < R$. On note $nu$ la loi (non normalisée, de masse $M$) de $q = abs(z - a)^2$ sous $f dif A$, $⟨q^k⟩ = M^(-1) integral q^k nu(dif q)$ ses moments, et $d_a (t)^2 = abs(R e^(i t) - a)^2$.
+Cette annexe développe la section 5.1 (@sec:ouverture-surf). Chaque section donne d'abord l'idée et les ordres de grandeur, puis les énoncés précis et leurs preuves. Il s'agit d'un travail préliminaire : les applications numériques ont été refaites dans le cadre du projet, mais les méthodes n'ont pas encore été simulées sur des taches.
 
-== Vue d'ensemble
-
-Cette annexe développe l'ouverture (@sec:ouverture) : elle présente d'abord le modèle et les résultats, sans preuve, puis les énoncés précis et leurs démonstrations (sections B.2 à B.6). Il s'agit d'un travail préliminaire : les applications numériques ont été refaites dans le cadre du projet, mais les méthodes n'ont pas encore été simulées sur des taches.
-
-=== Modéliser une tache
+== Modèle d'une tache
 
 Une tache est une densité d'intensité $f >= 0$ dans le hangar : chaque élément de surface $dif A(z)$ rayonne comme une source ponctuelle d'intensité $f(z) dif A(z)$. Le modèle @eq:modele devient
 $ Phi(s) = integral f(z) / norm(s - z)^2 dif A(z), quad M = integral f dif A , $
@@ -443,38 +440,9 @@ où $M$ est l'intensité totale de la tache. Pour une tache radiale de centre $a
 $ Phi(s) = M / norm(s - a)^2 + (M ⟨q⟩) / norm(s - a)^4 + dots, quad ⟨q⟩ = 1/M integral abs(z - a)^2 f(z) dif A(z) . $
 Le premier terme est celui d'une source ponctuelle en $a$ ; les suivants sont des corrections qui font intervenir les moments du profil. Les profils usuels (disque uniforme, anneau, profil en cloche) donnent des formes fermées. La famille *Bêta*, $h(s) prop (1 - s^2 \/ rho^2)^beta$, les contient tous : $beta = 0$ est le disque uniforme, $beta -> -1$ l'anneau, et $beta$ grand un profil proche d'une gaussienne. C'est le modèle de travail que nous retenons.
 
-=== Un disque n'est pas un point, mais presque
-
-L'intuition « une tache ronde rayonne comme un point en son centre » viendrait de la propriété de la moyenne des fonctions harmoniques. Elle est fausse ici : le noyau $1 \/ r^2$ n'est pas harmonique, c'est le noyau de Poisson du cercle des capteurs qui l'est. Deux résultats exacts la remplacent (@fig:surf-equivalence).
-
-- *Un anneau est exactement un point.* Un anneau uniforme de centre $a$, de rayon $rho$ et d'intensité $M$ produit, sur le cercle des capteurs, exactement le signal d'une source ponctuelle d'intensité $lambda M$ placée en $lambda a$, avec $lambda > 1$ racine d'une équation du second degré. Le point équivalent est donc un peu plus loin du milieu du hangar que le centre de l'anneau.
-- *Un disque est un petit segment de points.* Un disque est une superposition d'anneaux concentriques ; chacun équivaut à un point de la demi-droite qui part du milieu du hangar et passe par $a$. Le disque équivaut donc à une ligne de sources ponctuelles sur un court segment, qui part de $a$ vers les capteurs.
-
-#figure(
-  image("images/fig_surf_equivalence.png", width: 100%),
-  caption: [(a) Ces anneaux, de centres et de rayons différents, produisent exactement le même signal que la source ponctuelle orange : les capteurs du cercle ne peuvent pas les distinguer. (b) Un disque est une superposition d'anneaux, donc une ligne de points sur un segment de cette demi-droite ; au premier ordre, on n'en voit que la moyenne, le point apparent.],
-) <fig:surf-equivalence>
-
-=== Identifiabilité avec des données exactes
-
-C'est le pendant, pour les taches, du théorème d'unicité des sources ponctuelles (@annexe-theorie). *Avec des mesures exactes, les taches radiales sont identifiables à deux conditions : aucune n'est centrée au milieu du hangar, et deux taches ne sont jamais vues dans la même direction depuis ce point.* On retrouve alors leur nombre, leurs positions, leurs intensités et même leur profil complet. La preuve repose sur la structure en segments : des mesures portées par des segments disjoints sont déterminées par leurs moments, ce qui ne serait pas vrai pour des mesures étalées dans le plan.
-
-Plusieurs cas échappent à ce résultat. Les *anneaux* ne sont pas identifiables, puisque toute une famille d'anneaux donne le même signal (@fig:surf-equivalence a). Une tache *placée au milieu du hangar* ne produit qu'un signal constant : seule une combinaison de son intensité et de sa taille est connue. Deux taches *vues dans la même direction* depuis le milieu du hangar peuvent s'échanger une partie de leur intensité. Enfin, une *densité quelconque* n'est jamais identifiable : il existe des densités non nulles qui ne produisent aucun signal sur le cercle.
-
-=== Ce que voient vraiment les capteurs
-
-L'identifiabilité exacte ne dit rien de la précision. Le développement ci-dessus montre que la correction d'ordre $rho^2$ se confond avec un léger déplacement et une légère amplification du terme ponctuel. *Au premier ordre, une tache est vue comme une source ponctuelle apparente*
-$ a_"app" = (1 + kappa) a, quad M_"app" = (1 + kappa) M, quad kappa = ⟨q⟩ / (R^2 - abs(a)^2) , $
-où $R$ est le rayon du cercle des capteurs. Ce point est décalé vers les capteurs et un peu plus intense. Le rayon et le profil n'apparaissent qu'à l'ordre $rho^4$. Pour une tache uniforme de rayon 1 m à 5 m du milieu du hangar, $kappa = 0","005$ : le point apparent est décalé de 2,5 cm, et de 10 cm pour un rayon de 2 m.
-
-Dans le cadre du projet, cette correction d'ordre $rho^4$ reste invisible (@fig:surf-cadre a). Le gain de $chi^2$ qu'apporterait le rayon, c'est-à-dire l'écart entre la tache et sa meilleure source ponctuelle en unités de bruit, ne dépasse pas 0,16, pour la tache la plus favorable (intensité $S$, rayon 2 m, à 8 m du milieu du hangar, près du mur du fond). Il faudrait au moins $log K approx 4$ pour que le BIC retienne un paramètre de plus. Le rayon n'est donc pas mesurable depuis le cercle, et la tache compte pour *trois paramètres*, comme une source ponctuelle. Côté stabilité, le problème reste bien posé au sens de Tikhonov sur un ensemble compact de taches (théorème B.10), mais l'erreur sur le rayon se dégrade comme $epsilon^(1\/4)$ pour un bruit $epsilon$, contre $epsilon$ pour la position.
-
-#figure(
-  image("images/fig_surf_cadre.png", width: 100%),
-  caption: [Taches dans le cadre du projet (64 capteurs, $sigma = 1","6 dot 10^(-3)$). (a) Gain de $chi^2$ apporté par le rayon d'une tache uniforme d'intensité $S$, par rapport à la meilleure source ponctuelle : il reste très loin du seuil du BIC. (b) Source centrale en disque uniforme centré, retirée des mesures comme un point d'intensité connue : la constante résiduelle est expliquée par une fausse source au centre, dont l'intensité est donnée en part de l'intensité totale cherchée $S$.],
-) <fig:surf-cadre>
-
-== Signal d'une tache radiale
+*Notations.* On reprend le cadre de l'annexe A : la densité $f$ est intégrable et à support compact dans $D_R$, et son signal s'écrit $Phi(t) = integral f(z) \/ abs(R e^(i t) - z)^2 dif A(z)$. Le lemme A.1 et le théorème de Fubini donnent, pour $n >= 0$,
+$ c_n = integral f(z) / (R^2 - abs(z)^2) (overline(z) / R)^n dif A(z) . $
+Une tache est _radiale_ de centre $a$ si $f(z) = h(abs(z - a))$, nulle hors du disque $B(a, rho)$, avec $abs(a) + rho < R$. On note $nu$ la loi (non normalisée, de masse $M$) de $q = abs(z - a)^2$ sous $f dif A$, $⟨q^k⟩ = M^(-1) integral q^k nu(dif q)$ ses moments, et $d_a (t)^2 = abs(R e^(i t) - a)^2$.
 
 #lemme-a(titre: [moyenne du noyau sur un cercle])[Pour $w in CC$ et $0 <= s < abs(w)$,
 $ 1/(2 pi) integral_0^(2 pi) (dif theta) / abs(w - s e^(i theta))^2 = 1 / (abs(w)^2 - s^2) . $]
@@ -487,9 +455,17 @@ la série convergeant uniformément car $rho^2 \/ d_a (t)^2 <= (rho \/ (R - abs(
 
 #preuve[En coordonnées polaires autour de $a$, $z = a + s e^(i theta)$, on intègre d'abord en $theta$ avec le lemme B.1 appliqué à $w = R e^(i t) - a$, puis on pose $q = s^2$. Le développement vient de $1 \/ (d^2 - q) = sum_k q^k \/ d^(2k + 2)$. Les formes fermées s'obtiennent en intégrant contre chaque loi ; pour la loi Bêta, $nu(dif q) = M (beta + 1)(1 - y)^beta dif y$ avec $q = rho^2 y$, et la représentation d'Euler $attach(F, bl: 2, br: 1)(1, 1; c; x) = (c - 1) integral_0^1 (1 - y)^(c - 2) (1 - x y)^(-1) dif y$ donne le résultat avec $c = beta + 2$.]
 
-Le noyau $z |-> 1 \/ abs(R e^(i t) - z)^2$ n'est pas harmonique : son laplacien vaut $4 \/ abs(R e^(i t) - z)^4 > 0$. C'est pourquoi une tache radiale n'est pas équivalente à un point en son centre, contrairement à l'intuition tirée de la propriété de la moyenne ; seul le noyau de Poisson $(R^2 - abs(z)^2) \/ abs(R e^(i t) - z)^2$ est harmonique.
+== Un disque n'est pas un point, mais presque
 
-== Un anneau est un point, un disque est un segment
+Le noyau $z |-> 1 \/ abs(R e^(i t) - z)^2$ n'est pas harmonique : son laplacien vaut $4 \/ abs(R e^(i t) - z)^4 > 0$. C'est pourquoi une tache radiale n'est pas équivalente à un point en son centre, contrairement à l'intuition tirée de la propriété de la moyenne ; seul le noyau de Poisson $(R^2 - abs(z)^2) \/ abs(R e^(i t) - z)^2$ est harmonique. Deux résultats exacts remplacent cette intuition (@fig:surf-equivalence).
+
+- *Un anneau est exactement un point.* Un anneau uniforme de centre $a$, de rayon $rho$ et d'intensité $M$ produit, sur le cercle des capteurs, exactement le signal d'une source ponctuelle d'intensité $lambda M$ placée en $lambda a$, avec $lambda > 1$ racine d'une équation du second degré. Le point équivalent est donc un peu plus loin du milieu du hangar que le centre de l'anneau.
+- *Un disque est un petit segment de points.* Un disque est une superposition d'anneaux concentriques ; chacun équivaut à un point de la demi-droite qui part du milieu du hangar et passe par $a$. Le disque équivaut donc à une ligne de sources ponctuelles sur un court segment, qui part de $a$ vers les capteurs.
+
+#figure(
+  image("images/fig_surf_equivalence.png", width: 100%),
+  caption: [(a) Ces anneaux, de centres et de rayons différents, produisent exactement le même signal que la source ponctuelle orange : les capteurs du cercle ne peuvent pas les distinguer. (b) Un disque est une superposition d'anneaux, donc une ligne de points sur un segment de cette demi-droite ; au premier ordre, on n'en voit que la moyenne, le point apparent.],
+) <fig:surf-equivalence>
 
 #proposition-a(titre: [anneau = point])[Soit un anneau uniforme de centre $a != 0$, de rayon $rho$ et de masse $M$, avec $abs(a) + rho < R$, et soit $lambda$ la plus petite racine de $p(lambda) = abs(a)^2 lambda^2 - (R^2 + abs(a)^2 - rho^2) lambda + R^2$. Alors $1 < lambda < R \/ abs(a)$, et l'anneau produit exactement le même signal que la source ponctuelle d'intensité $lambda M$ placée en $lambda a$.]
 
@@ -502,6 +478,10 @@ Le noyau $z |-> 1 \/ abs(R e^(i t) - z)^2$ n'est pas harmonique : son laplacien 
 En variable $u = overline(z) \/ R$, la tache correspond donc à une mesure positive $mu$ portée par un segment du rayon de direction $overline(a)$, qui commence exactement en $overline(a) \/ R$, et dont les moments sont les $c_n$ : $c_n = integral v^n dif mu(v)$.
 
 == Identifiabilité avec des données exactes
+
+C'est le pendant, pour les taches, du théorème d'unicité des sources ponctuelles (@annexe-theorie). *Avec des mesures exactes, les taches radiales sont identifiables à deux conditions : aucune n'est centrée au milieu du hangar, et deux taches ne sont jamais vues dans la même direction depuis ce point.* On retrouve alors leur nombre, leurs positions, leurs intensités et même leur profil complet. La preuve repose sur la structure en segments : des mesures portées par des segments disjoints sont déterminées par leurs moments, ce qui ne serait pas vrai pour des mesures étalées dans le plan.
+
+Plusieurs cas échappent à ce résultat. Les *anneaux* ne sont pas identifiables, puisque toute une famille d'anneaux donne le même signal (@fig:surf-equivalence a). Une tache *placée au milieu du hangar* ne produit qu'un signal constant : seule une combinaison de son intensité et de sa taille est connue. Deux taches *vues dans la même direction* depuis le milieu du hangar peuvent s'échanger une partie de leur intensité. Enfin, une *densité quelconque* n'est jamais identifiable : il existe des densités non nulles qui ne produisent aucun signal sur le cercle.
 
 #lemme-a(titre: [moments sur un ensemble mince])[Soit $K$ un compact du disque unité, d'aire nulle et de complémentaire connexe (par exemple une réunion finie de segments ne séparant pas le plan). Si deux mesures finies $mu, mu'$ portées par $K$ ont les mêmes moments $integral v^n dif mu = integral v^n dif mu'$ pour tout $n >= 0$, alors $mu = mu'$.]
 
@@ -519,7 +499,18 @@ En variable $u = overline(z) \/ R$, la tache correspond donc à une mesure posit
 
 #preuve[(1) découle de la proposition B.3 et (2) de la proposition B.2 avec $d_0 = R$. (3) Si $mu_1$ a une densité strictement positive sur $Gamma_1$ et si le segment $Gamma_2$ d'une tache de même direction est inclus dans $Gamma_1$, alors $mu_1 - e mu_2$ est encore, pour $e$ petit, la mesure d'une tache de centre $a_1$, et $mu_1 = (mu_1 - e mu_2) + e mu_2$. (4) Le signal vaut $integral Delta psi(z) P(z, t) dif A(z) = integral psi Delta_z P dif A = 0$ par la formule de Green, car le noyau de Poisson $P(dot, t)$ est harmonique dans $D_R$ et $psi$ est à support compact.]
 
-== La source ponctuelle apparente
+== Ce que voient vraiment les capteurs
+
+L'identifiabilité exacte ne dit rien de la précision. Le développement ci-dessus montre que la correction d'ordre $rho^2$ se confond avec un léger déplacement et une légère amplification du terme ponctuel. *Au premier ordre, une tache est vue comme une source ponctuelle apparente*
+$ a_"app" = (1 + kappa) a, quad M_"app" = (1 + kappa) M, quad kappa = ⟨q⟩ / (R^2 - abs(a)^2) , $
+où $R$ est le rayon du cercle des capteurs. Ce point est décalé vers les capteurs et un peu plus intense. Le rayon et le profil n'apparaissent qu'à l'ordre $rho^4$. Pour une tache uniforme de rayon 1 m à 5 m du milieu du hangar, $kappa = 0","005$ : le point apparent est décalé de 2,5 cm, et de 10 cm pour un rayon de 2 m.
+
+Dans le cadre du projet, cette correction d'ordre $rho^4$ reste invisible (@fig:surf-cadre a). Le gain de $chi^2$ qu'apporterait le rayon, c'est-à-dire l'écart entre la tache et sa meilleure source ponctuelle en unités de bruit, ne dépasse pas 0,16, pour la tache la plus favorable (intensité $S$, rayon 2 m, à 8 m du milieu du hangar, près du mur du fond). Il faudrait au moins $log K approx 4$ pour que le BIC retienne un paramètre de plus. Le rayon n'est donc pas mesurable depuis le cercle, et la tache compte pour *trois paramètres*, comme une source ponctuelle. Côté stabilité, le problème reste bien posé au sens de Tikhonov sur un ensemble compact de taches (théorème B.10), mais l'erreur sur le rayon se dégrade comme $epsilon^(1\/4)$ pour un bruit $epsilon$, contre $epsilon$ pour la position.
+
+#figure(
+  image("images/fig_surf_cadre.png", width: 100%),
+  caption: [Taches dans le cadre du projet (64 capteurs, $sigma = 1","6 dot 10^(-3)$). (a) Gain de $chi^2$ apporté par le rayon d'une tache uniforme d'intensité $S$, par rapport à la meilleure source ponctuelle : il reste très loin du seuil du BIC. (b) Source centrale en disque uniforme centré, retirée des mesures comme un point d'intensité connue : la constante résiduelle est expliquée par une fausse source au centre, dont l'intensité est donnée en part de l'intensité totale cherchée $S$.],
+) <fig:surf-cadre>
 
 #lemme-a[Pour $a in D_R$, en notant $partial_a$ et $partial_(overline(a))$ les dérivées de Wirtinger,
 $ 1 / d_a^4 = 1 / (R^2 - abs(a)^2) [1 + a partial_a + overline(a) partial_(overline(a))] 1 / d_a^2 . $]
