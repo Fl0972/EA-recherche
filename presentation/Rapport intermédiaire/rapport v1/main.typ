@@ -43,7 +43,7 @@ Retrouver des sources à partir de mesures faites à distance est un problème c
 
 == Lire les sources dans les mesures : la méthode de Prony
 
-Avec des capteurs sur un cercle, chaque source laisse une signature simple dans la série de Fourier des mesures, et un calcul algébrique donne le nombre de sources, leurs positions et leurs intensités : c'est la méthode de Prony @prony1795. Conçue pour des signaux mesurés à intervalles réguliers, comme en analyse spectrale, elle ne s'applique chez nous que grâce au cercle et au modèle en $1 \/ r^2$. Exacte sans bruit et instantanée, elle est très sensible au bruit, et ses variantes plus robustes, comme la méthode du faisceau de matrices, exigent elles aussi un cercle régulier. Ces travaux n'envisagent pas de source dominante : notre source centrale ne marque que le premier coefficient, mais son bruit les touche tous.
+Avec des capteurs sur un cercle, chaque source laisse une signature simple dans la série de Fourier des mesures, et un calcul algébrique donne le nombre de sources, leurs positions et leurs intensités : c'est la méthode de Prony @prony1795. Conçue pour des signaux mesurés à intervalles réguliers, comme en analyse spectrale, elle ne s'applique chez nous que grâce au cercle et au modèle en $1 \/ r^2$. Exacte sans bruit et instantanée, elle est très sensible au bruit.
 
 == Chercher peu de sources : la super-résolution
 

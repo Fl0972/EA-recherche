@@ -81,6 +81,9 @@ L'article de référence de la tomographie par émission (algorithme MLEM) pose 
 4. **Borne de Cramér-Rao de la source faible**, source centrale connue contre estimée.
 5. **Placement des capteurs** par information de Fisher.
 
+
+
+, et ses variantes plus robustes, comme la méthode du faisceau de matrices, exigent elles aussi un cercle régulier. Ces travaux n'envisagent pas de source dominante : notre source centrale ne marque que le premier coefficient, mais son bruit les touche tous.
 ## Références utiles (à vérifier par leur DOI avant citation)
 
 - Currie L. A., *Limits for qualitative detection and quantitative determination*, Anal. Chem. 40(3), 586–593 (1968).
