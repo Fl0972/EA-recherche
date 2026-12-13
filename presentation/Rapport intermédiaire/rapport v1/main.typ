@@ -322,15 +322,16 @@ Jusqu'ici, chaque source est un point. Sur le terrain, le plutonium se présente
   caption: [Taches dans le cadre du projet (64 capteurs, $sigma = 1","6 dot 10^(-3)$). (a) Gain de $chi^2$ apporté par le rayon d'une tache uniforme d'intensité $S$, par rapport à la meilleure source ponctuelle : il reste très loin du seuil du BIC. (b) Source centrale en disque uniforme centré, retirée des mesures comme un point d'intensité connue : la constante résiduelle est expliquée par une fausse source au centre, dont l'intensité est donnée en part de l'intensité totale cherchée $S$.],
 ) <fig:surf-cadre>
 
-#block(fill: rgb("#fffd11a1"), inset: 8pt, radius: 4pt, width: 100%, breakable: false)[
-  *Pistes pour la seconde moitié du projet.*
+
+ == Pistes pour la seconde moitié du projet.
+ Nos résultats montrent que ML + BIC localise très bien les sources dès que des capteurs sont placés dans le hangar, mais dans un cadre simplifié : un hangar plan et sans obstacle, et des capteurs dont la seule erreur est le bruit de comptage. Outre les sources étendues et la réestimation de la source centrale, nous envisageons donc, pour la suite du projet, de rendre ce cadre plus réaliste, d'optimiser la disposition des capteurs et d'améliorer nos méthodes :
   + *D'autres erreurs de mesure* : nous ne modélisons que le bruit de comptage ; un capteur réel a aussi des erreurs d'étalonnage et un bruit de fond, à ajouter au modèle de bruit.
   + *Une physique plus réaliste* : tenir compte des murs et des protections du hangar, qui atténuent le rayonnement, en simulant la réponse des capteurs comme à Fukushima @sugaya2017.
   + *Mieux placer les capteurs* : leur disposition compte plus que la méthode ; on peut chercher les positions qui apportent le plus d'information.
-  + *Des sources étendues* : simuler nos méthodes sur des taches, réestimer la source centrale (intensité, position, allongement) avec les sources cherchées, et mesurer la taille des taches avec des capteurs placés près d'elles, seuls capables de la voir.
+  + *Mieux modéliser le prior* : dans le cadre de ML+BIC, nous utilisons un prior uniforme ; une fois les données acquises, nous pourrions modéliser le problème avec plus de précision.
   + *Passer en trois dimensions* : les sources ne sont pas toutes au sol, et des capteurs à plusieurs hauteurs apporteraient une information que le plan ne donne pas.
-  + *melange de mesures * initialisation avec 
-]
+  + *Mélange de mesures* : essayer de mélanger les méthodes afin d'obtenir de meilleures bornes ou d'accélérer la convergence de nos algorithmes.
+
 
 #bibliography("biblio.bib", title: "Références", style: "ieee")
 
