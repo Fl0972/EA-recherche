@@ -347,11 +347,6 @@ Jusqu'ici, chaque source est un point. Sur le terrain, le plutonium se présente
 
 *La source centrale, en revanche, devra être réestimée.* Retirée des mesures comme un point d'intensité connue, une source centrale en forme de tache, même ronde et centrée, crée une fausse source au milieu du hangar : 10 % de l'intensité cherchée pour un rayon de 0,5 m, 40 % pour 1 m (@fig:surf-cadre b). Un décalage non modélisé de 1 cm de sa position déplace une source cherchée située à 5 m de 25 à 34 cm, soit trois à quatre fois la borne de Cramér–Rao. Cela confirme la recommandation de l'état de l'art (section 2.5) : il faut estimer l'intensité, la position et l'allongement de la source centrale en même temps que les sources cherchées.
 
-#figure(
-  image("images/fig_surf_cadre.png", width: 100%),
-  caption: [Taches dans le cadre du projet (64 capteurs, $sigma = 1","6 dot 10^(-3)$). (a) Gain de $chi^2$ apporté par le rayon d'une tache uniforme d'intensité $S$, par rapport à la meilleure source ponctuelle : il reste très loin du seuil du BIC. (b) Source centrale en disque uniforme centré, retirée des mesures comme un point d'intensité connue : la constante résiduelle est expliquée par une fausse source au centre, dont l'intensité est donnée en part de l'intensité totale cherchée $S$.],
-) <fig:surf-cadre>
-
 #block(fill: rgb("#fffd11a1"), inset: 8pt, radius: 4pt, width: 100%, breakable: false)[
   *Pistes pour la seconde moitié du projet.*
   + *D'autres erreurs de mesure* : nous ne modélisons que le bruit de comptage ; un capteur réel a aussi des erreurs d'étalonnage et un bruit de fond, à ajouter au modèle de bruit.
@@ -502,6 +497,11 @@ $ a_"app" = (1 + kappa) a, quad M_"app" = (1 + kappa) M, quad kappa = ⟨q⟩ / 
 où $R$ est le rayon du cercle des capteurs. Ce point est décalé vers les capteurs et un peu plus intense. Le rayon et le profil n'apparaissent qu'à l'ordre $rho^4$. Pour une tache uniforme de rayon 1 m à 5 m du milieu du hangar, $kappa = 0","005$ : le point apparent est décalé de 2,5 cm, et de 10 cm pour un rayon de 2 m.
 
 Dans le cadre du projet, cette correction d'ordre $rho^4$ reste invisible (@fig:surf-cadre a). Le gain de $chi^2$ qu'apporterait le rayon, c'est-à-dire l'écart entre la tache et sa meilleure source ponctuelle en unités de bruit, ne dépasse pas 0,16, pour la tache la plus favorable (intensité $S$, rayon 2 m, à 8 m du milieu du hangar, près du mur du fond). Il faudrait au moins $log K approx 4$ pour que le BIC retienne un paramètre de plus. Le rayon n'est donc pas mesurable depuis le cercle, et la tache compte pour *trois paramètres*, comme une source ponctuelle. Côté stabilité, le problème reste bien posé au sens de Tikhonov sur un ensemble compact de taches (théorème B.10), mais l'erreur sur le rayon se dégrade comme $epsilon^(1\/4)$ pour un bruit $epsilon$, contre $epsilon$ pour la position.
+
+#figure(
+  image("images/fig_surf_cadre.png", width: 100%),
+  caption: [Taches dans le cadre du projet (64 capteurs, $sigma = 1","6 dot 10^(-3)$). (a) Gain de $chi^2$ apporté par le rayon d'une tache uniforme d'intensité $S$, par rapport à la meilleure source ponctuelle : il reste très loin du seuil du BIC. (b) Source centrale en disque uniforme centré, retirée des mesures comme un point d'intensité connue : la constante résiduelle est expliquée par une fausse source au centre, dont l'intensité est donnée en part de l'intensité totale cherchée $S$.],
+) <fig:surf-cadre>
 
 == Signal d'une tache radiale
 
