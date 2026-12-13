@@ -39,8 +39,8 @@ METH = ["descente", "gauss_newton", "ml_bic", "blasso", "prony"]
 C = {"descente": "#e0a100", "gauss_newton": "#6a4fd6", "ml_bic": "#e2583e", "blasso": "#169f78", "prony": "#2a6fdb"}
 M = {"descente": "D", "gauss_newton": "v", "ml_bic": "s", "blasso": "^", "prony": "o"}
 NOM = {"descente": "Descente (industriel, N connu)", "gauss_newton": "Gauss–Newton (N connu)", "ml_bic": "ML + BIC",
-       "blasso": "Frank–Wolfe", "prony": "Prony (cercle seul)"}
-COURT = {"descente": "Descente", "gauss_newton": "Gauss–\nNewton", "ml_bic": "ML + BIC", "blasso": "Frank–\nWolfe",
+       "blasso": "BLASSO", "prony": "Prony (cercle seul)"}
+COURT = {"descente": "Descente", "gauss_newton": "Gauss–\nNewton", "ml_bic": "ML + BIC", "blasso": "BLASSO",
          "prony": "Prony"}
 PART = {"manque": ("plutonium manqué", "#4a5a78"), "inutile": ("intensité en trop", "#e08a3c"),
         "deplacement": ("déplacement", "#b9bec7")}

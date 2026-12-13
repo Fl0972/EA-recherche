@@ -125,7 +125,7 @@
   align(center, image("images/fig_m_prony.png", height: 88%)),
 )
 
-== BLASSO
+== BLASSO (résolu par Frank–Wolfe)
 
 #grid(columns: (1.15fr, 1fr), gutter: 1.5em,
   [

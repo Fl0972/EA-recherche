@@ -25,7 +25,7 @@ Ce problème présente des difficultés à la fois théoriques et pratiques. Sur
 
 De plus, la décroissance en $1\/r^2$ rend le modèle non linéaire et très lisse vu de loin, ce qui rend difficile la séparation de sources proches. Nous abordons ce problème avec trois familles de méthodes : algébriques (Prony), parcimonieuses (BLASSO) et statistiques (vraisemblance).
 
-Après l'état de l'art, nous présentons la méthode de l'industriel et nos trois méthodes de reconstruction, puis nous les comparons sur des simulations reproduisant le dispositif du projet. Nous terminons par des pistes d'amélioration pour la seconde moitié du projet.
+Après l'état de l'art, nous présentons la méthode de l'industriel et nos trois méthodes de reconstruction, puis nous les comparons sur des simulations reproduisant le dispositif du projet. Nous terminons par donner les nouvelles pistes de r pour la seconde moitié du projet.
 #pagebreak()
 
 
@@ -47,7 +47,7 @@ Avec des capteurs sur un cercle, chaque source laisse une signature simple dans 
 
 == Chercher peu de sources : la super-résolution
 
-On peut aussi chercher, parmi les répartitions de sources compatibles avec les mesures, celle de plus petite intensité totale. Ce problème, appelé BLASSO, est convexe, donc sans faux minimum, et le nombre de sources en découle. Les vraies sources sont retrouvées si elles sont assez éloignées les unes des autres et assez intenses devant le bruit @duval2015. Mais ces garanties portent sur des mesures de Fourier, le plus souvent en dimension un, et ignorent l'écart d'intensité entre les sources, notre principale difficulté. L'algorithme de Frank–Wolfe glissant @denoyelle2020 résout ce problème pour toute disposition de capteurs et toute loi de mesure : c'est notre deuxième méthode.
+On peut aussi chercher, parmi les répartitions de sources compatibles avec les mesures, celle de plus petite intensité totale. Ce problème, appelé BLASSO, est convexe, donc sans faux minimum, et le nombre de sources en découle. Les vraies sources sont retrouvées si elles sont assez éloignées les unes des autres et assez intenses devant le bruit @duval2015. Mais ces garanties portent sur des mesures de Fourier, le plus souvent en dimension un, et ignorent l'écart d'intensité entre les sources, notre principale difficulté. L'algorithme de Frank–Wolfe glissant @denoyelle2020 résout ce problème pour toute disposition de capteurs et toute loi de mesure. Le BLASSO, résolu par cet algorithme, est notre deuxième méthode.
 
 == Le point de vue statistique
 
@@ -55,7 +55,7 @@ Si l'on connaît la loi du bruit, la meilleure estimation rend les mesures obser
 
 == Ce qui reste ouvert
 
-Nos trois méthodes viennent de ces trois familles : Prony des méthodes algébriques, le Frank–Wolfe de la super-résolution, ML + BIC de l'approche statistique. Mais aucun des travaux que nous avons lus ne traite notre difficulté principale : retrouver des sources faibles à côté d'une source centrale très intense.
+Nos trois méthodes viennent de ces trois familles : Prony des méthodes algébriques, le BLASSO de la super-résolution, ML + BIC de l'approche statistique. Mais aucun des travaux que nous avons lus ne traite notre difficulté principale : retrouver des sources faibles à côté d'une source centrale très intense.
 
 On la retrouve en astronomie, pour apercevoir une planète tout près de son étoile, avec trois enseignements. D'abord, pour des capteurs qui comptent des particules, le bruit de la source forte croît comme la racine de son intensité : il fixe la plus petite source détectable @currie1968, qui diminue quand on mesure plus longtemps. Ensuite, la source forte n'est jamais connue parfaitement : une erreur d'un pourcent sur son intensité laisse un résidu aussi grand qu'une source cent fois plus faible, et il vaut mieux la réestimer avec les autres que la soustraire telle quelle. Enfin, la difficulté est la plus grande près de la source forte, là où les signaux se confondent.
 
@@ -122,13 +122,13 @@ Comme $abs(u_i) = abs(z_i) \/ R < 1$, la suite d'une source s'éteint d'autant p
 
 Instantanée mais fragile, la méthode de Prony peut surtout servir de point de départ à des méthodes plus précises.
 
-== Frank–Wolfe / BLASSO
+== BLASSO
 
-*Idée.* Au lieu de chercher $N$ et les positions minimisant @eq:probleme, problème non convexe, on cherche une distribution de sources $mu = sum_i I_i thin delta_(z_i)$ qui minimise un critère *convexe* :
+*Idée.* Au lieu de chercher $N$ et les positions minimisant @eq:probleme, problème non convexe, on cherche une distribution de sources $mu = sum_i I_i thin delta_(z_i)$ qui minimise un critère *convexe*, appelé BLASSO :
 $ min_(mu >= 0) thin 1/2 sum_(k=1)^K ((y_k - sum_i I_i thin phi(s_k, z_i)) / sigma_k)^2 + lambda sum_i I_i . $ <eq:blasso>
-$lambda$ est le « prix » d'une unité d'intensité : une source n'est gardée que si elle explique assez de signal pour le payer, et $N$ découle de la minimisation. On la résout par une variante de l'algorithme de Frank–Wolfe @denoyelle2020.
+$lambda$ est le « prix » d'une unité d'intensité : une source n'est gardée que si elle explique assez de signal pour le payer, et $N$ découle de la minimisation. Le BLASSO est le problème à résoudre ; l'algorithme qui le résout est celui de Frank–Wolfe, dans sa variante glissante @denoyelle2020.
 
-*Algorithme.* Soit $eta(z)$ la ressemblance, divisée par $lambda$, entre le résidu et le signal d'une source placée en $z$, mesures et signal divisés par $sigma_k$ :
+*Algorithme (Frank–Wolfe glissant).* Soit $eta(z)$ la ressemblance, divisée par $lambda$, entre le résidu et le signal d'une source placée en $z$, mesures et signal divisés par $sigma_k$ :
 $ eta(z) = 1/lambda sum_(k=1)^K r_k thin phi(s_k, z) / sigma_k , quad quad r_k = (y_k - sum_i I_i thin phi(s_k, z_i)) / sigma_k , $
 où $r_k$ est le résidu laissé par les sources déjà placées. Ajouter en $z$ une petite source d'intensité $Delta I$ change le critère de $lambda (1 - eta(z)) Delta I$. On part de zéro source et on répète :
 + *Où ajouter ?* On cherche le maximum $z^star$ de $eta$ (grille fine du domaine, puis affinage) : c'est là qu'un ajout fait le plus baisser le critère.
@@ -143,7 +143,7 @@ où $r_k$ est le résidu laissé par les sources déjà placées. Ajouter en $z$
 
 == ML + BIC
 
-*Idée.* On sépare les deux questions que le Frank–Wolfe mélange dans $lambda$ : où sont les sources (maximum de vraisemblance, sans pénalité) et combien il y en a (critère BIC @schwarz1978, sans paramètre à régler).
+*Idée.* On sépare les deux questions que le BLASSO mélange dans $lambda$ : où sont les sources (maximum de vraisemblance, sans pénalité) et combien il y en a (critère BIC @schwarz1978, sans paramètre à régler).
 
 *Maximum de vraisemblance.* D'après le modèle de bruit, $y_k tilde cal(N)(Phi_theta (s_k), sigma_k^2)$, indépendamment pour chaque capteur. La vraisemblance vaut donc $p(y | theta) prop e^(-chi^2(theta) \/ 2)$, où $chi^2(theta)$ est le critère de @eq:probleme : maximiser la vraisemblance revient exactement à résoudre @eq:probleme.
 
@@ -184,7 +184,7 @@ sous les contraintes $sum_j gamma_(i j) <= I_i$ et $sum_i gamma_(i j) <= hat(I)_
   - *Deux cas.* « 2 sources » : la source centrale et une source cherchée ($N = 1$) d'intensité $I_1 = S$, avec $I_c = 100 S$. « 5 sources » : la source centrale et quatre sources cherchées ($N = 4$), d'intensités tirées au hasard de somme $S$, avec $I_c = 25 S$. Dans les deux cas, la source centrale est 100 fois plus intense qu'une source cherchée moyenne. Elle est connue et retirée des mesures, et n'agit que par son bruit : le score ne porte que sur les sources cherchées.
   - *Cadre du projet.* Bruit de comptage de niveau $sigma = 1","6 dot 10^(-3)$ (@eq:bruit). Les positions des sources cherchées sont tirées au hasard dans le hangar.
   - *100 tirages par cas*, identiques pour toutes les méthodes. Les figures donnent les intervalles de confiance à 95 %.
-  - La descente et Gauss–Newton reçoivent le vrai nombre de sources ; ML + BIC, le Frank–Wolfe et Prony l'estiment. Prony n'utilise que les capteurs du cercle.
+  - La descente et Gauss–Newton reçoivent le vrai nombre de sources ; ML + BIC, le BLASSO et Prony l'estiment. Prony n'utilise que les capteurs du cercle.
   - Les reconstructions sont évaluées par le score de transport (@sec:mesure, $tau = 0","5$) : 0 pour une reconstruction parfaite, 1 si l'on n'annonce rien.
   - Calculs sur un processeur Intel Core i5-10210U (4 cœurs).
 ]
@@ -195,7 +195,7 @@ sous les contraintes $sum_j gamma_(i j) <= I_i$ et $sum_i gamma_(i j) <= hat(I)_
   *À retenir.*
   + *ML + BIC et Prony sont exacts*, à deux comme à cinq sources.
   + *La descente est inexacte même sur le cercle*, à cause du conditionnement. *Avec la grille, la descente et Gauss–Newton échouent*, par un défaut de leur critère.
-  + *Le Frank–Wolfe annonce trop de sources à cinq sources* : sans bruit, sa pénalité est presque nulle.
+  + *Le BLASSO annonce trop de sources à cinq sources* : sans bruit, sa pénalité est presque nulle.
 ]
 
 On retire d'abord le bruit, pour voir ce que chaque méthode peut faire dans le meilleur des cas (@fig:sans-bruit). Une méthode qui échoue ici échouera aussi avec du bruit.
@@ -209,7 +209,7 @@ On retire d'abord le bruit, pour voir ce que chaque méthode peut faire dans le 
 
 *Avec la grille, la descente et Gauss–Newton restent bloqués dans des minima locaux*, à quelques dizaines de centimètres de leur point de départ. Partie loin de la vraie source, la source estimée prédit un fort signal sur les capteurs de la grille voisins, qui ne mesurent presque rien : son intensité tombe presque à zéro et le critère devient plat en position.
 
-*Le Frank–Wolfe éparpille l'intensité.* À cinq sources sur le cercle, il annonce en moyenne 9 sources pour 4 (score 0,52). Sans bruit, son paramètre $lambda$, réglé sur le niveau de bruit, est presque nul : rien n'empêche d'ajouter de petites sources qui expliquent un reste de signal, et une partie de l'intensité est placée à côté des vraies sources.
+*Le BLASSO éparpille l'intensité.* À cinq sources sur le cercle, il annonce en moyenne 9 sources pour 4 (score 0,52). Sans bruit, son paramètre $lambda$, réglé sur le niveau de bruit, est presque nul : rien n'empêche d'ajouter de petites sources qui expliquent un reste de signal, et une partie de l'intensité est placée à côté des vraies sources.
 
 == Le cadre du projet : deux et cinq sources <sec:cadre-resultats>
 
@@ -217,7 +217,7 @@ On retire d'abord le bruit, pour voir ce que chaque méthode peut faire dans le 
   *À retenir.*
   + *À deux sources, le cercle suffit* : toutes les méthodes se valent (score 0,13 à 0,14), sauf la descente (0,19).
   + *À cinq sources, le cercle ne suffit plus* : toutes les méthodes approchent ou dépassent 1. Elles retrouvent à peu près la quantité totale de plutonium, mais la placent au mauvais endroit.
-  + *Avec la grille, ML + BIC est quasi parfait* (0,001 dans les deux cas). Le Frank–Wolfe suit (0,007 à cinq sources), avec de petites sources parasites.
+  + *Avec la grille, ML + BIC est quasi parfait* (0,001 dans les deux cas). Le BLASSO suit (0,007 à cinq sources), avec de petites sources parasites.
 ]
 
 #figure(
@@ -225,17 +225,17 @@ On retire d'abord le bruit, pour voir ce que chaque méthode peut faire dans le 
   caption: [Cadre du projet ($sigma = 1","6 dot 10^(-3)$) : score de transport moyen et sa décomposition en plutonium manqué, intensité en trop et déplacement (termes de @eq:transport), 100 tirages par barre. (a, b) 2 sources, (c, d) 5 sources ; cercle seul à gauche, cercle + grille à droite. Prony n'utilise que le cercle et n'apparaît qu'à gauche.],
 ) <fig:cadre>
 
-*À deux sources, ce sont les mesures qui limitent, pas la méthode* (@fig:cadre a). Gauss–Newton, ML + BIC, le Frank–Wolfe et Prony ont le même score, et presque tout ce score est du déplacement : la source est trouvée, mais placée à environ 0,1 de sa vraie position en moyenne. C'est la précision que permettent les mesures du cercle : avec une seule source, ces méthodes tirent des mesures tout ce qu'elles contiennent.
+*À deux sources, ce sont les mesures qui limitent, pas la méthode* (@fig:cadre a). Gauss–Newton, ML + BIC, le BLASSO et Prony ont le même score, et presque tout ce score est du déplacement : la source est trouvée, mais placée à environ 0,1 de sa vraie position en moyenne. C'est la précision que permettent les mesures du cercle : avec une seule source, ces méthodes tirent des mesures tout ce qu'elles contiennent.
 
-*À cinq sources, le cercle ne voit pas assez bien l'intérieur du hangar* (@fig:cadre c). ML + BIC, le meilleur, a un score de 0,87 et dépasse 1 dans 39 % des tirages ; le Frank–Wolfe et Prony dépassent 1 en moyenne. Le plutonium manqué et l'intensité en trop sont presque égaux (23 % et 24 % pour ML + BIC) : les méthodes retrouvent la quantité totale, mais en placent une partie loin des vraies sources, si bien qu'elle est comptée deux fois, par exemple quand une source estimée est placée entre deux vraies sources. ML + BIC n'annonce que trois sources dans 81 % des tirages : la source la plus faible ou la plus proche du centre ne se distingue pas du bruit. Connaître le nombre de sources n'aide pas : Gauss–Newton, qui le reçoit, ne fait pas mieux (0,89).
+*À cinq sources, le cercle ne voit pas assez bien l'intérieur du hangar* (@fig:cadre c). ML + BIC, le meilleur, a un score de 0,87 et dépasse 1 dans 39 % des tirages ; le BLASSO et Prony dépassent 1 en moyenne. Le plutonium manqué et l'intensité en trop sont presque égaux (23 % et 24 % pour ML + BIC) : les méthodes retrouvent la quantité totale, mais en placent une partie loin des vraies sources, si bien qu'elle est comptée deux fois, par exemple quand une source estimée est placée entre deux vraies sources. ML + BIC n'annonce que trois sources dans 81 % des tirages : la source la plus faible ou la plus proche du centre ne se distingue pas du bruit. Connaître le nombre de sources n'aide pas : Gauss–Newton, qui le reçoit, ne fait pas mieux (0,89).
 
-*Avec la grille, ML + BIC est quasi parfait* (@fig:cadre b, d). Il trouve le bon nombre de sources dans 96 % des tirages et place l'intensité à quelques millièmes près. Le Frank–Wolfe est un peu moins précis : il trouve le bon nombre de sources dans 74 % des tirages et annonce sinon de petites sources parasites, qui pèsent peu dans le score. La descente et Gauss–Newton restent bloqués dans des minima locaux, comme sans bruit.
+*Avec la grille, ML + BIC est quasi parfait* (@fig:cadre b, d). Il trouve le bon nombre de sources dans 96 % des tirages et place l'intensité à quelques millièmes près. Le BLASSO est un peu moins précis : il trouve le bon nombre de sources dans 74 % des tirages et annonce sinon de petites sources parasites, qui pèsent peu dans le score. La descente et Gauss–Newton restent bloqués dans des minima locaux, comme sans bruit.
 
 == Robustesse : bruit et source centrale <sec:robustesse>
 
 #block(fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[
   *À retenir.*
-  + *Avec la grille, ML + BIC et le Frank–Wolfe résistent à tout le balayage* : même avec une mesure cent fois plus courte, ML + BIC reste sous 0,015 à cinq sources.
+  + *Avec la grille, ML + BIC et le BLASSO résistent à tout le balayage* : même avec une mesure cent fois plus courte, ML + BIC reste sous 0,015 à cinq sources.
   + *Sur le cercle, le bruit et la source centrale dégradent toutes les méthodes de la même façon.* À cinq sources, ni une mesure cent fois plus longue ni l'absence de source centrale ne suffisent : ML + BIC reste entre 0,37 et 0,50.
 ]
 
@@ -248,9 +248,9 @@ On fait varier, autour du cadre du projet, le niveau de bruit, de $sigma = 1","6
 
 *Le bruit et la source centrale agissent de la même façon.* Le bruit d'un capteur est dominé par la source centrale et croît comme $sigma sqrt(I_c)$ : multiplier la source centrale par dix revient à multiplier $sigma$ par environ 3. Les courbes le confirment : à deux sources sur le cercle, le score vaut 0,42 avec une source centrale dix fois plus forte, comme avec $sigma$ multiplié par 3.
 
-*À deux sources, le cercle tient jusqu'à une mesure trois fois plus courte* (score 0,42 à $sigma = 5 dot 10^(-3)$). Avec une mesure cent fois plus courte, toutes les méthodes dépassent 1, sauf le Frank–Wolfe (0,85) : sa pénalité l'empêche d'annoncer une source trop faible, et il manque la moitié du plutonium, sans rien annoncer en trop.
+*À deux sources, le cercle tient jusqu'à une mesure trois fois plus courte* (score 0,42 à $sigma = 5 dot 10^(-3)$). Avec une mesure cent fois plus courte, toutes les méthodes dépassent 1, sauf le BLASSO (0,85) : sa pénalité l'empêche d'annoncer une source trop faible, et il manque la moitié du plutonium, sans rien annoncer en trop.
 
-*À cinq sources, le cercle reste insuffisant dans tous les cas.* Même avec une mesure cent fois plus longue, ML + BIC n'atteint que 0,37, et 0,50 sans source centrale. Le Frank–Wolfe et Prony font nettement moins bien. Avec la grille, au contraire, ML + BIC reste sous 0,015 et le Frank–Wolfe sous 0,05 sur tout le balayage.
+*À cinq sources, le cercle reste insuffisant dans tous les cas.* Même avec une mesure cent fois plus longue, ML + BIC n'atteint que 0,37, et 0,50 sans source centrale. Le BLASSO et Prony font nettement moins bien. Avec la grille, au contraire, ML + BIC reste sous 0,015 et le BLASSO sous 0,05 sur tout le balayage.
 
 == Synthèse <sec:synthese>
 
@@ -272,7 +272,7 @@ Le @tab:synthese rassemble les scores des sections 4.2 et 4.3 et le temps de cal
     [Descente (industriel, $N$ connu)], [0,19], [1,00], [1,18], [1,08], [3 à 14 s],
     [Gauss–Newton ($N$ connu)], [*0,13*], [1,03], [0,89], [1,12], [0,1 s],
     [*ML + BIC*], [0,14], [*0,001*], [*0,87*], [*0,001*], [1,5 s],
-    [Frank–Wolfe], [*0,13*], [*0,001*], [1,26], [0,007], [0,9 s],
+    [BLASSO], [*0,13*], [*0,001*], [1,26], [0,007], [0,9 s],
     [Prony (cercle seul)], [0,14], [0,14], [1,16], [1,16], [0,02 s],
     table.hline(),
   ),
@@ -282,7 +282,7 @@ Le @tab:synthese rassemble les scores des sections 4.2 et 4.3 et le temps de cal
 
 *ML + BIC est la meilleure méthode, dans tous les cas étudiés* (@tab:synthese). Il obtient le meilleur score, ou un score égal au meilleur aux fluctuations de tirage près, et il est quasi parfait dès que des capteurs sont placés dans le hangar. Trois ingrédients expliquent ce résultat.
 - *Il pondère chaque capteur par son bruit.* Un capteur qui reçoit beaucoup de signal est plus bruité. La descente et Gauss–Newton, qui ajustent le même modèle sans cette pondération, restent bloqués dans des minima locaux dès qu'on ajoute une grille.
-- *Il choisit le nombre de sources sans réglage.* Le critère BIC n'ajoute une source que si elle explique assez de signal par rapport au bruit. Le Frank–Wolfe dépend de sa pénalité $lambda$ : presque nulle sans bruit, elle laisse passer des sources parasites.
+- *Il choisit le nombre de sources sans réglage.* Le critère BIC n'ajoute une source que si elle explique assez de signal par rapport au bruit. Le BLASSO dépend de sa pénalité $lambda$ : presque nulle sans bruit, elle laisse passer des sources parasites.
 - *Il part d'un bon point.* Chaque nouvelle source est placée là où le résidu ressemble le plus à une source, avant d'être ajustée : on évite les minima locaux où s'arrête la descente.
 Son temps de calcul, de l'ordre de la seconde, est négligeable devant la durée d'une campagne de mesures.
 
@@ -341,7 +341,7 @@ Dans le cadre du projet, cette correction d'ordre $rho^4$ reste invisible (@fig:
 
 == Conséquences pour la suite
 
-*Les méthodes ponctuelles restent valables pour les taches faibles.* Prony, le Frank–Wolfe et ML + BIC n'ont pas à être modifiés : il suffit de lire chaque source reconstruite comme le point apparent d'une tache. Le vrai centre de la tache est sur la même demi-droite, un peu plus près du milieu du hangar, à quelques centimètres près.
+*Les méthodes ponctuelles restent valables pour les taches faibles.* Prony, le BLASSO et ML + BIC n'ont pas à être modifiés : il suffit de lire chaque source reconstruite comme le point apparent d'une tache. Le vrai centre de la tache est sur la même demi-droite, un peu plus près du milieu du hangar, à quelques centimètres près.
 
 *La source centrale, en revanche, ne peut plus être retirée telle quelle.* Dans nos méthodes, son intensité est connue et elle est retirée comme un point. Si c'est une tache, même ronde et parfaitement centrée, elle laisse sur tous les capteurs une constante que ML + BIC explique par une fausse source au centre : 10 % de l'intensité cherchée pour un rayon de 0,5 m et 40 % pour 1 m, à une source cherchée (@fig:surf-cadre b). Une erreur sur sa position est encore plus coûteuse : un décalage non modélisé de 1 cm déplace une source cherchée située à 5 m de 25 à 34 cm, soit trois à quatre fois la borne de Cramér–Rao (9 cm). Un allongement de 2 m sur 1,6 m la déplace de 50 cm à 1 m selon son orientation. Cela confirme la recommandation de l'état de l'art (section 2.5) : il faut *réestimer la source centrale*, au moins son intensité, sa position et son allongement, en même temps que les sources cherchées.
 
