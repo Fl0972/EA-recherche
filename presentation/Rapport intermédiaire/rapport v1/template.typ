@@ -184,7 +184,9 @@
   // Mise en page aérée : interligne plus grand et vrai espace entre paragraphes
   set par(justify: true, leading: 0.78em, spacing: 1.25em, first-line-indent: 0pt)
   show math.equation: set text(font: police-maths)
-  set math.equation(numbering: "(1)")
+  set math.equation(numbering: "(1)", supplement: none)
+  // Renvoi à une équation affiché « (5) » et non « Équation 5 »
+  show ref: it => if it.element != none and it.element.func() == math.equation [(#it)] else { it }
   // équations centrées : de l'air au-dessus et au-dessous
   show math.equation.where(block: true): set block(above: 1.3em, below: 1.3em)
   // listes : retrait et espace entre les points
