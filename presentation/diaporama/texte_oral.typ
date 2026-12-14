@@ -157,52 +157,47 @@
 - rappel du score : 0 parfait, 1 = ne rien annoncer, > 1 = pire que rien
 
 == Diapo 13 — Sans bruit
-#orateur([Florian], [1 min 45])
+#orateur([Florian], [1 min 30])
 
 - *Pourquoi sans bruit* : meilleur cas possible ; échec ici = échec avec bruit
-- *Lecture* : une barre par méthode ; pleine = cercle seul, hachurée = cercle + grille dans le hangar ; pointillé à 1 = ne rien annoncer
-- *Gauss–Newton, nouvelle venue* : la descente, mais avec des pas adaptés à la courbure du critère ; ajoutée pour comprendre l'échec de la descente ; reçoit aussi N
-- *ML + BIC et Prony retrouvent les sources*, à 2 comme à 5 (Prony 0,002 : quasi parfait)
-- *Descente : échec dès 5 sources, même sur le cercle (1,04)*
-  - source faible → mesures presque inchangées → critère presque plat dans sa direction → tout petits pas
-  - limite de 20 000 itérations atteinte sans converger
-  - Gauss–Newton, pas adaptés → 0,10 : c'est bien la lenteur de la descente
-- *BLASSO : trop de sources à 5 (0,52)*
-  - fait payer chaque unité d'intensité annoncée, prix réglé sur le bruit
-  - sans bruit, prix presque nul → petites sources en trop
-- *Grille : descente et Gauss–Newton échouent (~1)* : départ au hasard → coincés dans un creux qui n'est pas le plus profond, près du départ
-- Prony : une seule barre, cercle seul
+- *Lecture* : pleine = cercle seul, hachurée = cercle + grille ; pointillé à 1 = ne rien annoncer
+- *Gauss–Newton* : descente qui tient compte de la courbure ; ajouté pour diagnostiquer la descente ; reçoit aussi N
+- *ML + BIC et Prony retrouvent les sources*, à 2 comme à 5
+- *Descente : échec dès 5 sources, même sur le cercle*
+  - source faible → critère presque plat dans sa direction → la descente n'avance plus
+  - Gauss–Newton → 0,10 : c'est bien la descente qui est en cause
+- *BLASSO : trop de sources à 5* : pénalité réglée sur le bruit → sans bruit, presque nulle → petites sources en trop
+- *Grille : descente et Gauss–Newton échouent* : départ au hasard → minimum local près du départ
+- Prony : cercle seul, une seule barre
 
 == Diapo 14 — Dans le cadre du projet
-#orateur([Florian], [1 min 45])
+#orateur([Florian], [1 min 30])
 
-- *Cadre du projet* : bruit réel de capteurs qui comptent des particules ; centrale 100 × une source cherchée moyenne ; moyenne sur 100 tirages
+- *Cadre du projet* : bruit de comptage réel ; centrale 100 × une source cherchée moyenne
 - *2 sources : le cercle suffit*
-  - toutes à 0,13–0,14, sauf la descente (0,19)
-  - score ≈ que du déplacement : source trouvée à ~10 cm près = précision permise par le cercle, quelle que soit la méthode
+  - toutes à 0,13–0,14, sauf la descente
+  - score ≈ que du déplacement : source trouvée à ~10 cm = précision permise par le cercle, quelle que soit la méthode
 - *5 sources sur le cercle : rien ne fait mieux que ne rien annoncer*
-  - toutes autour de 1 ou au-dessus ; meilleure : ML + BIC, 0,87
-  - quantité totale de plutonium à peu près bonne, mais mal placée
-- *Connaître N n'aide pas* : Gauss–Newton, qui le reçoit → 0,89
-- *Grille : ML + BIC (0,001) et BLASSO (0,007) quasi parfaits*
+  - toutes autour de 1 ; meilleure : ML + BIC, 0,87
+  - bonne quantité de plutonium, mais mal placée
+- *Connaître N n'aide pas* : Gauss–Newton, qui le reçoit, ne fait pas mieux
+- *Grille : ML + BIC et BLASSO quasi parfaits*
 
 == Diapo 15 — Un exemple à 5 sources
-#orateur([Florian], [1 min 15])
+#orateur([Florian], [1 min])
 
 - *Un tirage, pour voir ce que cachent les moyennes* ; ronds verts = vraies, croix orange = annoncées
-- *ML + BIC, cercle* : 2 sources proches du haut fusionnées → 3 annoncées au lieu de 4
-- *Descente, cercle (4 sources données)* : fusionne aussi le haut + 4#super[e] source fausse près de la centrale
-- *Attention* : ici descente (0,61) ≈ ML + BIC (0,62) → hasard du tirage ; en moyenne 1,18 contre 0,87
-- *Grille : ML + BIC retrouve les 4* (0,00)
+- *Cercle* : les 2 sources proches du haut fusionnées, par ML + BIC comme par la descente ; la descente ajoute une fausse source près de la centrale
+- *Grille : ML + BIC retrouve les 4*
 
 == Diapo 16 — Synthèse
 #orateur([Florian], [1 min 30])
 
-- *Cercle, 2 sources : tout se vaut*, sauf la descente (moins précise, 100 × plus lente que Gauss–Newton)
-- *ML + BIC meilleur partout* (ou à égalité à quelques centièmes) ; 3 raisons :
-  - tient compte du bruit de chaque capteur : capteur peu fiable = poids plus faible
-  - choisit N sans réglage : source ajoutée seulement si elle améliore assez l'accord avec les mesures
-  - bon point de départ : chaque source placée là où il reste le plus de signal inexpliqué
+- *Cercle, 2 sources : tout se vaut*, sauf la descente
+- *ML + BIC meilleur partout* ; 3 raisons :
+  - pondère chaque capteur par son bruit
+  - choisit N sans réglage (BIC)
+  - bon point de départ : chaque source ajoutée là où le résidu est le plus fort
 - *Temps* : ~1 s, négligeable devant une campagne de mesures
 - *Message principal : la disposition des capteurs limite, pas la méthode*
   - cercle seul : 1 source à côté de la centrale oui, 4 non
@@ -238,6 +233,24 @@
   afaire,
   [Et un temps de mesure plus long ?],
   [Sur le cercle à 5 sources, même une mesure cent fois plus longue laisse ML + BIC à 0,37 : le verrou est la disposition des capteurs.],
+  [Florian],
+  [Comment est fixé le seuil de Prony ?],
+  [On simule le bruit seul des capteurs et on prend le niveau qu'il ne dépasse que 1 fois sur 100 : le bruit seul ne crée une fausse source qu'une fois sur cent.],
+  [Florian],
+  [Pourquoi la matrice a-t-elle autant de valeurs singulières non nulles que de sources ?],
+  [Pour une source, les harmoniques forment une suite géométrique : les lignes de la matrice sont toutes proportionnelles, une seule composante. N sources → N composantes.],
+  [Florian],
+  [Prony n'est-il pas exact sans bruit ? Son score vaut 0,002.],
+  [Quasi exact : 0,002 sur une échelle où 1 = ne rien annoncer.],
+  [Florian],
+  [Pourquoi la descente échoue-t-elle sans bruit à 5 sources ?],
+  [Une source faible rend le critère presque plat dans sa direction : la descente atteint sa limite de 20 000 itérations sans converger. Gauss–Newton, qui tient compte de la courbure, descend à 0,10.],
+  [Florian],
+  [Sur l'exemple à 5 sources, la descente fait aussi bien que ML + BIC (0,61 contre 0,62) ?],
+  [Hasard du tirage : en moyenne sur 100 tirages, la descente est à 1,18 et ML + BIC à 0,87.],
+  [Florian],
+  [Combien de tirages derrière chaque barre ?],
+  [100 configurations tirées au hasard, les mêmes pour toutes les méthodes.],
   [Florian],
   [D'où vient le $log K$ du BIC ?],
   [Diapo de secours « D'où vient le $log K$ de ML + BIC ? ».],
