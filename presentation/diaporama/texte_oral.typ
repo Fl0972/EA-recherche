@@ -1,6 +1,6 @@
 // Texte oral de la soutenance du 15/12/2026, diapo par diapo (fichier commun).
 // Chacun remplace les « À compléter » de ses diapos. Compiler : typst compile texte_oral.typ
-// Les numéros de diapo sont ceux du pied de page de diapo_v3.pdf.
+// Les numéros de diapo sont ceux du pied de page de diapo_v4.pdf.
 
 #set document(title: "Soutenance du 15/12 : texte oral")
 #set page(paper: "a4", margin: (x: 2cm, y: 2cm), numbering: "1 / 1")
@@ -23,7 +23,7 @@
 #align(center)[
   #text(size: 18pt, weight: "bold", fill: rgb("#1f4e79"))[Soutenance du 15/12 : texte oral]
   #v(-0.3em)
-  #text(size: 11pt, fill: luma(80))[Diapo par diapo · diaporama `diapo_v3.typ` · 25 à 30 minutes]
+  #text(size: 11pt, fill: luma(80))[Diapo par diapo · diaporama `diapo_v4.typ` · 25 à 30 minutes]
 ]
 
 #note[
@@ -39,13 +39,13 @@
   table.hline(),
   [*Partie*], [*Diapos*], [*Orateur*], [*Durée*],
   table.hline(stroke: 0.5pt),
-  [Introduction : le problème, ce que l'on minimise, pourquoi c'est difficile], [2 à 4], [Solal], afaire,
-  [Méthodes : descente, BLASSO, ML + BIC], [6, 8, 9], [Cyril], afaire,
-  [Méthode de Prony], [7], [Florian], [2 min 30],
-  [Cadre expérimental], [11], [Cyril], afaire,
-  [Mesurer une reconstruction (score)], [12], [Solal], afaire,
-  [Résultats], [13 à 16], [Florian], [5 min 30],
-  [Conclusion et ouverture], [17], [Solal], afaire,
+  [Plan et le problème : contexte, état de l'art, modélisation, difficultés], [1 à 7], [Solal], afaire,
+  [Méthodes : descente, BLASSO, ML + BIC], [9, 11, 12], [Cyril], afaire,
+  [Méthode de Prony], [10], [Florian], [2 min 30],
+  [Cadre expérimental], [14], [Cyril], afaire,
+  [Évaluer une reconstruction (score)], [15], [Solal], afaire,
+  [Résultats], [16 à 19], [Florian], [5 min 30],
+  [Ouverture : les taches, pistes pour la suite], [21 à 24], [Solal], afaire,
   table.hline(stroke: 0.5pt),
   [*Total*], [], [], [*25 à 30 min*],
   table.hline(),
@@ -53,24 +53,37 @@
 
 = 1. Le problème
 
-== Page de titre et intercalaire « Le problème »
+== Page de titre et diapo 1 — Plan
 #orateur([Solal], afaire)
 
 #afaire
 
-== Diapo 2 — Le problème
-#text(size: 9.5pt, fill: luma(90))[Titre actuel de la diapo dans `diapo_v3.typ` : « Cadresol al », sans doute une faute de frappe.]
-
+== Intercalaire « Le problème »
 #orateur([Solal], afaire)
 
 #afaire
 
-== Diapo 3 — Ce que l'on veut minimiser
+== Diapo 3 — Contexte
 #orateur([Solal], afaire)
 
 #afaire
 
-== Diapo 4 — Pourquoi c'est difficile
+== Diapo 4 — État de l'art
+#orateur([Solal], afaire)
+
+#afaire
+
+== Diapo 5 — Modélisation
+#orateur([Solal], afaire)
+
+#afaire
+
+== Diapo 6 — Pour résumer ce que l'on veut minimiser
+#orateur([Solal], afaire)
+
+#afaire
+
+== Diapo 7 — Les difficultés
 #orateur([Solal], afaire)
 
 #afaire
@@ -86,16 +99,16 @@
 
 #afaire
 
-== Diapo 6 — Descente de gradient (méthode de l'industriel)
+== Diapo 9 — Descente de gradient (méthode de l'industriel)
 #orateur([Cyril], afaire)
 
 #afaire
 
-== Diapo 7 — Méthode de Prony
+== Diapo 10 — Méthode de Prony
 #orateur([Florian], [2 min 30])
 
 - *Idée de départ* : capteurs régulièrement répartis sur un cercle → chaque capteur repéré par son angle, de 0 à 360°
-  - mesure de chaque capteur en fonction de son angle = une courbe qui fait le tour du cercle (comme sur la diapo « Pourquoi c'est difficile ») ; une bosse en face de chaque source
+  - mesure de chaque capteur en fonction de son angle = une courbe qui fait le tour du cercle (comme sur la diapo « Les difficultés ») ; une bosse en face de chaque source
   - courbe qui revient à son départ après un tour → décomposée en harmoniques = coefficients de Fourier
 - *Chaque source = une suite géométrique* dans ces harmoniques 
   - raison → *position* (direction + distance au centre / rayon du cercle)
@@ -121,12 +134,12 @@
   - capteurs sur un cercle obligatoires : des capteurs ailleurs ne servent à rien
   - information d'une source qui décroît d'harmonique en harmonique ; bruit de la source centrale partout pareil → source faible ou proche du centre perdue
 
-== Diapo 8 — BLASSO (résolu par Frank–Wolfe)
+== Diapo 11 — BLASSO (résolu par Frank–Wolfe)
 #orateur([Cyril], afaire)
 
 #afaire
 
-== Diapo 9 — ML + BIC
+== Diapo 12 — ML + BIC
 #orateur([Cyril], afaire)
 
 #afaire
@@ -138,7 +151,7 @@
 
 #afaire
 
-== Diapo 11 — Cadre expérimental
+== Diapo 14 — Cadre expérimental
 #orateur([Cyril], afaire)
 
 #afaire
@@ -147,7 +160,7 @@
   *À dire ici, car tout le monde s'en sert ensuite.* « 2 sources » = la source centrale + *une* source cherchée (N = 1) ; « 5 sources » = la source centrale + quatre sources cherchées. Dans les deux cas, la source centrale est 100 fois plus intense qu'une source cherchée moyenne.
 ]
 
-== Diapo 12 — Noter une reconstruction
+== Diapo 15 — Évaluer une reconstruction
 #orateur([Solal], afaire)
 
 #afaire
@@ -156,7 +169,7 @@
   *À dire ici.* Score de transport : 0 = parfait, 1 = ne rien annoncer, au-dessus de 1 = pire que de ne rien annoncer. Il est pondéré par l'intensité : manquer une petite source coûte peu. Déplacer de l'intensité de plus de $tau = 50$ cm coûte plus cher que de ne pas l'annoncer.
 ]
 
-== Diapo 13 — Sans bruit
+== Diapo 16 — Sans bruit
 #orateur([Florian], [1 min 30])
 
 - d'abord le cas idéal sans bruit, puis le cadre du projet
@@ -170,7 +183,7 @@
 - *BLASSO : trop de sources à 5* : pénalité réglée sur le bruit → sans bruit, presque nulle → petites sources en trop
 - *Grille : descente et Gauss–Newton échouent* : départ au hasard → minimum local près du départ
 
-== Diapo 14 — Dans le cadre du projet
+== Diapo 17 — Dans le cadre du projet
 #orateur([Florian], [1 min 30])
 
 - *Cadre du projet* : bruit de comptage réel ; centrale 100 × une source cherchée moyenne
@@ -183,14 +196,14 @@
 - *Connaître N n'aide pas* : Gauss–Newton, qui le reçoit, ne fait pas mieux
 - *Grille : ML + BIC et BLASSO quasi parfaits*
 
-== Diapo 15 — Un exemple à 5 sources
+== Diapo 18 — Un exemple à 5 sources
 #orateur([Florian], [1 min])
 
 - *Un tirage, pour voir ce que cachent les moyennes* ; ronds verts = vraies, croix orange = annoncées
 - *Cercle* : les 2 sources proches du haut fusionnées, par ML + BIC comme par la descente ; la descente ajoute une fausse source près de la centrale
 - *Grille : ML + BIC retrouve les 4*
 
-== Diapo 16 — Synthèse
+== Diapo 19 — Synthèse
 #orateur([Florian], [1 min 30])
 
 - *Cercle, 2 sources : tout se vaut*, sauf la descente
@@ -203,14 +216,39 @@
   - cercle seul : 1 source à côté de la centrale oui, 4 non
   - capteurs dans le hangar → tout change
 
-= 4. Conclusion et ouverture
+= 4. Ouverture
 
-== Diapo 17 — Conclusion et ouverture
+== Intercalaire « Ouverture »
 #orateur([Solal], afaire)
 
-#afaire (la diapo est encore vide dans `diapo_v3.typ`).
+#afaire
 
-= 5. Questions possibles
+== Diapo 21 — Des sources ponctuelles aux taches
+#orateur([Solal], afaire)
+
+#afaire
+
+== Diapo 22 — Une tache est un segment de points
+#orateur([Solal], afaire)
+
+#afaire
+
+== Diapo 23 — Ce que voient vraiment les capteurs
+#orateur([Solal], afaire)
+
+#afaire
+
+== Diapo 24 — Pistes pour la suite
+#orateur([Solal], afaire)
+
+#afaire
+
+= 5. Diapos de secours (annexes)
+
+- *Diapo 26 — Comment marche Gauss–Newton ?* : à afficher si une question porte sur Gauss–Newton.
+- *Diapo 27 — Comment marche Prony ?* (Florian) : harmoniques et formule de $c_n$, pourquoi le rang de la matrice de Hankel donne $N$, seuil du bruit (une fausse source sur cent), étapes de l'algorithme. À afficher pour les questions sur Prony.
+
+= 6. Questions possibles
 
 #table(
   columns: (1fr, 1.6fr, auto),
@@ -235,10 +273,10 @@
   [Sur le cercle à 5 sources, même une mesure cent fois plus longue laisse ML + BIC à 0,37 : le verrou est la disposition des capteurs.],
   [Florian],
   [Comment est fixé le seuil de Prony ?],
-  [On simule le bruit seul des capteurs et on prend le niveau qu'il ne dépasse que 1 fois sur 100 : le bruit seul ne crée une fausse source qu'une fois sur cent.],
+  [On simule le bruit seul des capteurs et on prend le niveau qu'il ne dépasse que 1 fois sur 100 : le bruit seul ne crée une fausse source qu'une fois sur cent Diapo de secours 27.],
   [Florian],
   [Pourquoi la matrice a-t-elle autant de valeurs singulières non nulles que de sources ?],
-  [Pour une source, les harmoniques forment une suite géométrique : les lignes de la matrice sont toutes proportionnelles, une seule composante. N sources → N composantes.],
+  [Pour une source, les harmoniques forment une suite géométrique : les lignes de la matrice sont toutes proportionnelles, une seule composante. N sources → N composantes Diapo de secours 27.],
   [Florian],
   [Prony n'est-il pas exact sans bruit ? Son score vaut 0,002.],
   [Quasi exact : 0,002 sur une échelle où 1 = ne rien annoncer.],
@@ -259,10 +297,10 @@
   table.hline(),
 )
 
-= 6. Points de cohérence à vérifier ensemble
+= 7. Points de cohérence à vérifier ensemble
 
 #set list(marker: case)
-- *Mêmes chiffres partout* : les scores cités à l'oral sont ceux du tableau de synthèse (diapo 16) et du rapport (tableau 1).
+- *Mêmes chiffres partout* : les scores cités à l'oral sont ceux du tableau de synthèse (diapo 19) et du rapport (tableau 1).
 - *Même définition du score* dans toutes les bouches : 0 parfait, 1 ne rien annoncer, au-dessus de 1 pire que rien.
 - *« 2 sources » veut dire $N = 1$* (une source cherchée) : le dire une fois au cadre expérimental, puis s'y tenir.
 - *Le cas test (10 et 90, à 2,7 m)* est présenté une seule fois, sur la descente ; les autres y renvoient.

@@ -307,34 +307,34 @@ avec le signal prédit au capteur $s_k$ :
 
 == Synthèse
 
-#grid(columns: (1.2fr, 1fr), gutter: 1.5em,
+// Tableau en pleine largeur, avec le temps de calcul (rapport, tableau 1) ; message dessous.
+#align(center, block(width: 92%, {
+  set text(size: 20pt)
+  table(
+    columns: (auto, 1fr, 1fr, 1fr, 1fr, auto),
+    align: (left, center, center, center, center, center),
+    stroke: none, inset: 6pt,
+    table.hline(),
+    [], table.cell(colspan: 2)[*2 sources*], table.cell(colspan: 2)[*5 sources*], [],
+    [], [Cercle], [\+ grille], [Cercle], [\+ grille], [*Temps*],
+    table.hline(stroke: 0.5pt),
+    [Descente], [0,19], [1,00], [1,18], [1,08], [3 à 14 s],
+    [Gauss–Newton], [*0,13*], [1,03], [0,89], [1,12], [0,1 s],
+    [*ML + BIC*], [0,14], [*0,001*], [*0,87*], [*0,001*], [1,5 s],
+    [BLASSO], [*0,13*], [*0,001*], [1,26], [0,007], [0,9 s],
+    [Prony], [0,14], [--], [1,16], [--], [0,02 s],
+    table.hline(),
+  )
+}))
+#align(center, petit[Score de transport moyen, cadre du projet, 100 tirages par case ; temps médian d'une reconstruction à 5 sources. Prony n'utilise que le cercle.])
+#grid(columns: (1.5fr, 1fr), gutter: 1.2em, align: horizon,
   [
     #set text(size: 18pt)
-    #table(
-      columns: (auto, 1fr, 1fr, 1fr, 1fr),
-      align: (left, center, center, center, center),
-      stroke: none, inset: 6pt,
-      table.hline(),
-      [], table.cell(colspan: 2)[*2 sources*], table.cell(colspan: 2)[*5 sources*],
-      [], [Cercle], [\+ grille], [Cercle], [\+ grille],
-      table.hline(stroke: 0.5pt),
-      [Descente], [0,19], [1,00], [1,18], [1,08],
-      [Gauss–Newton], [*0,13*], [1,03], [0,89], [1,12],
-      [*ML + BIC*], [0,14], [*0,001*], [*0,87*], [*0,001*],
-      [BLASSO], [*0,13*], [*0,001*], [1,26], [0,007],
-      [Prony], [0,14], [--], [1,16], [--],
-      table.hline(),
-    )
-    #petit[Score de transport moyen, cadre du projet, 100 tirages par case. Prony n'utilise que le cercle.]
-  ],
-  [
-    #v(0.5em)
-    - *2 sources* : toutes les méthodes se valent, sauf la descente.
+    - *2 sources* : sur le cercle, toutes les méthodes se valent, sauf la descente.
     - *5 sources* : avec la grille, *ML + BIC est quasi parfait*.
-    - Le point de départ compte : partir au hasard ne suffit pas.
-    #v(0.5em)
-    #cle[Le facteur limitant est la *disposition des capteurs*, pas la méthode.]
+    - Partis au hasard, descente et Gauss–Newton se bloquent dans des minima locaux avec la grille.
   ],
+  cle[Le facteur limitant est la *disposition des capteurs*, pas la méthode.],
 )
 
 // ==================================================================================================
@@ -494,4 +494,31 @@ Alors $hat(N) = N$, et l'erreur sur les positions et les intensités est de l'or
     #moins[−] $N$ doit être connu ; minimum *local* : tout dépend du départ.
   ],
   align(center, image("images/fig_m_gauss_newton.png", height: 88%)),
+)
+
+
+== Comment marche Prony ?
+
+// Code : localisation/prony.py (prony_circle, niveau_bruit). Figure de la diapo Prony : python figures_methodes.py.
+#set text(size: 17pt)
+#grid(columns: (1fr, 1fr), gutter: 1.5em,
+  [
+    *Les harmoniques.* Centre du cercle à l'origine, capteurs en $R e^(upright(i) t_k)$, $t_k = 2 pi k \/ K$ :
+    #cle[
+      $ c_n = 1/K sum_(k=1)^K y_k thin e^(-upright(i) n t_k) = sum_(i=1)^N w_i thin u_i^n $
+      - $u_i = overline(z_i) \/ R$ : position ($abs(u_i) < 1$)
+      - #box[$w_i = I_i \/ (R^2 - abs(z_i)^2)$] : intensité
+    ]
+    *Pourquoi on compte les sources.* Matrice de Hankel $H = [c_(m+k)]_(m, k)$ : ligne $m + 1$ = ligne $m$ décalée.
+    - 1 source : $c_(n+1) = u thin c_n$ → lignes proportionnelles → *rang 1*.
+    - $N$ sources : *rang $N$* → $N$ valeurs singulières non nulles.
+    #moins[−] l'information d'une source décroît comme $abs(u_i)^n$, le bruit de la source centrale touche tous les $c_n$ pareil.
+  ],
+  [
+    *Algorithme* (calcul direct, quelques centièmes de seconde) :
+    + *Harmoniques* $c_0, dots, c_(K\/2 - 1)$ par transformée de Fourier discrète.
+    + *Nombre de sources* : valeurs singulières de $H$ au-dessus du seuil. Seuil = quantile 99 % de la plus grande valeur singulière du *bruit seul*, simulé avec les $sigma_k$ des capteurs. Par l'inégalité de Weyl, le bruit ne crée une fausse source qu'*une fois sur cent*.
+    + *Positions* : les $u_i$ sont les valeurs propres du décalage $H_(m) -> H_(m+1)$, restreint aux $N$ premières directions ; $z_i = R thin overline(u_i)$.
+    + *Intensités* : moindres carrés sur $c_n = sum_i w_i u_i^n$, puis $I_i = w_i (R^2 - abs(z_i)^2)$.
+  ],
 )
