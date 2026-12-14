@@ -39,12 +39,12 @@
   table.hline(),
   [*Partie*], [*Diapos*], [*Orateur*], [*Durée*],
   table.hline(stroke: 0.5pt),
-  [Introduction : le problème, ce que l'on minimise, pourquoi c'est difficile], [1 à 4], [Solal], afaire,
-  [Cadre expérimental], [5], [Cyril], afaire,
-  [Mesurer une reconstruction (score)], [6], [Solal], afaire,
-  [Méthodes : descente, BLASSO, ML + BIC], [7, 8, 10, 11], [Cyril], afaire,
-  [Méthode de Prony], [9], [Florian], [2 min 30],
-  [Résultats], [12 à 16], [Florian], [6 min 30],
+  [Introduction : le problème, ce que l'on minimise, pourquoi c'est difficile], [2 à 4], [Solal], afaire,
+  [Méthodes : descente, BLASSO, ML + BIC], [6, 8, 9], [Cyril], afaire,
+  [Méthode de Prony], [7], [Florian], [2 min 30],
+  [Cadre expérimental], [11], [Cyril], afaire,
+  [Mesurer une reconstruction (score)], [12], [Solal], afaire,
+  [Résultats], [13 à 16], [Florian], [5 min 30],
   [Conclusion et ouverture], [17], [Solal], afaire,
   table.hline(stroke: 0.5pt),
   [*Total*], [], [], [*25 à 30 min*],
@@ -53,12 +53,14 @@
 
 = 1. Le problème
 
-== Page de titre et diapo 1 — intercalaire « Le problème »
+== Page de titre et intercalaire « Le problème »
 #orateur([Solal], afaire)
 
 #afaire
 
 == Diapo 2 — Le problème
+#text(size: 9.5pt, fill: luma(90))[Titre actuel de la diapo dans `diapo_v3.typ` : « Cadresol al », sans doute une faute de frappe.]
+
 #orateur([Solal], afaire)
 
 #afaire
@@ -73,41 +75,23 @@
 
 #afaire
 
-== Diapo 5 — Cadre expérimental
-#orateur([Cyril], afaire)
-
-#afaire
-
-#note[
-  *À dire ici, car tout le monde s'en sert ensuite.* « 2 sources » = la source centrale + *une* source cherchée (N = 1) ; « 5 sources » = la source centrale + quatre sources cherchées. Dans les deux cas, la source centrale est 100 fois plus intense qu'une source cherchée moyenne.
-]
-
-== Diapo 6 — Noter une reconstruction
-#orateur([Solal], afaire)
-
-#afaire
-
-#note[
-  *À dire ici.* Score de transport : 0 = parfait, 1 = ne rien annoncer, au-dessus de 1 = pire que de ne rien annoncer. Il est pondéré par l'intensité : manquer une petite source coûte peu. Déplacer de l'intensité de plus de $tau = 50$ cm coûte plus cher que de ne pas l'annoncer.
-]
-
 = 2. Les méthodes
 
 #note[
   Le même *cas test* sert aux quatre méthodes : deux sources cherchées d'intensités 10 et 90, à 2,7 m l'une de l'autre, cercle seul, cadre du projet. Le présenter une fois, sur la diapo de la descente ; les autres y renvoient.
 ]
 
-== Diapo 7 — intercalaire « Les méthodes »
+== Intercalaire « Les méthodes »
 #orateur([Cyril], afaire)
 
 #afaire
 
-== Diapo 8 — Descente de gradient (méthode de l'industriel)
+== Diapo 6 — Descente de gradient (méthode de l'industriel)
 #orateur([Cyril], afaire)
 
 #afaire
 
-== Diapo 9 — Méthode de Prony
+== Diapo 7 — Méthode de Prony
 #orateur([Florian], [2 min 30])
 
 - *Idée de départ* : capteurs régulièrement répartis sur un cercle → chaque capteur repéré par son angle, de 0 à 360°
@@ -137,28 +121,45 @@
   - capteurs sur un cercle obligatoires : des capteurs ailleurs ne servent à rien
   - information d'une source qui décroît d'harmonique en harmonique ; bruit de la source centrale partout pareil → source faible ou proche du centre perdue
 
-== Diapo 10 — BLASSO (résolu par Frank–Wolfe)
+== Diapo 8 — BLASSO (résolu par Frank–Wolfe)
 #orateur([Cyril], afaire)
 
 #afaire
 
-== Diapo 11 — ML + BIC
+== Diapo 9 — ML + BIC
 #orateur([Cyril], afaire)
 
 #afaire
 
 = 3. Résultats
 
-== Diapo 12 — intercalaire « Résultats » (transition)
-#orateur([Florian], [20 s])
+== Intercalaire « Résultats »
+#orateur([Cyril], afaire)
 
-- d'abord le cas idéal sans bruit, puis le cadre du projet
-- rappel : « 2 sources » = centrale + 1 cherchée ; « 5 sources » = centrale + 4 cherchées
-- rappel du score : 0 parfait, 1 = ne rien annoncer, > 1 = pire que rien
+#afaire
+
+== Diapo 11 — Cadre expérimental
+#orateur([Cyril], afaire)
+
+#afaire
+
+#note[
+  *À dire ici, car tout le monde s'en sert ensuite.* « 2 sources » = la source centrale + *une* source cherchée (N = 1) ; « 5 sources » = la source centrale + quatre sources cherchées. Dans les deux cas, la source centrale est 100 fois plus intense qu'une source cherchée moyenne.
+]
+
+== Diapo 12 — Noter une reconstruction
+#orateur([Solal], afaire)
+
+#afaire
+
+#note[
+  *À dire ici.* Score de transport : 0 = parfait, 1 = ne rien annoncer, au-dessus de 1 = pire que de ne rien annoncer. Il est pondéré par l'intensité : manquer une petite source coûte peu. Déplacer de l'intensité de plus de $tau = 50$ cm coûte plus cher que de ne pas l'annoncer.
+]
 
 == Diapo 13 — Sans bruit
 #orateur([Florian], [1 min 30])
 
+- d'abord le cas idéal sans bruit, puis le cadre du projet
 - *Pourquoi sans bruit* : meilleur cas possible ; échec ici = échec avec bruit
 - *Lecture* : pleine = cercle seul, hachurée = cercle + grille ; pointillé à 1 = ne rien annoncer
 - *Gauss–Newton* : descente qui tient compte de la courbure ; ajouté pour diagnostiquer la descente ; reçoit aussi N
