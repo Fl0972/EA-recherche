@@ -200,8 +200,9 @@
 #orateur([Florian], [1 min])
 
 - *Un tirage, pour voir ce que cachent les moyennes* ; ronds verts = vraies, croix orange = annoncées
-- *Cercle* : les 2 sources proches du haut fusionnées, par ML + BIC comme par la descente ; la descente ajoute une fausse source près de la centrale
-- *Grille : ML + BIC retrouve les 4*
+- *Descente, cercle* : rate une des 2 sources proches du bas, met une fausse source près de la centrale → 1,09
+- *ML + BIC, cercle* : les 2 sources proches du bas fusionnées → 3 annoncées, 0,67
+- *Grille : ML + BIC retrouve les 4* → 0
 
 == Diapo 19 — Synthèse
 #orateur([Florian], [1 min 30])
@@ -284,8 +285,8 @@
   [Pourquoi la descente échoue-t-elle sans bruit à 5 sources ?],
   [Une source faible rend le critère presque plat dans sa direction : la descente atteint sa limite de 20 000 itérations sans converger. Gauss–Newton, qui tient compte de la courbure, descend à 0,10.],
   [Florian],
-  [Sur l'exemple à 5 sources, la descente fait aussi bien que ML + BIC (0,61 contre 0,62) ?],
-  [Hasard du tirage : en moyenne sur 100 tirages, la descente est à 1,18 et ML + BIC à 0,87.],
+  [Pourquoi ce tirage-là ?],
+  [Choisi proche des moyennes sur 100 tirages : descente 1,09 (moyenne 1,18), ML + BIC cercle 0,67 (0,87), grille 0 (0,001).],
   [Florian],
   [Combien de tirages derrière chaque barre ?],
   [100 configurations tirées au hasard, les mêmes pour toutes les méthodes.],
