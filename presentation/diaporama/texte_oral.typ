@@ -39,13 +39,13 @@
   table.hline(),
   [*Partie*], [*Diapos*], [*Orateur*], [*Durée*],
   table.hline(stroke: 0.5pt),
-  [Le problème], [1 à 6], afaire, afaire,
-  [Descente de gradient], [8], afaire, afaire,
+  [Introduction : le problème, ce que l'on minimise, pourquoi c'est difficile], [1 à 4], [Solal], afaire,
+  [Cadre expérimental], [5], [Cyril], afaire,
+  [Mesurer une reconstruction (score)], [6], [Solal], afaire,
+  [Méthodes : descente, BLASSO, ML + BIC], [7, 8, 10, 11], [Cyril], afaire,
   [Méthode de Prony], [9], [Florian], [2 min 30],
-  [BLASSO], [10], afaire, afaire,
-  [ML + BIC], [11], afaire, afaire,
   [Résultats], [12 à 16], [Florian], [6 min 30],
-  [Conclusion], [17], afaire, afaire,
+  [Conclusion et ouverture], [17], [Solal], afaire,
   table.hline(stroke: 0.5pt),
   [*Total*], [], [], [*25 à 30 min*],
   table.hline(),
@@ -54,27 +54,27 @@
 = 1. Le problème
 
 == Page de titre et diapo 1 — intercalaire « Le problème »
-#orateur(afaire, afaire)
+#orateur([Solal], afaire)
 
 #afaire
 
 == Diapo 2 — Le problème
-#orateur(afaire, afaire)
+#orateur([Solal], afaire)
 
 #afaire
 
 == Diapo 3 — Ce que l'on veut minimiser
-#orateur(afaire, afaire)
+#orateur([Solal], afaire)
 
 #afaire
 
 == Diapo 4 — Pourquoi c'est difficile
-#orateur(afaire, afaire)
+#orateur([Solal], afaire)
 
 #afaire
 
 == Diapo 5 — Cadre expérimental
-#orateur(afaire, afaire)
+#orateur([Cyril], afaire)
 
 #afaire
 
@@ -83,7 +83,7 @@
 ]
 
 == Diapo 6 — Noter une reconstruction
-#orateur(afaire, afaire)
+#orateur([Solal], afaire)
 
 #afaire
 
@@ -98,45 +98,50 @@
 ]
 
 == Diapo 7 — intercalaire « Les méthodes »
-#orateur(afaire, afaire)
+#orateur([Cyril], afaire)
 
 #afaire
 
 == Diapo 8 — Descente de gradient (méthode de l'industriel)
-#orateur(afaire, afaire)
+#orateur([Cyril], afaire)
 
 #afaire
 
 == Diapo 9 — Méthode de Prony
 #orateur([Florian], [2 min 30])
 
-- *Idée de départ.* Les capteurs sont régulièrement répartis sur un cercle. On peut donc voir les mesures comme un signal qui dépend de l'angle du capteur, et le décomposer en harmoniques, comme un son : une partie constante, une partie qui oscille une fois sur le tour, deux fois, etc. Ce sont les coefficients de Fourier.
-- *Ce que fait une source sur ces harmoniques.* Le calcul montre que chaque source y laisse une suite géométrique : chaque harmonique vaut la précédente multipliée par un même nombre, la raison de la suite.
-  - La raison donne la *position* de la source : sa direction, et sa distance au centre rapportée au rayon du cercle.
-  - Le premier terme de la suite donne son *intensité*.
-  - C'est la formule affichée : $c_n$ est l'harmonique numéro $n$, $u_i$ la raison de la source $i$, $w_i$ son premier terme.
-  - Cette raison est plus petite que 1 : la suite s'éteint, et d'autant plus vite que la source est proche du centre. Une source proche du centre ne marque que les premières harmoniques.
-- *Retrouver les sources revient donc à démêler plusieurs suites géométriques additionnées.* C'est un problème classique, résolu dès 1795 par Prony : on obtient les raisons comme racines d'un polynôme, par un calcul direct.
-- *Combien de sources ? (graphique du bas).* On range les harmoniques dans un tableau où chaque ligne est la précédente décalée d'un cran.
-  - Sans bruit, ce tableau ne contient que N directions indépendantes, une par source.
-  - Pour les compter, on mesure le poids de chaque direction : ce sont les « valeurs singulières » du graphique, rangées de la plus grande à la plus petite. N sont grandes, les autres sont nulles.
-  - Avec du bruit, les autres ne sont plus nuls. On simule le bruit seul des capteurs et on regarde jusqu'où il peut monter : c'est le pointillé. On ne garde que les valeurs au-dessus. Le seuil est réglé pour qu'une fausse source n'apparaisse qu'une fois sur cent.
-- *Sur le cas test.* La première valeur, la source forte, est largement au-dessus du seuil. La deuxième, la source faible, tombe juste en dessous, au niveau du bruit : Prony n'annonce qu'une source.
-  - Cette source fait 98 : elle absorbe la source faible, et elle est placée à environ 50 cm de la forte, entre les deux.
-  - Score 1,14 : au-delà de 50 cm d'erreur, déplacer de l'intensité coûte plus cher que de ne rien annoncer.
-  - Ce n'est pas un problème de réglage : même avec ce seuil, le meilleur que nous ayons, la source faible est vraiment dans le bruit.
-- *Points forts.* Pas d'itération ni de point de départ à choisir : quelques centièmes de seconde. Sans bruit, la méthode retrouve tout, nombre de sources compris.
-- *Points faibles.*
-  - Il faut des capteurs sur un cercle : des capteurs ailleurs ne servent à rien.
-  - L'information d'une source décroît d'une harmonique à la suivante, alors que le bruit de la source centrale touche toutes les harmoniques de la même façon. Une source faible, ou proche du centre, se perd dans le bruit.
+- *Idée de départ* : capteurs régulièrement répartis sur un cercle → mesures = signal selon l'angle du capteur
+  - décomposé en harmoniques, comme un son : partie constante, 1 oscillation par tour, 2, … = coefficients de Fourier
+- *Chaque source = une suite géométrique* dans ces harmoniques : chacune = la précédente × un même nombre (la raison)
+  - raison → *position* (direction + distance au centre / rayon du cercle)
+  - premier terme → *intensité*
+  - formule affichée : $c_n$ = harmonique $n$, $u_i$ = raison de la source $i$, $w_i$ = premier terme
+  - raison < 1 → la suite s'éteint, d'autant plus vite que la source est proche du centre
+- *Retrouver les sources = démêler plusieurs suites additionnées* : problème classique, Prony (1795) → raisons = racines d'un polynôme, calcul direct
+- *Combien de sources ? (graphique du bas)*
+  - harmoniques rangées dans un tableau, chaque ligne = la précédente décalée d'un cran
+  - sans bruit : N directions indépendantes, une par source
+  - poids de chaque direction = « valeurs singulières », de la plus grande à la plus petite → N grandes, le reste nul
+  - avec bruit, le reste n'est plus nul → on simule le bruit seul des capteurs, jusqu'où il monte = pointillé
+  - on ne garde que les valeurs au-dessus ; fausse source une fois sur cent
+- *Cas test*
+  - 1#super[re] valeur (source forte) : largement au-dessus
+  - 2#super[e] (source faible) : juste en dessous, au niveau du bruit → 1 seule source annoncée
+  - source de 98 : absorbe la faible, placée à ~50 cm de la forte, entre les deux
+  - score 1,14 : au-delà de 50 cm d'erreur, déplacer coûte plus cher que ne rien annoncer
+  - pas un problème de réglage : même avec notre meilleur seuil, la faible est dans le bruit
+- *Points forts* : pas d'itération, pas de point de départ → quelques centièmes de seconde ; sans bruit, retrouve tout, N compris
+- *Points faibles*
+  - capteurs sur un cercle obligatoires : des capteurs ailleurs ne servent à rien
+  - information d'une source qui décroît d'harmonique en harmonique ; bruit de la source centrale partout pareil → source faible ou proche du centre perdue
 
 == Diapo 10 — BLASSO (résolu par Frank–Wolfe)
-#orateur(afaire, afaire)
+#orateur([Cyril], afaire)
 
 #afaire
 
 == Diapo 11 — ML + BIC
-#orateur(afaire, afaire)
+#orateur([Cyril], afaire)
 
 #afaire
 
@@ -145,55 +150,66 @@
 == Diapo 12 — intercalaire « Résultats » (transition)
 #orateur([Florian], [20 s])
 
-- « Pour comparer les méthodes, on part du cas idéal, sans bruit, puis on passe au cadre du projet. »
-- Rappeler les deux cas : « 2 sources », c'est la source centrale et une seule source cherchée ; « 5 sources », la source centrale et quatre sources cherchées.
-- Rappeler le score : 0 pour une reconstruction parfaite, 1 si l'on n'annonce rien, au-dessus de 1 c'est pire que de ne rien annoncer.
+- d'abord le cas idéal sans bruit, puis le cadre du projet
+- rappel : « 2 sources » = centrale + 1 cherchée ; « 5 sources » = centrale + 4 cherchées
+- rappel du score : 0 parfait, 1 = ne rien annoncer, > 1 = pire que rien
 
 == Diapo 13 — Sans bruit
 #orateur([Florian], [1 min 45])
 
-- *Pourquoi commencer sans bruit.* On voit ce que chaque méthode sait faire dans le meilleur des cas : une méthode qui échoue ici échouera aussi avec du bruit.
-- *Lire le graphique.* Une barre par méthode. Pleine : capteurs sur le cercle seul. Hachurée : cercle plus grille de capteurs dans le hangar. Le pointillé à 1, c'est « ne rien annoncer ».
-- *Une méthode de plus : Gauss–Newton.* C'est la descente de gradient, mais qui tient compte de la courbure du critère pour choisir la taille de ses pas. On l'a ajoutée pour comprendre pourquoi la descente échoue. Comme la descente, on lui donne le nombre de sources.
-- *ML + BIC et Prony retrouvent les sources*, à 2 comme à 5 sources (Prony à 0,002 : quasi parfait).
-- *La descente échoue dès 5 sources, même sur le cercle (1,04).* Une source faible change très peu les mesures : le critère est presque plat dans sa direction, et la descente y avance à tout petits pas. Elle atteint sa limite de 20 000 itérations sans converger. Gauss–Newton, qui adapte ses pas, descend à 0,10 : c'est donc bien la lenteur de la descente qui est en cause.
-- *Le BLASSO annonce trop de sources à 5 sources (0,52).* Le BLASSO fait payer chaque unité d'intensité annoncée, et ce prix est réglé sur le niveau du bruit. Sans bruit, il est presque nul : rien ne l'empêche d'ajouter de petites sources en trop.
-- *Avec la grille, la descente et Gauss–Newton échouent (autour de 1).* Ils partent d'un point au hasard et restent coincés dans un creux du critère qui n'est pas le plus profond, près de leur point de départ.
-- Prony n'a qu'une barre : il n'utilise que le cercle.
+- *Pourquoi sans bruit* : meilleur cas possible ; échec ici = échec avec bruit
+- *Lecture* : une barre par méthode ; pleine = cercle seul, hachurée = cercle + grille dans le hangar ; pointillé à 1 = ne rien annoncer
+- *Gauss–Newton, nouvelle venue* : la descente, mais avec des pas adaptés à la courbure du critère ; ajoutée pour comprendre l'échec de la descente ; reçoit aussi N
+- *ML + BIC et Prony retrouvent les sources*, à 2 comme à 5 (Prony 0,002 : quasi parfait)
+- *Descente : échec dès 5 sources, même sur le cercle (1,04)*
+  - source faible → mesures presque inchangées → critère presque plat dans sa direction → tout petits pas
+  - limite de 20 000 itérations atteinte sans converger
+  - Gauss–Newton, pas adaptés → 0,10 : c'est bien la lenteur de la descente
+- *BLASSO : trop de sources à 5 (0,52)*
+  - fait payer chaque unité d'intensité annoncée, prix réglé sur le bruit
+  - sans bruit, prix presque nul → petites sources en trop
+- *Grille : descente et Gauss–Newton échouent (~1)* : départ au hasard → coincés dans un creux qui n'est pas le plus profond, près du départ
+- Prony : une seule barre, cercle seul
 
 == Diapo 14 — Dans le cadre du projet
 #orateur([Florian], [1 min 45])
 
-- *Le cadre du projet* : le bruit réel des capteurs, qui comptent des particules, et une source centrale 100 fois plus forte qu'une source cherchée moyenne. Chaque barre est une moyenne sur 100 configurations tirées au hasard.
-- *À 2 sources, le cercle suffit.* Toutes les méthodes sont autour de 0,13–0,14, sauf la descente (0,19). Ce score vient presque entièrement du déplacement : la source est trouvée, à une dizaine de centimètres près. C'est la précision que permettent les mesures du cercle, quelle que soit la méthode.
-- *À 5 sources sur le cercle, aucune méthode ne fait mieux que ne rien annoncer.* Toutes sont autour de 1 ou au-dessus ; la meilleure, ML + BIC, est à 0,87. Elles retrouvent à peu près la quantité totale de plutonium, mais la placent au mauvais endroit.
-- *Connaître le nombre de sources n'aide pas* : Gauss–Newton, à qui on le donne, ne fait pas mieux (0,89).
-- *Avec la grille, ML + BIC (0,001) et le BLASSO (0,007) sont quasi parfaits.*
+- *Cadre du projet* : bruit réel de capteurs qui comptent des particules ; centrale 100 × une source cherchée moyenne ; moyenne sur 100 tirages
+- *2 sources : le cercle suffit*
+  - toutes à 0,13–0,14, sauf la descente (0,19)
+  - score ≈ que du déplacement : source trouvée à ~10 cm près = précision permise par le cercle, quelle que soit la méthode
+- *5 sources sur le cercle : rien ne fait mieux que ne rien annoncer*
+  - toutes autour de 1 ou au-dessus ; meilleure : ML + BIC, 0,87
+  - quantité totale de plutonium à peu près bonne, mais mal placée
+- *Connaître N n'aide pas* : Gauss–Newton, qui le reçoit → 0,89
+- *Grille : ML + BIC (0,001) et BLASSO (0,007) quasi parfaits*
 
 == Diapo 15 — Un exemple à 5 sources
 #orateur([Florian], [1 min 15])
 
-- *Un seul tirage, pour voir ce que cachent les moyennes.* Ronds verts : vraies sources ; croix orange : sources annoncées.
-- *ML + BIC sur le cercle* : les deux sources proches, en haut, sont fusionnées en une seule. Il annonce 3 sources au lieu de 4.
-- *La descente sur le cercle*, à qui on donne 4 sources : elle fusionne aussi les deux sources du haut, et place sa quatrième source, une fausse, près de la source centrale.
-- *Attention* : sur ce tirage, la descente (0,61) fait aussi bien que ML + BIC (0,62). C'est un hasard du tirage : en moyenne, la descente est à 1,18 et ML + BIC à 0,87.
-- *Avec la grille, ML + BIC retrouve les 4 sources* (score 0,00).
+- *Un tirage, pour voir ce que cachent les moyennes* ; ronds verts = vraies, croix orange = annoncées
+- *ML + BIC, cercle* : 2 sources proches du haut fusionnées → 3 annoncées au lieu de 4
+- *Descente, cercle (4 sources données)* : fusionne aussi le haut + 4#super[e] source fausse près de la centrale
+- *Attention* : ici descente (0,61) ≈ ML + BIC (0,62) → hasard du tirage ; en moyenne 1,18 contre 0,87
+- *Grille : ML + BIC retrouve les 4* (0,00)
 
 == Diapo 16 — Synthèse
 #orateur([Florian], [1 min 30])
 
-- *Sur le cercle, à 2 sources, toutes les méthodes se valent*, sauf la descente, moins précise et cent fois plus lente que Gauss–Newton.
-- *ML + BIC est la meilleure méthode dans tous les cas* : meilleur score, ou égal au meilleur à quelques centièmes près. Trois raisons :
-  - il tient compte du bruit de chaque capteur : un capteur peu fiable compte moins ;
-  - il choisit le nombre de sources sans réglage, en n'ajoutant une source que si elle améliore assez l'accord avec les mesures ;
-  - il part d'un bon point : chaque nouvelle source est placée là où il reste le plus de signal inexpliqué.
-- *Temps de calcul* : de l'ordre de la seconde, négligeable devant la durée d'une campagne de mesures.
-- *Message principal : ce qui limite, c'est la disposition des capteurs, pas la méthode.* Avec le cercle seul, on localise une source à côté de la source centrale, mais pas quatre. Des capteurs dans le hangar changent complètement le résultat.
+- *Cercle, 2 sources : tout se vaut*, sauf la descente (moins précise, 100 × plus lente que Gauss–Newton)
+- *ML + BIC meilleur partout* (ou à égalité à quelques centièmes) ; 3 raisons :
+  - tient compte du bruit de chaque capteur : capteur peu fiable = poids plus faible
+  - choisit N sans réglage : source ajoutée seulement si elle améliore assez l'accord avec les mesures
+  - bon point de départ : chaque source placée là où il reste le plus de signal inexpliqué
+- *Temps* : ~1 s, négligeable devant une campagne de mesures
+- *Message principal : la disposition des capteurs limite, pas la méthode*
+  - cercle seul : 1 source à côté de la centrale oui, 4 non
+  - capteurs dans le hangar → tout change
 
-= 4. Conclusion
+= 4. Conclusion et ouverture
 
-== Diapo 17 — Conclusion
-#orateur(afaire, afaire)
+== Diapo 17 — Conclusion et ouverture
+#orateur([Solal], afaire)
 
 #afaire (la diapo est encore vide dans `diapo_v3.typ`).
 
