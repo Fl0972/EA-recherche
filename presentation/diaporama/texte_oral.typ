@@ -42,10 +42,10 @@
   [Plan et le problème : contexte, état de l'art, modélisation, difficultés], [1 à 7], [Solal], afaire,
   [Méthodes : descente, BLASSO, ML + BIC], [9, 11, 12], [Cyril], afaire,
   [Méthode de Prony], [10], [Florian], [2 min 30],
-  [Cadre expérimental], [14], [Cyril], afaire,
-  [Évaluer une reconstruction (score)], [15], [Solal], afaire,
+  [Cadre expérimental], [14], [Solal], [45 s],
+  [Évaluer une reconstruction (score)], [15], [Solal], [1 min 15],
   [Résultats], [16 à 19], [Florian], [5 min 30],
-  [Ouverture : les taches, pistes pour la suite], [21 à 24], [Solal], afaire,
+  [Ouverture : les taches, pistes pour la suite], [21 à 24], [Solal], [3 min 20],
   table.hline(stroke: 0.5pt),
   [*Total*], [], [], [*25 à 30 min*],
   table.hline(),
@@ -54,9 +54,9 @@
 = 1. Le problème
 
 == Page de titre et diapo 1 — Plan
-#orateur([Solal], afaire)
+#orateur([Solal], [20 s])
 
-#afaire
+Bonjour. Nous allons vous présenter notre travail sur la localisation de sources radioactives faibles à côté d'une source très intense. D'abord le problème, puis nos méthodes, les résultats, et enfin une ouverture sur les sources étendues et la suite du projet.
 
 == Intercalaire « Le problème »
 #orateur([Solal], afaire)
@@ -64,14 +64,26 @@
 #afaire
 
 == Diapo 3 — Contexte
-#orateur([Solal], afaire)
+#orateur([Solal], [1 min])
 
-#afaire
+Localiser des sources radioactives à distance, on le fait en imagerie médicale, mais aussi dans le démantèlement nucléaire, et c'est notre cas. Un industriel veut localiser des sources de plutonium dans un hangar de 10 mètres sur 20, à partir de capteurs fixes.
+
+La difficulté : au centre du hangar se trouve une source connue, environ cent fois plus intense qu'une source cherchée. On peut retirer son signal des mesures, mais pas son bruit : les capteurs comptent des particules, et le bruit de comptage de cette source forte est comparable au signal des sources faibles. C'est lui qui les masque.
+
+On veut donc savoir combien il y a de sources, où elles sont, et avec quelle intensité. Le nombre de sources étant inconnu, c'est un problème inverse dont même la dimension est à trouver. En une phrase : retrouver des sources faibles, cachées dans le bruit d'une source forte.
 
 == Diapo 4 — État de l'art
-#orateur([Solal], afaire)
+#orateur([Solal], [1 min 30])
 
-#afaire
+La littérature propose trois familles d'approches, et chacune a donné l'une de nos méthodes.
+
+D'abord, l'approche algébrique : la méthode de Prony. Sur un cercle de capteurs, chaque source laisse une signature géométrique simple dans les coefficients de Fourier des mesures, qu'on lit par un calcul direct. C'est exact sans bruit, mais très sensible au bruit.
+
+Ensuite, la super-résolution, avec le BLASSO de Duval et Peyré : on cherche la répartition de sources de plus petite intensité totale qui explique les mesures. Le problème devient convexe et le nombre de sources en découle. On le résout par un algorithme de Frank–Wolfe glissant.
+
+Enfin, l'approche statistique : le maximum de vraisemblance, avec le critère BIC pour choisir le nombre de sources. Elle donne aussi la borne de Cramér–Rao, la meilleure précision atteignable.
+
+En revanche, aucun travail que nous avons lu ne traite vraiment notre difficulté : une source faible à côté d'une source très intense, vue par des capteurs fixes. \[À Fukushima, par exemple, les positions possibles sont fixées à l'avance, ou le détecteur passe au-dessus des sources.\] Le cas le plus proche vient de l'astronomie, quand on cherche une planète près de son étoile. La leçon : mieux vaut réestimer la source forte que la soustraire. Pour une source cent fois plus forte, 1 % d'erreur sur son intensité laisse un résidu aussi grand qu'une source cherchée. Nous y reviendrons dans l'ouverture.
 
 == Diapo 5 — Modélisation
 #orateur([Solal], afaire)
@@ -152,18 +164,27 @@
 #afaire
 
 == Diapo 14 — Cadre expérimental
-#orateur([Cyril], afaire)
+#orateur([Solal], [45 s])
 
-#afaire
+Pour comparer les méthodes, nous les testons sur des simulations qui reproduisent le dispositif du projet. Le hangar fait 10 m sur 20, avec la source centrale en son milieu, cent fois plus intense qu'une source cherchée moyenne.
+
+Nous étudions deux cas : deux sources, c'est-à-dire la centrale et une source cherchée, puis cinq sources, la centrale et quatre sources cherchées. Pour chaque cas, nous faisons cent tirages, avec des positions et des intensités au hasard. Le bruit est un bruit de comptage, d'environ 400 000 coups par capteur.
+
+Enfin, nous comparons deux dispositions de capteurs : le cercle seul, avec 64 capteurs autour du hangar, et le cercle complété par une grille à l'intérieur du hangar.
 
 #note[
   *À dire ici, car tout le monde s'en sert ensuite.* « 2 sources » = la source centrale + *une* source cherchée (N = 1) ; « 5 sources » = la source centrale + quatre sources cherchées. Dans les deux cas, la source centrale est 100 fois plus intense qu'une source cherchée moyenne.
 ]
 
 == Diapo 15 — Évaluer une reconstruction
-#orateur([Solal], afaire)
+#orateur([Solal], [1 min 15])
 
-#afaire
+Il faut ensuite noter chaque reconstruction. Pour l'opérateur, trois erreurs comptent : le plutonium qu'on n'a pas annoncé, le _manqué_ ; celui annoncé là où il n'y a rien, l'_en trop_, qui fait nettoyer pour rien ; et celui trouvé mais mal placé, le _déplacement_.
+
+Nous utilisons un score de transport optimal : on apparie au mieux le plutonium réel et le plutonium annoncé. Déplacer une unité coûte la distance parcourue ; en oublier ou en inventer une coûte 0,5 m. Ce score reste valable même quand le nombre de sources annoncé est faux. \[Les indices de recouvrement classiques, eux, comptent pareil une source ratée de 50 cm ou de 5 m.\]
+
+Sur la figure, quatre reconstructions des mêmes sources : presque parfaite, 0,08 ; une source manquée et une en trop, 0,37 ; la source la plus forte décalée de 0,8 m, 0,69, car le score est pondéré par l'intensité ; et rien annoncé, exactement 1.
+Donc : 0, c'est parfait ; 1, c'est ne rien annoncer ; au-dessus de 1, c'est pire que de ne rien dire.
 
 #note[
   *À dire ici.* Score de transport : 0 = parfait, 1 = ne rien annoncer, au-dessus de 1 = pire que de ne rien annoncer. Il est pondéré par l'intensité : manquer une petite source coûte peu. Déplacer de l'intensité de plus de $tau = 50$ cm coûte plus cher que de ne pas l'annoncer.
@@ -225,24 +246,34 @@
 #afaire
 
 == Diapo 21 — Des sources ponctuelles aux taches
-#orateur([Solal], afaire)
+#orateur([Solal], [40 s])
 
-#afaire
+Pour finir, une ouverture. Jusqu'ici, nos sources étaient des points. Mais sur le terrain, le plutonium forme souvent des taches : un déversement, un ruissellement. On modélise une tache par une densité, dont chaque élément de surface rayonne comme une source ponctuelle.
+
+Une tache rayonne-t-elle comme un point placé en son centre ? Si oui, nos méthodes s'appliqueraient telles quelles. Ce serait vrai si le noyau en 1 sur r² était harmonique, mais il ne l'est pas. La réponse est donc non… mais presque. C'est pour l'instant une étude théorique : nous n'avons pas encore simulé nos méthodes sur des taches.
 
 == Diapo 22 — Une tache est un segment de points
-#orateur([Solal], afaire)
+#orateur([Solal], [50 s])
 
-#afaire
+Premier résultat, exact : un anneau produit sur les capteurs exactement le signal d'une source ponctuelle un peu plus intense, placée sur la demi-droite issue de la source centrale, un peu plus loin que son centre. Un disque étant une superposition d'anneaux, il équivaut à un petit segment de points sur cette demi-droite.
+
+Grâce à cette structure, le théorème d'unicité du cas ponctuel s'étend : avec des mesures exactes, on retrouve le nombre de taches, leurs centres, leurs intensités et même leur profil, si aucune tache n'est centrée sur la source centrale et si deux taches ne sont jamais dans la même direction vue de ce point. Mais cela ne dit rien de la précision avec du bruit.
 
 == Diapo 23 — Ce que voient vraiment les capteurs
-#orateur([Solal], afaire)
+#orateur([Solal], [1 min 10])
 
-#afaire
+En pratique, au premier ordre, une tache est vue comme un point apparent, décalé vers les capteurs et un peu plus intense, d'un facteur 1 plus kappa. Pour une tache d'un mètre de rayon à 5 m du centre, le décalage n'est que de 2,5 cm.
+
+À gauche : le rayon est invisible. Dans notre cadre, l'ajouter au modèle ne fait gagner que 0,16 au chi-deux, alors que le BIC demande environ 4. Une tache compte donc pour trois paramètres, comme un point : nos méthodes restent valables.
+
+À droite : la source centrale, elle, pose problème. Nos méthodes la retirent comme un point d'intensité connue. Si c'est une tache, même ronde et centrée, il reste un résidu que la méthode explique par une fausse source au centre : 40 % de l'intensité cherchée pour un mètre de rayon. Et 1 cm d'erreur sur sa position déplace une source cherchée de 25 à 34 cm. C'est la leçon de l'astronomie : il faut réestimer la source centrale.
 
 == Diapo 24 — Pistes pour la suite
-#orateur([Solal], afaire)
+#orateur([Solal], [40 s])
 
-#afaire
+D'où nos pistes pour la suite, sur trois axes. Le modèle : d'autres erreurs de mesure, les murs qui atténuent le rayonnement, et le passage en trois dimensions. Les capteurs : leur disposition limite plus que la méthode, donc on cherchera les positions les plus informatives, avec la borne de Cramér–Rao. Les méthodes : réestimer la source centrale, tester nos méthodes sur des taches, et combiner les méthodes pour accélérer la convergence.
+
+Merci de votre attention.
 
 = 5. Diapos de secours (annexes)
 
