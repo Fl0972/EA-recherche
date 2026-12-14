@@ -52,7 +52,7 @@ def fig_descente():
     u0, a0 = D._depart(s)
     r = D.descente_projetee(pb, u0, a0, trajectoire=True)
     res = {"z": np.asarray(r["p"]).reshape(-1, 2), "I": np.asarray(r["I"])}
-    fig, a = plt.subplots(figsize=(5.2, 6.0), constrained_layout=True)
+    fig, a = plt.subplots(figsize=(6.6, 3.7), constrained_layout=True)
     hangar(a)
     tr = r["trajectoire"].reshape(len(r["trajectoire"]), -1, 2)
     for i in range(tr.shape[1]):
@@ -60,8 +60,7 @@ def fig_descente():
                label="trajectoires" if i == 0 else None)
         a.plot(*tr[0, i], "o", color="0.3", ms=6, label="départs (hasard)" if i == 0 else None)
     sources(a, s, res, "estimées")
-    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=14,
-              columnspacing=0.8, handletextpad=0.3)
+    a.legend(loc="center left", bbox_to_anchor=(1.0, 0.5), frameon=False, fontsize=15, handletextpad=0.4)
     titre(a, res)
     fig.savefig(IMAGES / "fig_m_descente.png", dpi=200)
     plt.close(fig)
@@ -84,7 +83,7 @@ def fig_conditionnement():
         kappa.setdefault(cle[0], []).append(np.linalg.cond(pb.jacobien_residu(*pb.normalise(z, I))) ** 2)
     xs = np.array(sorted(kappa))
     q1, med, q3 = np.array([np.percentile(kappa[x], [25, 50, 75]) for x in xs]).T
-    fig, a = plt.subplots(figsize=(5.2, 6.0), constrained_layout=True)
+    fig, a = plt.subplots(figsize=(6.6, 3.7), constrained_layout=True)
     a.fill_between(xs, q1, q3, color=ESTIME, alpha=0.18, lw=0, label="quartiles")
     a.plot(xs, med, "D-", color=ESTIME, lw=2.5, ms=8, label="κ médian")
     a.plot(xs, med[xs == 10] * (xs / 10) ** 2, "k--", lw=1.5, label="pente κ ∝ x²")
