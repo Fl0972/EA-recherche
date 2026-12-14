@@ -6,6 +6,8 @@ traitée par la descente de gradient, le BLASSO et ML + BIC.
     bruit de comptage σ = 1,6·10⁻³ (cadre du projet), 64 capteurs sur le cercle.
 
     images/fig_m_descente.png   trajectoires des deux sources et perte au fil des itérations
+    images/fig_m_conditionnement.png   κ en fonction du rapport d'intensité x (panneau (c) de la
+                                figure fig_deux_sources_fusion du rapport : 100 tirages, sans bruit)
     images/fig_m_gauss_newton.png   idem pour Gauss–Newton (annexe), perte comparée à la descente
     images/fig_m_blasso.png     η(z) avant tout ajout, puis à l'arrêt (η ≤ 1)
     images/fig_m_mlbic.png      résultat et critère C(N)
@@ -13,11 +15,13 @@ traitée par la descente de gradient, le BLASSO et ML + BIC.
 
     python figures_methodes.py
 """
+import json
+
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import TwoSlopeNorm
 
-from figures_diapo import IMAGES, ESTIME, hangar, sources, score, SIGMA
+from figures_diapo import IMAGES, ESTIME, RACINE, hangar, sources, score, SIGMA
 from localisation import descente as D
 from localisation import ml_bic as ML
 from localisation import probleme as P
@@ -37,10 +41,9 @@ def situation():
     return P.situation(N, TIRAGE, SIGMA, IC, "cercle", bruit="comptage")
 
 
-def titre(a, r, s):
+def titre(a, r):
     n = len(r["I"])
-    a.set_title(f"{n} source{'s' if n > 1 else ''} annoncée{'s' if n > 1 else ''}, "
-                f"score {score(s, r):.2f}".replace(".", ","))
+    a.set_title(f"{n} source{'s' if n > 1 else ''} annoncée{'s' if n > 1 else ''}")
 
 
 def fig_descente():
@@ -67,7 +70,7 @@ def fig_descente():
     sources(a, s, res, "estimées")
     a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=14,
               columnspacing=0.8, handletextpad=0.3)
-    titre(a, res, s)
+    titre(a, res)
     b = fig.add_subplot(gs[1])
     it, L = np.array(hist).T
     b.loglog(it, L, "o-", color=ESTIME, ms=4)
@@ -75,6 +78,37 @@ def fig_descente():
     fig.savefig(IMAGES / "fig_m_descente.png", dpi=200)
     plt.close(fig)
     print(f"descente : {r['iterations']} itérations, score {score(s, res):.2f}")
+
+
+def fig_conditionnement():
+    """κ = λ_max / λ_min de JᵀJ aux vraies sources, sur les tirages enregistrés du cas à deux sources."""
+    X = P.capteurs("cercle")
+    kappa, vus = {}, set()
+    for ligne in open(RACINE / "resultats" / "sources" / "deux_sources.jsonl", encoding="utf-8"):
+        r = json.loads(ligne)
+        cle = (float(r["x"]), r["tirage"])
+        if r["capteurs"] != "cercle" or (r["sigma"], r["ic"]) != (0.0, 0.0) or cle in vus:
+            continue
+        vus.add(cle)
+        z, I = np.array(r["z_vrai"], float), np.array(r["I_vrai"], float)
+        d2 = ((X[:, None, :] - z[None, :, :]) ** 2).sum(-1)
+        pb = D.Probleme(X, P.LO, P.HI, (I / d2).sum(1))
+        kappa.setdefault(cle[0], []).append(np.linalg.cond(pb.jacobien_residu(*pb.normalise(z, I))) ** 2)
+    xs = np.array(sorted(kappa))
+    q1, med, q3 = np.array([np.percentile(kappa[x], [25, 50, 75]) for x in xs]).T
+    fig, a = plt.subplots(figsize=(5.2, 6.0), constrained_layout=True)
+    a.fill_between(xs, q1, q3, color=ESTIME, alpha=0.18, lw=0, label="quartiles")
+    a.plot(xs, med, "D-", color=ESTIME, lw=2.5, ms=8, label="κ médian")
+    a.plot(xs, med[xs == 10] * (xs / 10) ** 2, "k--", lw=1.5, label="pente κ ∝ x²")
+    a.set(xscale="log", yscale="log", title="Le conditionnement explose",
+          xlabel="rapport d'intensité x = I₁ / I₂")
+    a.set_ylabel(r"$\kappa = \lambda_{\max}\ /\ \lambda_{\min}$", fontsize=17)
+    a.set_xticks([1, 10, 100], ["1", "10", "100"])
+    a.grid(color="#e4e4e4", lw=0.8)
+    a.legend(loc="upper left", frameon=False)
+    fig.savefig(IMAGES / "fig_m_conditionnement.png", dpi=200)
+    plt.close(fig)
+    print("conditionnement : kappa médian", dict(zip(xs.tolist(), med.round().tolist())))
 
 
 def fig_gauss_newton():
@@ -109,7 +143,7 @@ def fig_gauss_newton():
     sources(a, s, res, "estimées")
     a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=14,
              columnspacing=0.8, handletextpad=0.3)
-    titre(a, res, s)
+    titre(a, res)
     b = fig.add_subplot(gs[1])
     b.loglog(*np.array(hist).T, "o-", color=ESTIME, ms=4, label="descente")
     b.loglog(np.arange(1, len(perte)), perte[1:], "o-", color=violet, ms=4, label="Gauss–Newton")
@@ -171,7 +205,7 @@ def fig_mlbic():
     sources(a, s, res, "estimées")
     a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=14,
               columnspacing=0.8, handletextpad=0.3)
-    titre(a, res, s)
+    titre(a, res)
     b = fig.add_subplot(gs[1])
     H = r["history"]
     K = [h["K"] for h in H]
@@ -200,7 +234,7 @@ def fig_prony():
     sources(a, s, res, "estimées")
     a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=14,
               columnspacing=0.8, handletextpad=0.3)
-    titre(a, res, s)
+    titre(a, res)
     b = fig.add_subplot(gs[1])
     k = np.arange(1, len(sv) + 1)
     b.semilogy(k, sv, "o-", color=ESTIME, ms=4)
@@ -216,6 +250,7 @@ if __name__ == "__main__":
     s = situation()
     print("vraies sources :", s.z.round(2).tolist(), s.I.round(1).tolist())
     fig_descente()
+    fig_conditionnement()
     fig_gauss_newton()
     fig_blasso()
     fig_mlbic()

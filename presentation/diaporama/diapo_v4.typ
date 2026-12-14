@@ -192,7 +192,7 @@ avec le signal prédit au capteur $s_k$ :
     #v(1em)
   
   ],
-  align(center, image("images/fig_m_descente.png", height: 88%)),
+  align(center, image("images/fig_m_conditionnement.png", height: 80%)),
 )
 
 == Méthode de Prony
@@ -207,7 +207,7 @@ avec le signal prédit au capteur $s_k$ :
 
     #moins[−] capteurs sur un cercle seulement ; une source faible passe sous le seuil du bruit.
     #v(1em)
-    #petit[Cas test : la 2#super[e] valeur singulière passe sous le seuil, 1 source annoncée. Score 1,14.]
+    
   ],
   align(center, image("images/fig_m_prony.png", height: 88%)),
 )
@@ -231,7 +231,7 @@ avec le signal prédit au capteur $s_k$ :
   ],
   [
     #image("images/fig_m_blasso.png", width: 100%)
-    #petit[Cas test : une seule source suffit à ramener $eta <= 1$, la faible est absorbée. Score 1,14.]
+   
   ],
 )
 
@@ -247,7 +247,6 @@ avec le signal prédit au capteur $s_k$ :
 
     #moins[−] non convexe, la plus lente.
     #v(1em)
-    #petit[Cas test : les deux sources sont trouvées, $C(N)$ minimal en $N = 2$. Score 0,24.]
   ],
   align(center, image("images/fig_m_mlbic.png", height: 88%)),
 )
