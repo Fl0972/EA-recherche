@@ -180,7 +180,7 @@ avec le signal prédit au capteur $s_k$ :
 
 == Descente de gradient (méthode de l'industriel)
 
-#grid(columns: (1.15fr, 1fr), gutter: 1.5em,
+#grid(columns: (1fr, 1.5fr), gutter: 1em,
   [
     #v(0.5em)
     *Idée* : le nombre de sources $N$ est donné ; on part d'un point au hasard et on descend la pente de l'écart aux mesures.
@@ -192,7 +192,11 @@ avec le signal prédit au capteur $s_k$ :
     #v(1em)
   
   ],
-  align(center, image("images/fig_m_conditionnement.png", height: 80%)),
+  // à gauche le cas test, à droite le conditionnement
+  grid(columns: (1fr, 1.1fr), gutter: 0.6em, align: center + horizon,
+    image("images/fig_m_descente.png", width: 100%),
+    image("images/fig_m_conditionnement.png", width: 100%),
+  ),
 )
 
 == Méthode de Prony
