@@ -125,8 +125,7 @@
   - en clair : chaque source apporte une composante, la valeur singulière = sa taille
   - graphique du bas : ces valeurs, de la plus grande à la plus petite (échelle log)
   - avec bruit : plus de zéros, le bruit seul crée de petites valeurs → pointillé = jusqu'où le bruit peut monter (simulé)
-  - compter les sources = compter les points au-dessus du pointillé ; fausse source une fois sur cent
-  - si on demande pourquoi : pour une source, les harmoniques forment une suite géométrique, donc les lignes de la matrice sont toutes proportionnelles → une seule composante
+  - compter les sources = compter les points au-dessus du pointillé
 - *Cas test*
   - 1#super[re] valeur (source forte) : largement au-dessus
   - 2#super[e] (source faible) : juste en dessous, au niveau du bruit → 1 seule source annoncée
