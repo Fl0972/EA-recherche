@@ -487,7 +487,7 @@ Alors $hat(N) = N$, et l'erreur sur les positions et les intensités est de l'or
     ]
     *À chaque itération :*
     + *Linéariser* le modèle autour de $theta$ : $ r(theta + delta) approx r(theta) + J delta $
-    + *Résoudre* le problème de moindres carrés obtenu : $ min_delta norm(r + J delta)^2 quad => quad (J^top J) thin delta = - J^top r $
+    + *Résoudre* le problème de moindres carrés obtenu : $ min_delta norm(r(theta) + J delta)^2 quad => quad (J^top J) thin delta = - J^top r(theta) $
     + *Limiter le pas* à une région de confiance $norm(delta) <= Delta$, avec $z_i in "hangar"$ et $I_i >= 0$. Si $L$ baisse comme prévu, on avance et $Delta$ peut grandir ; sinon, $Delta$ diminue.
 
     #plus[+] $J^top J$ allonge le pas là où la pente est plate (source faible) : *34 pas* ici, contre 20 000 pour la descente.
