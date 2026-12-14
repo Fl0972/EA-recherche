@@ -32,7 +32,7 @@
 
 = Le problème
 
-== Le problème
+== Cadresol al
 
 #grid(columns: (1fr, 1.3fr), gutter: 1.5em,
   align(center + horizon, image("images/fig_s_probleme.png", width: 100%)),
