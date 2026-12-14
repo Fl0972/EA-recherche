@@ -112,16 +112,17 @@
 
 - *Idée de départ* : capteurs régulièrement répartis sur un cercle → chaque capteur repéré par son angle, de 0 à 360°
   - mesure de chaque capteur en fonction de son angle = une courbe qui fait le tour du cercle (comme sur la diapo « Pourquoi c'est difficile ») ; une bosse en face de chaque source
-  - courbe qui revient à son départ après un tour → décomposée en harmoniques, comme un son : partie constante, 1 oscillation par tour, 2, … = coefficients de Fourier
-- *Chaque source = une suite géométrique* dans ces harmoniques : chacune = la précédente × un même nombre (la raison)
+  - courbe qui revient à son départ après un tour → décomposée en harmoniques = coefficients de Fourier
+- *Chaque source = une suite géométrique* dans ces harmoniques 
   - raison → *position* (direction + distance au centre / rayon du cercle)
   - premier terme → *intensité*
   - formule affichée : $c_n$ = harmonique $n$, $u_i$ = raison de la source $i$, $w_i$ = premier terme
   - raison < 1 → la suite s'éteint, d'autant plus vite que la source est proche du centre
 - *Retrouver les sources = démêler plusieurs suites additionnées* : problème classique, Prony (1795) → raisons = racines d'un polynôme, calcul direct
 - *Combien de sources ? (graphique du bas)*
-  - harmoniques rangées dans un tableau, chaque ligne = la précédente décalée d'un cran
-  - sans bruit : N directions indépendantes, une par source
+  - harmoniques rangées dans un tableau : ligne 1 = $c_0, c_1, c_2, dots$ ; ligne 2 = $c_1, c_2, c_3, dots$ (décalée d'un cran) ; etc.
+  - 1 source : chaque harmonique = la précédente × la raison → chaque ligne = la précédente × la raison → lignes proportionnelles = 1 seule direction
+  - N sources : chaque ligne = mélange de N suites → N directions → compter les directions = compter les sources
   - poids de chaque direction = « valeurs singulières », de la plus grande à la plus petite → N grandes, le reste nul
   - avec bruit, le reste n'est plus nul → on simule le bruit seul des capteurs, jusqu'où il monte = pointillé
   - on ne garde que les valeurs au-dessus ; fausse source une fois sur cent
