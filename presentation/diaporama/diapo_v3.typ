@@ -73,31 +73,7 @@ avec le signal prédit au capteur $s_k$ :
   cle[*Combien de sources ?* Le nombre $N$ est inconnu ; ajouter une source améliore toujours l'ajustement.],
   cle[*Minima locaux.* Le critère n'est pas convexe en les positions.],
 )
-
-== Cadre expérimental
-
-#align(center, image("images/fig_s_cadre.png", height: 58%))
-#grid(columns: (1fr, 1fr), gutter: 1.5em,
-  [
-    - *Deux cas* : 2 sources ($N = 1$) et 5 sources ($N = 4$), centrale comprise.
-    - Source centrale *100 fois* une source cherchée moyenne.
-  ],
-  [
-    - *100 tirages* : positions et intensités au hasard.
-    - Bruit de comptage, environ $4 dot 10^5$ coups par capteur.
-    - Deux dispositions : *cercle seul* ou *cercle + grille*.
-  ],
-)
-
-== Noter une reconstruction a mieux faire 
-
-#align(center, image("images/fig_s_score.png", height: 66%))
-#message[*Score de transport* (sans unité) : la quantité de plutonium mal placée, rapportée au total. \ 0 = parfait #h(1em) · #h(1em) 1 = ne rien annoncer #h(1em) · #h(1em) au-dessus de 1 = pire que rien]
-
-= Les méthodes
-
-// Même cas test sur les quatre diapositives : 2 sources (intensités 10 et 90, à 2,7 l'une de l'autre),
-// source centrale 100 fois plus forte, bruit de comptage, cercle seul.
+= Les methodes 
 
 == Descente de gradient (méthode de l'industriel)
 
@@ -174,6 +150,32 @@ avec le signal prédit au capteur $s_k$ :
 )
 
 = Résultats
+
+== Cadre expérimental
+
+#align(center, image("images/fig_s_cadre.png", height: 58%))
+#grid(columns: (1fr, 1fr), gutter: 1.5em,
+  [
+    - *Deux cas* : 2 sources ($N = 1$) et 5 sources ($N = 4$), centrale comprise.
+    - Source centrale *100 fois* une source cherchée moyenne.
+  ],
+  [
+    - *100 tirages* : positions et intensités au hasard.
+    - Bruit de comptage, environ $4 dot 10^5$ coups par capteur.
+    - Deux dispositions : *cercle seul* ou *cercle + grille*.
+  ],
+)
+
+== Noter une reconstruction
+
+#align(center, image("images/fig_s_score.png", height: 66%))
+#message[*Score de transport* (sans unité) : la quantité de plutonium mal placée, rapportée au total. \ 0 = parfait #h(1em) · #h(1em) 1 = ne rien annoncer #h(1em) · #h(1em) au-dessus de 1 = pire que rien]
+
+
+
+// Même cas test sur les quatre diapositives : 2 sources (intensités 10 et 90, à 2,7 l'une de l'autre),
+// source centrale 100 fois plus forte, bruit de comptage, cercle seul.
+
 
 == Sans bruit : ce que chaque méthode sait faire
 
