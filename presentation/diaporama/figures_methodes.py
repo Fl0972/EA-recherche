@@ -6,6 +6,7 @@ traitée par la descente de gradient, le BLASSO et ML + BIC.
     bruit de comptage σ = 1,6·10⁻³ (cadre du projet), 64 capteurs sur le cercle.
 
     images/fig_m_descente.png   trajectoires des deux sources et perte au fil des itérations
+    images/fig_m_gauss_newton.png   idem pour Gauss–Newton (annexe), perte comparée à la descente
     images/fig_m_blasso.png     η(z) avant tout ajout, puis à l'arrêt (η ≤ 1)
     images/fig_m_mlbic.png      résultat et critère C(N)
     images/fig_m_prony.png      résultat et valeurs singulières de la matrice de Hankel, seuil du bruit
@@ -74,6 +75,49 @@ def fig_descente():
     fig.savefig(IMAGES / "fig_m_descente.png", dpi=200)
     plt.close(fig)
     print(f"descente : {r['iterations']} itérations, score {score(s, res):.2f}")
+
+
+def fig_gauss_newton():
+    """Même cas, même départ que la descente. Le jacobien n'est évalué qu'aux points acceptés : il donne la trajectoire."""
+    s = situation()
+    pb = D.Probleme(s.X, P.LO, P.HI, s.m)
+    u0, a0 = D._depart(s)
+    tr, perte, jacobien = [], [], pb.jacobien_residu
+
+    def jacobien_suivi(u, a):
+        tr.append(pb.physique(u, a)[0].copy())
+        perte.append(pb.perte(u, a))
+        return jacobien(u, a)
+
+    pb.jacobien_residu = jacobien_suivi
+    r = D.gauss_newton(pb, u0, a0)
+    tr = np.array(tr)
+    res = {"z": r["p"], "I": r["I"]}
+    hist = []
+    for n in [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]:
+        rr = D.descente_projetee(pb, u0, a0, iter_max=n)
+        hist.append((rr["iterations"], rr["perte"]))
+    violet = "#6a4fd6"                     # couleur de Gauss–Newton dans les autres figures
+    fig = plt.figure(figsize=(5.2, 6.8), constrained_layout=True)
+    gs = fig.add_gridspec(2, 1, height_ratios=[2.6, 1.3])
+    a = fig.add_subplot(gs[0])
+    hangar(a)
+    for i in range(tr.shape[1]):
+        a.plot(tr[:, i, 0], tr[:, i, 1], ".-", color=violet, lw=1.2, ms=5, alpha=0.8,
+               label="trajectoires" if i == 0 else None)
+        a.plot(*tr[0, i], "o", color="0.3", ms=6, label="départs (hasard)" if i == 0 else None)
+    sources(a, s, res, "estimées")
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=14,
+             columnspacing=0.8, handletextpad=0.3)
+    titre(a, res, s)
+    b = fig.add_subplot(gs[1])
+    b.loglog(*np.array(hist).T, "o-", color=ESTIME, ms=4, label="descente")
+    b.loglog(np.arange(1, len(perte)), perte[1:], "o-", color=violet, ms=4, label="Gauss–Newton")
+    b.set(xlabel="itérations", ylabel="perte L")
+    b.legend(frameon=False, fontsize=13)
+    fig.savefig(IMAGES / "fig_m_gauss_newton.png", dpi=200)
+    plt.close(fig)
+    print(f"gauss-newton : {len(perte) - 1} pas, {r['iterations']} évaluations, score {score(s, res):.2f}")
 
 
 def fig_blasso():
@@ -172,6 +216,7 @@ if __name__ == "__main__":
     s = situation()
     print("vraies sources :", s.z.round(2).tolist(), s.I.round(1).tolist())
     fig_descente()
+    fig_gauss_newton()
     fig_blasso()
     fig_mlbic()
     fig_prony()

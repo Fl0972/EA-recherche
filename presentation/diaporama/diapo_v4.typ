@@ -149,7 +149,22 @@
   ],
 )
 
-== Pourquoi c'est difficile
+
+== Pour resumer ce que l'on veut minimiser
+
+#v(0.5em)
+On cherche les sources $theta = (z_1, I_1, dots, z_N, I_N)$ qui expliquent le mieux les mesures :
+#cle[#text(size: 24pt)[$ hat(theta) = op("arg min", limits: #true)_(z_i in "hangar", thin I_i >= 0) thin chi^2 (theta) , quad quad
+  chi^2 (theta) = sum_(k=1)^K ((y_k - Phi_theta (s_k)) / sigma_k)^2 $]]
+#v(0.3em)
+avec le signal prédit au capteur $s_k$ :
+#cle[#text(size: 24pt)[$ Phi_theta (s_k) = sum_(i=1)^N I_i / norm(s_k - z_i)^2 $]]
+#v(0.3em)
+- $y_k$ : mesure du capteur $k$, signal de la source centrale retiré.
+- $sigma_k$ : écart type du bruit. Un capteur *bruité* compte moins qu'un capteur *précis*.
+
+
+== Les difficultés
 
 #align(center, image("images/fig_s_difficile.png", height: 60%))
 #grid(columns: (1fr, 1fr, 1fr), gutter: 1em,
@@ -158,11 +173,7 @@
   cle[*Minima locaux.* Le critère n'est pas convexe en les positions.],
 )
 
-== Où est l'information ?
 
-#align(center, image("images/fig_precision.png", height: 64%))
-#message[Vu du cercle, la source centrale *noie le centre du hangar*. Des capteurs à l'intérieur lèvent ce verrou.]
-#petit[Précision atteignable sur la position d'une source d'intensité 25 unités de plutonium (borne de Cramér–Rao), cas à 5 sources.]
 
 // ==================================================================================================
 = Les méthodes
@@ -412,4 +423,32 @@
     - Un *prior* plus réaliste pour ML + BIC.
     - *Combiner* les méthodes pour accélérer la convergence.
   ],
+)
+
+// ==================================================================================================
+// Diapositives de secours, après la conclusion.
+#show: appendix
+
+= Annexes
+
+== Comment marche Gauss–Newton ?
+
+// Code : localisation/descente.py (gauss_newton). Figure : python figures_methodes.py.
+#set text(size: 17pt)
+#grid(columns: (1.35fr, 1fr), gutter: 1.5em,
+  [
+    *Idée* : même critère $L(theta) = 1/2 norm(r(theta))^2$ et même départ que la descente, mais chaque pas tient compte de la *courbure*.
+    #cle[
+      $r(theta) = Phi_theta - y$ : écarts aux $K$ mesures. #h(0.6em) $J = (partial Phi_theta) / (partial theta)$ : leurs dérivées, matrice $K times 3N$.
+    ]
+    *À chaque itération :*
+    + *Linéariser* le modèle autour de $theta$ : $ r(theta + delta) approx r(theta) + J delta $
+    + *Résoudre* le problème de moindres carrés obtenu : $ min_delta norm(r + J delta)^2 quad => quad (J^top J) thin delta = - J^top r $
+    + *Limiter le pas* à une région de confiance $norm(delta) <= Delta$, avec $z_i in "hangar"$ et $I_i >= 0$. Si $L$ baisse comme prévu, on avance et $Delta$ peut grandir ; sinon, $Delta$ diminue.
+
+    #plus[+] $J^top J$ allonge le pas là où la pente est plate (source faible) : *34 pas* ici, contre 20 000 pour la descente.
+
+    #moins[−] $N$ doit être connu ; minimum *local* : tout dépend du départ.
+  ],
+  align(center, image("images/fig_m_gauss_newton.png", height: 88%)),
 )
