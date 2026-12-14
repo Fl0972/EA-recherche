@@ -138,7 +138,6 @@
     #v(0.5em)
     - Retrouver la *position* $z_i$ et l'*intensité* $I_i$ de $N$ sources de plutonium *faibles* dans un hangar de 10 m × 20 m.
     - Une source *centrale connue*, 100 fois plus forte qu'une source cherchée.
-    - Intensités en *unités de plutonium*.
     - $K$ capteurs, placés en $s_k$ autour du hangar, mesurent le flux reçu.
 
     #cle[
@@ -215,21 +214,27 @@ avec le signal prédit au capteur $s_k$ :
   align(center, image("images/fig_m_prony.png", height: 88%)),
 )
 
+
 == BLASSO (résolu par Frank–Wolfe)
 
 #grid(columns: (1.15fr, 1fr), gutter: 1.5em,
   [
-    #v(0.5em)
-    *Idée* : chercher une distribution de plutonium plutôt qu'une liste de sources. Le problème devient *convexe*, $N$ en découle ; une pénalité $lambda$ évite les sources parasites.
-    #cle[$ min_(mu >= 0) thin 1/2 chi^2 (mu) + lambda sum_i I_i , quad mu = sum_i I_i thin delta_(z_i) $]
-    #v(0.5em)
-    #plus[+] un certificat dit quand le minimum global est atteint.
+    #set text(size: 18pt)
+    *Idée* : chercher une distribution de plutonium $mu$. Le problème devient *convexe*, $N$ en découle.
+    #cle[$ min_(mu >= 0) thin 1/2 chi^2 (mu) + lambda sum_i I_i $]
+    *Où ajouter une source ?* Là où elle ressemble le plus au résidu :
+    // Dans le code, le signal d'une source est en plus normalisé (rapport, section BLASSO).
+    #cle[$ eta(z) = 1/lambda sum_(k=1)^K r_k / sigma_k 1 / norm(s_k - z)^2 , quad r_k = (y_k - Phi_mu (s_k)) / sigma_k $]
+    Une petite source $I$ en $z$ change le critère de #box[$lambda (1 - eta(z)) thin I$] : *on ajoute si $eta > 1$, on s'arrête si $eta <= 1$ partout*.
+
+    #plus[+] $eta <= 1$ partout garantit le minimum global.
 
     #moins[−] dépend du réglage de $lambda$ ; intensités biaisées.
-    #v(1em)
-    #petit[Cas test : une seule source annoncée, qui absorbe la faible. Score 1,14.]
   ],
-  align(center, image("images/fig_m_blasso.png", height: 80%)),
+  [
+    #image("images/fig_m_blasso.png", width: 100%)
+    #petit[Cas test : une seule source suffit à ramener $eta <= 1$, la faible est absorbée. Score 1,14.]
+  ],
 )
 
 == ML + BIC
