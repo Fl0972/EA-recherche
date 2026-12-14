@@ -143,8 +143,6 @@
     #cle[
       Modèle choisi (signal en unité arbitraire) : $ y_k = underbrace(sum_(i=1)^N I_i / norm(s_k - z_i)^2, Phi_theta (s_k)) + "bruit" $
     ]
-
-    - On retire le signal de la source centrale, *pas son bruit* : c'est lui qui masque les sources faibles.
   ],
 )
 
@@ -167,7 +165,7 @@ avec le signal prédit au capteur $s_k$ :
 
 #align(center, image("images/fig_s_difficile.png", height: 60%))
 #grid(columns: (1fr, 1fr, 1fr), gutter: 1em,
-    cle[*Bruit fort.* $sigma_k prop sqrt(y_k^"brut")$, source centrale comprise, formule obtmenue en utilisant la loi de Poisson.],
+    cle[*Bruit fort.* $sigma_k prop sqrt(y_k^"brut")$, source centrale comprise, formule obtenue en utilisant la loi de Poisson.],
   cle[*Combien de sources ?* Le nombre $N$ est inconnu ; ajouter une source améliore toujours l'ajustement.],
   cle[*Minima locaux.* Le critère n'est pas convexe en les positions.],
 )
@@ -188,11 +186,11 @@ avec le signal prédit au capteur $s_k$ :
     *Idée* : le nombre de sources $N$ est donné ; on part d'un point au hasard et on descend la pente de l'écart aux mesures.
     #cle[$ L(theta) = 1/2 sum_(k=1)^K (Phi_theta (s_k) - y_k)^2 $]
     #v(0.5em)
-    #plus[+] simple, converge vers un minimum local.
+    #plus[+] simple.
 
-    #moins[−] $N$ doit être connu ; une source faible rend la pente très plate : convergence lente.
+    #moins[−] $N$ doit être connu ; une source faible rend la pente très plate : convergence lente, converge vers un minimum local.
     #v(1em)
-    #petit[Cas test ($N = 2$ sources cherchées, d'intensités 10 et 90 unités de plutonium, à 2,7 m) : la forte est coupée en deux, la faible perdue. Score 1,99.]
+  
   ],
   align(center, image("images/fig_m_descente.png", height: 88%)),
 )
