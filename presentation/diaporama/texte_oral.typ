@@ -119,13 +119,14 @@
   - formule affichée : $c_n$ = harmonique $n$, $u_i$ = raison de la source $i$, $w_i$ = premier terme
   - raison < 1 → la suite s'éteint, d'autant plus vite que la source est proche du centre
 - *Retrouver les sources = démêler plusieurs suites additionnées* : problème classique, Prony (1795) → raisons = racines d'un polynôme, calcul direct
-- *Combien de sources ? (graphique du bas)*
-  - harmoniques rangées dans un tableau : ligne 1 = $c_0, c_1, c_2, dots$ ; ligne 2 = $c_1, c_2, c_3, dots$ (décalée d'un cran) ; etc.
-  - 1 source : chaque harmonique = la précédente × la raison → chaque ligne = la précédente × la raison → lignes proportionnelles = 1 seule direction
-  - N sources : chaque ligne = mélange de N suites → N directions → compter les directions = compter les sources
-  - poids de chaque direction = « valeurs singulières », de la plus grande à la plus petite → N grandes, le reste nul
-  - avec bruit, le reste n'est plus nul → on simule le bruit seul des capteurs, jusqu'où il monte = pointillé
-  - on ne garde que les valeurs au-dessus ; fausse source une fois sur cent
+- *Combien de sources ? (graphique du bas)* — rester simple, ne pas entrer dans l'algèbre
+  - avec les harmoniques, on remplit une matrice (dite de Hankel)
+  - propriété connue : sans bruit, elle a autant de « valeurs singulières » non nulles que de sources
+  - en clair : chaque source apporte une composante, la valeur singulière = sa taille
+  - graphique du bas : ces valeurs, de la plus grande à la plus petite (échelle log)
+  - avec bruit : plus de zéros, le bruit seul crée de petites valeurs → pointillé = jusqu'où le bruit peut monter (simulé)
+  - compter les sources = compter les points au-dessus du pointillé ; fausse source une fois sur cent
+  - si on demande pourquoi : pour une source, les harmoniques forment une suite géométrique, donc les lignes de la matrice sont toutes proportionnelles → une seule composante
 - *Cas test*
   - 1#super[re] valeur (source forte) : largement au-dessus
   - 2#super[e] (source faible) : juste en dessous, au niveau du bruit → 1 seule source annoncée
