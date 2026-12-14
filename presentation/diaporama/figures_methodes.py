@@ -5,10 +5,10 @@ traitée par la descente de gradient, le BLASSO et ML + BIC.
     N = 2 sources (intensités 10 et 90, à 2,7 l'une de l'autre), source centrale I_c = 100 S,
     bruit de comptage σ = 1,6·10⁻³ (cadre du projet), 64 capteurs sur le cercle.
 
-    images/fig_m_descente.png   trajectoires des deux sources et perte au fil des itérations
+    images/fig_m_descente.png   trajectoires des deux sources
     images/fig_m_conditionnement.png   κ en fonction du rapport d'intensité x (panneau (c) de la
                                 figure fig_deux_sources_fusion du rapport : 100 tirages, sans bruit)
-    images/fig_m_gauss_newton.png   idem pour Gauss–Newton (annexe), perte comparée à la descente
+    images/fig_m_gauss_newton.png   idem pour Gauss–Newton (annexe), avec la perte comparée à la descente
     images/fig_m_blasso.png     η(z) avant tout ajout, puis à l'arrêt (η ≤ 1)
     images/fig_m_mlbic.png      résultat et critère C(N)
     images/fig_m_prony.png      résultat et valeurs singulières de la matrice de Hankel, seuil du bruit
@@ -51,16 +51,8 @@ def fig_descente():
     pb = D.Probleme(s.X, P.LO, P.HI, s.m)
     u0, a0 = D._depart(s)
     r = D.descente_projetee(pb, u0, a0, trajectoire=True)
-    hist = []
-    for n in [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]:
-        rr = D.descente_projetee(pb, u0, a0, iter_max=n)
-        hist.append((rr["iterations"], rr["perte"]))
-        if rr["iterations"] < n:
-            break
     res = {"z": np.asarray(r["p"]).reshape(-1, 2), "I": np.asarray(r["I"])}
-    fig = plt.figure(figsize=(5.2, 6.8), constrained_layout=True)
-    gs = fig.add_gridspec(2, 1, height_ratios=[3, 1.1])
-    a = fig.add_subplot(gs[0])
+    fig, a = plt.subplots(figsize=(5.2, 6.0), constrained_layout=True)
     hangar(a)
     tr = r["trajectoire"].reshape(len(r["trajectoire"]), -1, 2)
     for i in range(tr.shape[1]):
@@ -71,10 +63,6 @@ def fig_descente():
     a.legend(loc="upper center", bbox_to_anchor=(0.5, 0.03), ncol=2, frameon=False, fontsize=14,
               columnspacing=0.8, handletextpad=0.3)
     titre(a, res)
-    b = fig.add_subplot(gs[1])
-    it, L = np.array(hist).T
-    b.loglog(it, L, "o-", color=ESTIME, ms=4)
-    b.set(xlabel="itérations", ylabel="perte L")
     fig.savefig(IMAGES / "fig_m_descente.png", dpi=200)
     plt.close(fig)
     print(f"descente : {r['iterations']} itérations, score {score(s, res):.2f}")
