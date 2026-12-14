@@ -82,53 +82,50 @@
 
 == Contexte
 
-#align(center, text(size: 19pt, fill: luma(60))[Localiser des sources radioactives à distance : imagerie médicale, *démantèlement nucléaire*…])
-#v(0.4em)
-#grid(columns: (1fr, 1fr, 1fr), gutter: 1em,
-  carte([La demande], hauteur: 62%)[
+// Trois cartes : la demande, la difficulté, ce qu'on cherche. Une idée par carte, peu de texte.
+#v(1fr)
+#grid(columns: (1fr, 1fr, 1fr), gutter: 1.2em,
+  carte([La demande], hauteur: 58%, taille: 20pt)[
     #repere[Pu]
-    Un industriel du nucléaire veut localiser des *sources de plutonium* dans un hangar de 10 m × 20 m, à partir de *capteurs fixes* qui mesurent le rayonnement reçu.
+    #v(0.3em)
+    Un industriel du nucléaire veut localiser des *sources de plutonium* dans un hangar, avec des *capteurs fixes*.
   ],
-  carte([La contrainte], couleur: orange, hauteur: 62%)[
+  carte([La difficulté], couleur: orange, hauteur: 58%, taille: 20pt)[
     #repere(couleur: orange)[× 100]
-    Au centre du hangar, une *source connue*, 100 fois plus intense qu'une source cherchée. On peut retirer son signal, *pas son bruit* : il masque les autres.
+    #v(0.3em)
+    Une *source centrale* 100 fois plus intense. On retire son signal, *pas son bruit* : il touche *tous* les capteurs.
   ],
-  carte([La question], couleur: bleu, hauteur: 62%)[
+  carte([Ce qu'on cherche], couleur: bleu, hauteur: 58%, taille: 20pt)[
     #repere(couleur: bleu)[$N$ ? #h(0.3em) $z$ ? #h(0.3em) $I$ ?]
-    *Combien* de sources, *où*, et avec *quelle intensité* ? \
-    Le nombre de sources est inconnu : c'est un *problème inverse*.
+    #v(0.3em)
+    *Combien* de sources, *où*, et avec *quelle intensité*.
   ],
 )
-#message[Retrouver des sources *faibles*, cachées dans le bruit d'une source *forte*.]
+#v(1.4fr)
 
 == État de l'art
 
+// Trois exemples concrets, chacun avec ce qui diffère de notre cas ; puis ce qui manque, et l'astronomie.
+#let exemple(titre, ref, img, ici) = carte(titre, hauteur: 58%, taille: 17pt)[
+  #align(center, image(img, height: 50%))
+  #block(above: 0.4em, below: 0.5em, text(size: 13pt, fill: luma(90), ref))
+  #ici
+]
+
 #grid(columns: (1fr, 1fr, 1fr), gutter: 0.8em,
-  carte([Algébrique], hauteur: 49%, taille: 16pt)[
-    *Prony* (1795) : sur un cercle de capteurs, chaque source laisse une signature géométrique simple, lue par un calcul direct. \
-    Exacte sans bruit, très sensible au bruit.
-    #align(right, text(fill: bleu2, weight: "bold")[→ Prony])
+  exemple([Imagerie médicale], [Tomographie par émission, Shepp 1982], "images/fig_v4_eda_tep.png")[
+    Des centaines de détecteurs, et pas de sources dominantes.
   ],
-  carte([Super-résolution], hauteur: 49%, taille: 16pt)[
-    *BLASSO* (Duval & Peyré 2015) : chercher la répartition de plus petite intensité totale. Convexe, le nombre de sources en découle. Résolu par *Frank–Wolfe glissant* (Denoyelle et al. 2020).
-    #align(right, text(fill: bleu2, weight: "bold")[→ BLASSO])
+  exemple([Fukushima], [Débris de combustible, Sugaya 2017, Dumazert 2020], "images/fig_v4_eda_fuku.png")[
+    Les positions des sources sont fixées. Problème linéaire.
   ],
-  carte([Statistique], hauteur: 49%, taille: 16pt)[
-    *Maximum de vraisemblance*, nombre de sources choisi par le *BIC* (Schwarz 1978), sources ajoutées une à une (Hellfeld et al. 2019). *Cramér–Rao* : la meilleure précision possible.
-    #align(right, text(fill: bleu2, weight: "bold")[→ ML + BIC])
+  exemple([Détecteur mobile], [Sources radioactives, Hellfeld 2019], "images/fig_v4_eda_mobile.png")[
+    Le détecteur s'approche des sources, au lieu de capteurs fixes.
   ],
 )
-#v(0.2em)
-#grid(columns: (1fr, 1fr), gutter: 1em,
-  verdict(rouge)[
-    *Ce qui n'est traité nulle part :* une source faible *à côté d'une source très intense*, vue par des *capteurs fixes*. \
-    #text(size: 14.5pt, fill: luma(70))[À Fukushima, les positions possibles sont fixées à l'avance (Sugaya 2017) ou le détecteur passe au-dessus des sources (Dumazert 2020).]
-  ],
-  verdict(bleu2)[
-    *Leçon de l'astronomie* (une planète près de son étoile) : *réestimer* la source forte plutôt que la soustraire. \
-    #text(size: 14.5pt, fill: luma(70))[Pour une source 100 fois plus forte, 1 % d'erreur sur son intensité laisse un résidu aussi grand qu'une source cherchée.]
-  ],
-)
+#v(0.3em)
+#verdict(orange)[#text(size: 18pt)[Le cas de sources faibles à côté d'une source très intense, vues par des capteurs fixes n'est pas traité nulle part.]]
+#verdict(bleu2)[#text(size: 17pt)[On a le même problème en astronomie : une planète près de son étoile. Cela nous donne le *modèle de bruit* (comptage : $sigma prop sqrt("intensité")$) ainsi que l'idée de réestimer la source centrale.]]
 
 == Modélisation
 
@@ -264,12 +261,13 @@ avec le signal prédit au capteur $s_k$ :
 #grid(columns: (1fr, 1fr), gutter: 1.5em,
   [
     - *Deux cas* : 2 sources ($N = 1$) et 5 sources ($N = 4$), centrale comprise.
-    - Source centrale *100 fois* une source cherchée moyenne.
+    - *Deux dispositions* : cercle seul ou cercle + grille.
+    
   ],
   [
+    - Source centrale *100 fois* une source cherchée moyenne.
     - *100 tirages* : positions et intensités au hasard.
-    - Bruit de comptage, environ $4 dot 10^5$ coups par capteur.
-    - Deux dispositions : *cercle seul* ou *cercle + grille*.
+    
   ],
 )
 

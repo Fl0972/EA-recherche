@@ -1,6 +1,9 @@
 """
 Figures nouvelles du diaporama v4 (diapo_v4.typ), faites pour la projection.
 
+    fig_v4_eda_tep.png     état de l'art : tomographie (anneau dense de détecteurs, sources diffuses)
+    fig_v4_eda_fuku.png    état de l'art : Fukushima (cases fixées, détecteur au-dessus des débris)
+    fig_v4_eda_mobile.png  état de l'art : détecteur mobile qui s'approche des sources (Hellfeld)
     fig_v4_score.png       évaluer une reconstruction : 4 cas, appariement et décomposition du score
     fig_v4_tache.png       ouverture : une tache dans le hangar (centre, rayon, demi-droite depuis c)
     fig_v4_anneau.png      ouverture : un anneau = un point (anneaux de même signal)
@@ -38,6 +41,61 @@ IMAGES = ICI / "images"
 VRAI, ESTIME = FS.VRAI, FS.ESTIME
 B, O, G = "#1f4e79", "#c55a11", "#7f7f7f"
 plt.rcParams.update({"mathtext.fontset": "dejavusans"})
+
+
+# ---- état de l'art : trois pictogrammes de même format -------------------------------------------
+def _picto(nom, dessin):
+    fig, a = plt.subplots(figsize=(4.2, 3.2))
+    dessin(a)
+    a.set_aspect("equal")
+    a.axis("off")
+    fig.savefig(IMAGES / nom, dpi=200, bbox_inches="tight", pad_inches=0.05)
+    plt.close(fig)
+
+
+def _tep(a):
+    t = np.linspace(0, 2 * np.pi, 120, endpoint=False)
+    a.plot(4.2 * np.cos(t), 4.2 * np.sin(t), "s", color="0.35", ms=3.2)
+    from matplotlib.patches import Ellipse
+    a.add_patch(Ellipse((0, 0), 5.6, 4.0, fc="#f3e6d8", ec="0.4", lw=1.5))
+    rng = np.random.default_rng(3)
+    for c, n in [((-1.0, 0.4), 160), ((1.1, -0.5), 110)]:
+        p = np.array(c) + 0.45 * rng.standard_normal((n, 2))
+        a.plot(p[:, 0], p[:, 1], ".", color=VRAI, ms=3, alpha=0.7)
+    a.set(xlim=(-4.8, 4.8), ylim=(-4.8, 4.8))
+
+
+def _fuku(a):
+    for i in range(9):
+        for j in range(5):
+            a.add_patch(plt.Rectangle((i, j), 1, 1, fc="white", ec="0.7", lw=1))
+    for (i, j) in [(2, 3), (6, 1), (7, 3)]:
+        a.add_patch(plt.Rectangle((i, j), 1, 1, fc=VRAI, ec="0.7", lw=1, alpha=0.8))
+    x = [0.5, 8.5, 8.5, 0.5, 0.5, 8.5]
+    y = [4.5, 4.5, 2.5, 2.5, 0.5, 0.5]
+    a.plot(x, y, "--", color=ESTIME, lw=2)
+    a.plot(8.5, 0.5, "o", color=ESTIME, ms=10, mec="k")
+    a.set(xlim=(-0.3, 9.3), ylim=(-0.3, 5.3))
+
+
+def _mobile(a):
+    a.plot([0, 9, 9, 0, 0], [0, 0, 6, 6, 0], color="k", lw=1.3)
+    z = np.array([[2.5, 4.3], [6.8, 1.8]])
+    a.scatter(z[:, 0], z[:, 1], s=200, facecolors="none", edgecolors=VRAI, lw=3, zorder=5)
+    s = np.linspace(0, 1, 200)
+    x = 0.6 + 7.8 * s
+    y = 3 + 1.6 * np.sin(2 * np.pi * s * 1.05 + 0.2)
+    a.plot(x, y, "--", color=ESTIME, lw=2)
+    a.annotate("", xy=(x[-1], y[-1]), xytext=(x[-8], y[-8]),
+               arrowprops=dict(arrowstyle="-|>", color=ESTIME, lw=2))
+    a.plot(x[0], y[0], "o", color=ESTIME, ms=10, mec="k")
+    a.set(xlim=(-0.3, 9.3), ylim=(-0.3, 6.3))
+
+
+def fig_eda():
+    _picto("fig_v4_eda_tep.png", _tep)
+    _picto("fig_v4_eda_fuku.png", _fuku)
+    _picto("fig_v4_eda_mobile.png", _mobile)
 
 
 # ---- évaluer une reconstruction ------------------------------------------------------------------
@@ -235,6 +293,7 @@ def fig_centrale():
 
 
 if __name__ == "__main__":
+    fig_eda()
     fig_score()
     fig_tache()
     fig_anneau()
