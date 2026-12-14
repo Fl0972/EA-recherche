@@ -168,7 +168,6 @@
   - Gauss–Newton → 0,10 : c'est bien la descente qui est en cause
 - *BLASSO : trop de sources à 5* : pénalité réglée sur le bruit → sans bruit, presque nulle → petites sources en trop
 - *Grille : descente et Gauss–Newton échouent* : départ au hasard → minimum local près du départ
-- Prony : cercle seul, une seule barre
 
 == Diapo 14 — Dans le cadre du projet
 #orateur([Florian], [1 min 30])
