@@ -135,7 +135,7 @@
     #v(0.5em)
     -Modelisation en 2D dans un hangar de 10 × 20 m, avec des sources ponctuelles.
     - But retrouver la *position* $z_i$ et l'*intensité* $I_i$ de $N$ sources de plutonium *faibles*.
-    - Une source *centrale connue*, 100 fois plus forte qu'une source cherchée.
+    - Une source *centrale connue*, 100 fois plus que la somme des sources cherchées.
     - $K$ capteurs, placés en $s_k$ autour du hangar, mesurent le signal reçu.
 
     #cle[
