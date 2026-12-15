@@ -8,6 +8,7 @@ Figures nouvelles du diaporama v4 (diapo_v4.typ), faites pour la projection.
     fig_v4_tache.png       ouverture : une tache dans le hangar (centre, rayon, demi-droite depuis c)
     fig_v4_anneau.png      ouverture : un anneau = un point (anneaux de même signal)
     fig_v4_segment.png     ouverture : disque = anneaux = segment de points sur la demi-droite
+    fig_v4_segment_seul.png  le même sans légende (slide « Et si les sources sont des taches ? »)
     fig_v4_rayon.png       ouverture : gain de χ² apporté par le rayon, face au seuil du BIC
     fig_v4_centrale.png    ouverture : fausse source créée par une source centrale étendue
 
@@ -208,7 +209,7 @@ def fig_anneau():
     plt.close(fig)
 
 
-def fig_segment():
+def fig_segment(legende=True, nom="fig_v4_segment.png"):
     R, A, rho = 10.0, 6.2, 3.6
     fig, ax = plt.subplots(figsize=(9, 5.4))
     capteurs(ax, R, n=48, arc=0.55)
@@ -227,12 +228,13 @@ def fig_segment():
     ms = np.mean(lam(A, np.sqrt(nu), R)) * A
     ax.annotate("point apparent", (ms, 0.25), (ms - 1.2, rho + 0.6), color=O, fontsize=17, ha="center",
                 arrowprops=dict(arrowstyle="->", color=O, lw=1.8), zorder=8)
-    ax.text(A - 2.4, -rho - 0.85, "chaque anneau  ↦  un point de la demi-droite", fontsize=16, ha="center", color="0.2")
+    if legende:
+        ax.text(A - 2.4, -rho - 0.85, "chaque anneau  ↦  un point de la demi-droite", fontsize=16, ha="center", color="0.2")
     ax.set_aspect("equal")
     ax.axis("off")
     ax.set_xlim(-0.8, R + 0.6)
     ax.set_ylim(-rho - 1.3, rho + 1.3)
-    fig.savefig(IMAGES / "fig_v4_segment.png", dpi=200, bbox_inches="tight")
+    fig.savefig(IMAGES / nom, dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -298,5 +300,6 @@ if __name__ == "__main__":
     fig_tache()
     fig_anneau()
     fig_segment()
+    fig_segment(legende=False, nom="fig_v4_segment_seul.png")
     fig_rayon()
     fig_centrale()

@@ -383,7 +383,7 @@ avec le signal prédit au capteur $s_k$ :
 // Version courte des sources surfaciques ; le détail (3 slides) est en annexe.
 #v(1fr)
 #grid(columns: (1fr, 1.15fr), gutter: 1.5em, align: horizon,
-  move(dx: -1.2em, image("images/fig_v4_segment.png", width: 100%)),
+  move(dx: -1.2em, image("images/fig_v4_segment_seul.png", width: 100%)),
   [
     #set text(size: 19pt)
     #verdict(bleu2)[#text(size: 19pt)[*Une tache circulaire = un segment de points*, alignés sur la demi-droite issue de la source centrale.]]
