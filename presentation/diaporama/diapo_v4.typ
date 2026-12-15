@@ -136,7 +136,7 @@
     -Modelisation en 2D dans un hangar de 10 m × 20 m, avec des sources ponctuelles.
     - But retrouver la *position* $z_i$ et l'*intensité* $I_i$ de $N$ sources de plutonium *faibles*.
     - Une source *centrale connue*, 100 fois plus forte qu'une source cherchée.
-    - $K$ capteurs, placés en $s_k$ autour du hangar, mesurent le flux reçu.
+    - $K$ capteurs, placés en $s_k$ autour du hangar, mesurent le signal reçu.
 
     #cle[
       Modèle choisi (signal en unité arbitraire) : $ y_k = underbrace(sum_(i=1)^N I_i / norm(s_k - z_i)^2, Phi_theta (s_k)) + "bruit" $
@@ -155,8 +155,7 @@ On cherche les sources $theta = (z_1, I_1, dots, z_N, I_N)$ qui expliquent le mi
 avec le signal prédit au capteur $s_k$ :
 #cle[#text(size: 24pt)[$ Phi_theta (s_k) = sum_(i=1)^N I_i / norm(s_k - z_i)^2 $]]
 #v(0.3em)
-- $y_k$ : mesure du capteur $k$, signal de la source centrale retiré.
-- $sigma_k$ : écart type du bruit. Un capteur *bruité* compte moins qu'un capteur *précis*.
+
 
 
 == Les difficultés
