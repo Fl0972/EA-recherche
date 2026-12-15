@@ -2,7 +2,7 @@
 Figures nouvelles du diaporama v4 (diapo_v4.typ), faites pour la projection.
 
     fig_v4_eda_tep.png     état de l'art : tomographie (anneau dense de détecteurs, sources diffuses)
-    fig_v4_eda_fuku.png    état de l'art : Fukushima (cases fixées, détecteur au-dessus des débris)
+    fig_v4_eda_fuku.png    état de l'art : Fukushima (symbole de radioactivité)
     fig_v4_eda_mobile.png  état de l'art : détecteur mobile qui s'approche des sources (Hellfeld)
     fig_v4_score.png       évaluer une reconstruction : 4 cas, appariement et décomposition du score
     fig_v4_tache.png       ouverture : une tache dans le hangar (centre, rayon, demi-droite depuis c)
@@ -67,16 +67,14 @@ def _tep(a):
 
 
 def _fuku(a):
-    for i in range(9):
-        for j in range(5):
-            a.add_patch(plt.Rectangle((i, j), 1, 1, fc="white", ec="0.7", lw=1))
-    for (i, j) in [(2, 3), (6, 1), (7, 3)]:
-        a.add_patch(plt.Rectangle((i, j), 1, 1, fc=VRAI, ec="0.7", lw=1, alpha=0.8))
-    x = [0.5, 8.5, 8.5, 0.5, 0.5, 8.5]
-    y = [4.5, 4.5, 2.5, 2.5, 0.5, 0.5]
-    a.plot(x, y, "--", color=ESTIME, lw=2)
-    a.plot(8.5, 0.5, "o", color=ESTIME, ms=10, mec="k")
-    a.set(xlim=(-0.3, 9.3), ylim=(-0.3, 5.3))
+    """Symbole de radioactivité (trèfle) sur fond jaune."""
+    from matplotlib.patches import Wedge
+    a.add_patch(Circle((0, 0), 1.0, fc="#f6c700", ec="k", lw=2.5))
+    for k in range(3):
+        d = 90 + 120 * k
+        a.add_patch(Wedge((0, 0), 0.82, d - 30, d + 30, width=0.82 - 0.24, fc="k", ec="none"))
+    a.add_patch(Circle((0, 0), 0.15, fc="k", ec="none"))
+    a.set(xlim=(-1.6, 1.6), ylim=(-1.1, 1.1))
 
 
 def _mobile(a):
