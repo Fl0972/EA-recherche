@@ -401,112 +401,130 @@ avec le signal prédit au capteur $s_k$ :
 
 = Annexes
 
+// Étape numérotée des annexes : pastille, titre en gras, puis le contenu (souvent une formule).
+#let pas(n, titre, body, couleur: bleu2) = grid(
+  columns: (auto, 1fr), column-gutter: 12pt, align: (center + horizon, left + horizon),
+  circle(radius: 15pt, fill: couleur, stroke: none,
+    align(center + horizon, text(fill: white, weight: "bold", size: 17pt, str(n)))),
+  [#text(weight: "bold", fill: bleu, titre) #h(0.3em) #body],
+)
+
 == Garanties du BLASSO (Frank–Wolfe)
 
-// Garantie 2 : reprise de main_ouverture_courte.typ (Duval et Peyré 2015).
+// Garantie 2 : Duval et Peyré 2015 (reprise de main_ouverture_courte.typ).
 // Pourcentages : python verif_garantie_blasso.py.
-#set text(size: 18pt)
-*1. L'algorithme trouve le minimum global.* Le critère est convexe : si $eta(z) <= 1$ partout, aucun ajout ne peut le faire baisser.
-
-*2. Ce minimum redonne les vraies sources* (Duval et Peyré, 2015), si le bruit et $lambda$ sont assez petits et si :
-#cle[
-  - *les capteurs voient tout* : les signaux $phi(z_i)$ des sources et leurs dérivées $partial_x phi(z_i), partial_y phi(z_i)$ sont $3N$ vecteurs indépendants (il faut #box[$K >= 3N$]) ;
-  - *aucune fausse source n'est tentante* : $eta_V (z) < 1$ hors des sources. $eta_V$ est la limite idéale de $eta$, sans bruit et avec $lambda -> 0$ : elle vaut 1 en chaque source, avec un gradient nul.
-]
-Alors $hat(N) = N$, et l'erreur sur les positions et les intensités est de l'ordre du bruit.
-
-#grid(columns: (1fr, 1.1fr), gutter: 1.5em, align: horizon,
-  align(center, table(
+#v(0.3em)
+#grid(columns: (1fr, 1fr), gutter: 1em,
+  carte([① Le minimum global est trouvé], couleur: vert, hauteur: 48%, taille: 19pt)[
+    Le critère est *convexe*.
+    #v(0.3em)
+    #align(center)[$eta(z) <= 1$ partout]
+    #v(0.3em)
+    ⇒ aucun ajout de source ne peut faire baisser le critère : on est au minimum.
+  ],
+  carte([② Ce minimum = les vraies sources], couleur: bleu2, hauteur: 48%, taille: 19pt)[
+    Si le bruit et $lambda$ sont petits, *et si* :
+    - les capteurs distinguent chaque source et ses petits déplacements ($K >= 3N$) ;
+    - aucune fausse source n'est tentante : $eta_V < 1$ hors des sources.
+    #petit[Duval et Peyré, 2015. $eta_V$ : $eta$ idéal, sans bruit et $lambda -> 0$.]
+  ],
+)
+#v(0.3em)
+#grid(columns: (auto, 1fr), gutter: 1.5em, align: horizon,
+  table(
     columns: 3, align: (left, center, center), stroke: none, inset: 6pt,
     table.hline(),
-    [*$eta_V < 1$ vérifiée*], [Cercle], [\+ grille],
+    [*② vérifiée*], [Cercle], [\+ grille],
     table.hline(stroke: 0.5pt),
-    [2 sources ($N = 1$)], [100 %], [100 %],
-    [5 sources ($N = 4$)], [*6 %*], [*72 %*],
+    [2 sources], [100 %], [100 %],
+    [5 sources], [*6 %*], [*72 %*],
     table.hline(),
-  )),
-  [À 5 sources, la garantie tombe presque toujours sur le cercle : le BLASSO y échoue (score 1,26), et réussit avec la grille (0,007).],
+  ),
+  verdict(rouge)[*À 5 sources sur le cercle, la garantie tombe* : le BLASSO échoue (score 1,26). Avec la grille, il réussit (0,007).],
 )
 
 == D'où vient le $log K$ de ML + BIC ?
 
-#set text(size: 18pt)
-*Choisir $N$* : prendre le $N$ qui rend les mesures les plus probables, toutes configurations confondues.
-#cle[$ p(y | N) = integral p(y | theta) thin pi(theta) thin dif theta , quad quad p(y | theta) prop e^(-chi^2 (theta) \/ 2) $]
-*Laplace* : près du minimum $hat(theta)_N$, $chi^2$ est une parabole de courbure $H$ ; l'intégrale est gaussienne.
-#cle[$ p(y | N) prop e^(-chi^2 (hat(theta)_N) \/ 2) thin abs(H)^(-1\/2) , quad quad H = sum_(k=1)^K g_k g_k^top , quad g_k = (nabla_theta Phi_theta (s_k)) / sigma_k $]
-*Le $K$ apparaît ici* : $H$ a *un terme par capteur*, donc $H approx K thin overline(H)$, de taille $3N times 3N$ : #box[$abs(H) approx K^(3N) abs(overline(H))$].
-#cle[$ -2 log p(y | N) approx chi^2 (hat(theta)_N) + 3N log K + "termes indépendants de" K $]
-*Lecture* : une source a 3 paramètres $(x, y, I)$, chacun coûte $log K$. Elle n'est gardée que si elle fait baisser $chi^2$ d'au moins $3 log K$ : *12,5* avec le cercle ($K = 64$), *19* avec la grille ($K = 576$).
+#set text(size: 19pt)
+#v(0.4em)
+#pas(1, [Choisir le $N$ qui rend les mesures les plus probables])[
+  $ p(y | N) = integral p(y | theta) thin pi(theta) thin dif theta , quad p(y | theta) prop e^(-chi^2 (theta) \/ 2) $
+]
+#v(0.4em)
+#pas(2, [Laplace : près du minimum, $chi^2$ est une parabole de courbure $H$])[
+  $ p(y | N) approx e^(-chi^2 (hat(theta)_N) \/ 2) thin abs(H)^(-1\/2) , quad H = sum_(k=1)^K g_k g_k^top $
+]
+#v(0.4em)
+#pas(3, [$H$ a un terme par capteur, donc $abs(H) approx K^(3N)$])[
+  $ -2 log p(y | N) approx chi^2 (hat(theta)_N) + 3N log K $
+]
+#v(0.6em)
+#message[Une source $(x, y, I)$ n'est gardée que si elle fait baisser $chi^2$ d'au moins $3 log K$ : \ *12,5* avec le cercle ($K = 64$), *19* avec la grille ($K = 576$).]
 
 == Pourquoi ML + BIC atteint la borne de Cramér–Rao ?
 
-// Même H que la diapo précédente : c'est la matrice de Fisher.
-#set text(size: 18pt)
-*La borne.* Pour tout estimateur sans biais : #box[$"Cov"(hat(theta)) >= H^(-1)$], avec la même $H = sum_k g_k g_k^top = G^top G$ que pour le BIC (matrice de Fisher, $G$ : lignes $g_k^top$).
-
-*Maximum de vraisemblance.* Bruit gaussien d'écart type $sigma_k$ : minimiser $chi^2$, c'est maximiser la vraisemblance. Près des vraies sources $theta^*$, le modèle est linéaire ; avec $w_k = epsilon_k \/ sigma_k$ le bruit blanchi :
-#cle[$ chi^2 (theta) approx norm(w - G (theta - theta^*))^2 quad => quad hat(theta) - theta^* = H^(-1) G^top w quad => quad "Cov"(hat(theta)) = H^(-1) G^top G thin H^(-1) = H^(-1) $]
-L'erreur est *exactement* à la borne : on ne peut pas faire mieux avec ces mesures.
-
+// H : même matrice que pour le BIC (information de Fisher). G : lignes g_k^T, w : bruit blanchi.
+#set text(size: 19pt)
+#v(0.4em)
+#pas(1, [La borne : aucun estimateur sans biais ne fait mieux que])[
+  $ "Cov"(hat(theta)) >= H^(-1) , quad H = G^top G "(même" H "que pour le BIC)" $
+]
+#v(0.4em)
+#pas(2, [Près de la solution, le maximum de vraisemblance est un moindre carré linéaire])[
+  $ chi^2 (theta) approx norm(w - G (theta - theta^*))^2 quad => quad hat(theta) - theta^* = H^(-1) G^top w $
+]
+#v(0.4em)
+#pas(3, [Sa covariance est exactement la borne])[
+  $ "Cov"(hat(theta)) = H^(-1) G^top G thin H^(-1) = H^(-1) $
+]
+#v(0.5em)
 #grid(columns: (1fr, 1fr), gutter: 1em,
-  verdict(vert)[
-    *Conditions, remplies par ML + BIC :* \
-    bon nombre $N$ (BIC) ; minimum *global* en pratique (chaque source ajoutée au meilleur point d'une grille, puis toutes réajustées ensemble) ; bruit faible (linéarisation valable) ; $sigma_k$ connus.
-  ],
-  verdict(rouge)[
-    *Quand ça casse :* une source sous le bruit est oubliée par le BIC, ou deux sources se confondent : l'estimateur est biaisé, la borne ne s'applique plus.
-  ],
+  verdict(vert)[*Valable si* : bon $N$, minimum global, bruit faible.],
+  verdict(rouge)[*Faux si* une source est oubliée ou deux se confondent.],
 )
-#message[Atteindre la borne : *la limite vient des mesures*, pas de la méthode, d'où l'enjeu de la disposition des capteurs.]
+#v(0.3em)
+#message[On ne peut pas faire mieux : *la limite vient des mesures*, donc des capteurs.]
 
 == Comment marche Gauss–Newton ?
 
 // Code : localisation/descente.py (gauss_newton). Figure : python figures_methodes.py.
-#set text(size: 17pt)
-#grid(columns: (1.35fr, 1fr), gutter: 1.5em,
+#grid(columns: (1.3fr, 1fr), gutter: 1.5em,
   [
-    *Idée* : même critère $L(theta) = 1/2 norm(r(theta))^2$ et même départ que la descente, mais chaque pas tient compte de la *courbure*.
-    #cle[
-      $r(theta) = Phi_theta - y$ : écarts aux $K$ mesures. #h(0.6em) $J = (partial Phi_theta) / (partial theta)$ : leurs dérivées, matrice $K times 3N$.
-    ]
-    *À chaque itération :*
-    + *Linéariser* le modèle autour de $theta$ : $ r(theta + delta) approx r(theta) + J delta $
-    + *Résoudre* le problème de moindres carrés obtenu : $ min_delta norm(r(theta) + J delta)^2 quad => quad (J^top J) thin delta = - J^top r(theta) $
-    + *Limiter le pas* à une région de confiance $norm(delta) <= Delta$, avec $z_i in "hangar"$ et $I_i >= 0$. Si $L$ baisse comme prévu, on avance et $Delta$ peut grandir ; sinon, $Delta$ diminue.
-
-    #plus[+] $J^top J$ allonge le pas là où la pente est plate (source faible) : *34 pas* ici, contre 20 000 pour la descente.
-
-    #moins[−] $N$ doit être connu ; minimum *local* : tout dépend du départ.
+    #set text(size: 19pt)
+    Même critère $L(theta) = 1/2 norm(r(theta))^2$ et même départ que la descente. \
+    #petit[$r(theta) = Phi_theta - y$ : écarts aux mesures ; $J$ : leurs dérivées.]
+    #v(0.3em)
+    #pas(1, [Linéariser])[$ r(theta + delta) approx r(theta) + J delta $]
+    #pas(2, [Résoudre])[$ (J^top J) thin delta = - J^top r(theta) $]
+    #pas(3, [Limiter le pas])[$ norm(delta) <= Delta $ #petit[(grandit si $L$ baisse comme prévu, sinon diminue)]]
+    #v(0.4em)
+    #verdict(vert)[*Diviser par la courbure $J^top J$* : grand pas là où la pente est plate. *34 pas*, contre 20 000 pour la descente.]
+    #verdict(rouge)[$N$ doit être connu ; minimum *local*.]
   ],
-  align(center, image("images/fig_m_gauss_newton.png", height: 88%)),
+  align(center + horizon, image("images/fig_m_gauss_newton.png", height: 88%)),
 )
-
 
 == Comment marche Prony ?
 
-// Code : localisation/prony.py (prony_circle, niveau_bruit). Figure de la diapo Prony : python figures_methodes.py.
-#set text(size: 17pt)
-#grid(columns: (1fr, 1fr), gutter: 1.5em,
-  [
-    *Les harmoniques.* Centre du cercle à l'origine, capteurs en $R e^(upright(i) t_k)$, $t_k = 2 pi k \/ K$ :
-    #cle[
-      $ c_n = 1/K sum_(k=1)^K y_k thin e^(-upright(i) n t_k) = sum_(i=1)^N w_i thin u_i^n $
-      - $u_i = overline(z_i) \/ R$ : position ($abs(u_i) < 1$)
-      - #box[$w_i = I_i \/ (R^2 - abs(z_i)^2)$] : intensité
-    ]
-    *Pourquoi on compte les sources.* Matrice de Hankel $H = [c_(m+k)]_(m, k)$ : ligne $m + 1$ = ligne $m$ décalée.
-    - 1 source : $c_(n+1) = u thin c_n$ → lignes proportionnelles → *rang 1*.
-    - $N$ sources : *rang $N$* → $N$ valeurs singulières non nulles.
-    #moins[−] l'information d'une source décroît comme $abs(u_i)^n$, le bruit de la source centrale touche tous les $c_n$ pareil.
-  ],
-  [
-    *Algorithme* (calcul direct, quelques centièmes de seconde) :
-    + *Harmoniques* $c_0, dots, c_(K\/2 - 1)$ par transformée de Fourier discrète.
-    + *Nombre de sources* : valeurs singulières de $H$ au-dessus du seuil. Seuil = quantile 99 % de la plus grande valeur singulière du *bruit seul*, simulé avec les $sigma_k$ des capteurs. Par l'inégalité de Weyl, le bruit ne crée une fausse source qu'*une fois sur cent*.
-    + *Positions* : les $u_i$ sont les valeurs propres du décalage $H_(m) -> H_(m+1)$, restreint aux $N$ premières directions ; $z_i = R thin overline(u_i)$.
-    + *Intensités* : moindres carrés sur $c_n = sum_i w_i u_i^n$, puis $I_i = w_i (R^2 - abs(z_i)^2)$.
-  ],
+// Code : localisation/prony.py (prony_circle, niveau_bruit).
+#set text(size: 19pt)
+#v(0.3em)
+#pas(1, [Harmoniques des mesures sur le cercle : une suite géométrique par source])[
+  $ c_n = 1/K sum_(k=1)^K y_k thin e^(-upright(i) n t_k) = sum_(i=1)^N w_i thin u_i^n $
+  #petit[$u_i = overline(z_i) \/ R$ : position ; #h(0.5em) $w_i = I_i \/ (R^2 - abs(z_i)^2)$ : intensité.]
+]
+#v(0.3em)
+#pas(2, [Compter : la matrice $[c_(m+k)]$ est de rang $N$])[
+  \ $N$ = nombre de valeurs singulières au-dessus du *seuil du bruit* (une fausse source sur cent).
+]
+#v(0.3em)
+#pas(3, [Positions et intensités])[
+  \ $u_i$ : valeurs propres du décalage $c_n -> c_(n+1)$ ; puis $w_i$ par moindres carrés.
+]
+#v(0.5em)
+#grid(columns: (1fr, 1fr), gutter: 1em,
+  verdict(vert)[Calcul direct, *sans départ* ni réglage : quelques centièmes de seconde.],
+  verdict(rouge)[L'information d'une source décroît en $abs(u_i)^n$ : une source faible passe *sous le seuil*.],
 )
 
 == Des sources ponctuelles aux taches
@@ -545,8 +563,8 @@ L'erreur est *exactement* à la borne : on ne peut pas faire mieux avec ces mesu
 )
 #v(0.1em)
 #verdict(vert)[
-  *Théorème (identifiabilité).* Avec des mesures exactes, on retrouve le *nombre* de taches, leurs *centres*, leurs *intensités* et même leur *profil*, si aucune tache n'est centrée en $c$ et si deux taches ne sont jamais vues dans la même direction depuis $c$. \
-  #text(size: 14.5pt, fill: luma(70))[Sinon : anneaux indiscernables, tache centrée en $c$ = signal constant. Ce résultat ne dit rien de la précision avec du bruit.]
+  *Théorème (identifiabilité).* Sans bruit, on retrouve le *nombre* de taches, leurs *centres*, *intensités* et *profils*, si aucune tache n'est centrée en $c$ ni alignée avec une autre depuis $c$. \
+  #text(size: 14.5pt, fill: luma(70))[Ne dit rien de la précision avec du bruit.]
 ]
 
 == Ce que voient vraiment les capteurs
