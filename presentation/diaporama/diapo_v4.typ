@@ -344,7 +344,7 @@ avec le signal prédit au capteur $s_k$ :
 #grid(columns: (1.5fr, 1fr), gutter: 1.2em, align: horizon,
   [
     #set text(size: 18pt)
-    - *2 sources* : sur le cercle, toutes les méthodes se valent, sauf la descente.
+    - *2 sources* : sur le cercle, toutes les méthodes se valent.
     - *5 sources* : *ML + BIC* est le meilleur, sur le cercle comme avec la grille.
     - Partis au hasard, descente et Gauss–Newton se bloquent dans des minima locaux avec la grille.
   ],

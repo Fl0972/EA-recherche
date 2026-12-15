@@ -213,7 +213,7 @@
 
 - *Cadre du projet* : bruit de comptage réel ; centrale 100 × une source cherchée moyenne
 - *2 sources : le cercle suffit*
-  - toutes à 0,13–0,14, sauf la descente
+  - toutes à 0,13–0,14 ; descente à 0,19, mais seulement à cause de 2 tirages ratés sur 100
   - score ≈ que du déplacement : source trouvée à ~10 cm = précision permise par le cercle, quelle que soit la méthode
 - *5 sources sur le cercle : à peine mieux que ne rien annoncer*
   - toutes autour de 1 ; meilleures : ML + BIC 0,87, Gauss–Newton 0,89
@@ -230,7 +230,7 @@
 == Diapo 19 — Synthèse
 #orateur([Florian], [1 min 30])
 
-- *Cercle, 2 sources : tout se vaut*, sauf la descente
+- *Cercle, 2 sources : tout se vaut*
 - *ML + BIC meilleur partout* ; 3 raisons :
   - pondère chaque capteur par son bruit
   - choisit N sans réglage (BIC)
