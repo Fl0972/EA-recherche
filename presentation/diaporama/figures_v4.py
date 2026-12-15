@@ -2,7 +2,7 @@
 Figures nouvelles du diaporama v4 (diapo_v4.typ), faites pour la projection.
 
     fig_v4_eda_tep.png     état de l'art : tomographie (anneau dense de détecteurs, sources diffuses)
-    fig_v4_eda_fuku.png    état de l'art : Fukushima (symbole de radioactivité)
+    fig_v4_eda_fuku.png    état de l'art : Fukushima (centrale nucléaire)
     fig_v4_eda_mobile.png  état de l'art : détecteur mobile qui s'approche des sources (Hellfeld)
     fig_v4_score.png       évaluer une reconstruction : 4 cas, appariement et décomposition du score
     fig_v4_tache.png       ouverture : une tache dans le hangar (centre, rayon, demi-droite depuis c)
@@ -67,14 +67,26 @@ def _tep(a):
 
 
 def _fuku(a):
-    """Symbole de radioactivité (trèfle) sur fond jaune."""
-    from matplotlib.patches import Wedge
-    a.add_patch(Circle((0, 0), 1.0, fc="#f6c700", ec="k", lw=2.5))
-    for k in range(3):
-        d = 90 + 120 * k
-        a.add_patch(Wedge((0, 0), 0.82, d - 30, d + 30, width=0.82 - 0.24, fc="k", ec="none"))
-    a.add_patch(Circle((0, 0), 0.15, fc="k", ec="none"))
-    a.set(xlim=(-1.6, 1.6), ylim=(-1.1, 1.1))
+    """Centrale nucléaire : deux tours de refroidissement fumantes et un bâtiment réacteur à dôme."""
+    from matplotlib.patches import Polygon, Rectangle, Wedge
+    y = np.linspace(0, 1, 60)
+
+    def tour(x0, h, w):
+        demi = w * (0.5 - 0.2 * np.sin(np.pi * y * 0.92))      # profil hyperbolique
+        g = np.column_stack([x0 - demi, h * y])
+        d = np.column_stack([x0 + demi, h * y])[::-1]
+        a.add_patch(Polygon(np.vstack([g, d]), closed=True, fc="#c9d3dc", ec="#37474f", lw=2))
+        for k, (dx, dy, r) in enumerate([(0, 0.25, 0.32), (0.3, 0.55, 0.36), (0.7, 0.85, 0.42)]):
+            a.add_patch(Circle((x0 + dx * w, h + dy * w), r * w, fc="#dde3e8", ec="none", zorder=1))
+
+    tour(1.6, 3.0, 1.9)
+    tour(3.9, 3.4, 2.1)
+    # bâtiment réacteur : cylindre + dôme
+    a.add_patch(Rectangle((5.6, 0), 1.8, 1.6, fc="#e9edf0", ec="#37474f", lw=2))
+    a.add_patch(Wedge((6.5, 1.6), 0.9, 0, 180, fc="#e9edf0", ec="#37474f", lw=2))
+    a.add_patch(Rectangle((7.4, 0), 1.6, 1.0, fc="#dfe5ea", ec="#37474f", lw=2))
+    a.plot([-0.2, 9.4], [0, 0], color="#37474f", lw=2.5)
+    a.set(xlim=(-0.3, 9.5), ylim=(-0.2, 6.2))
 
 
 def _mobile(a):
