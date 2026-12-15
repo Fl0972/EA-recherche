@@ -141,7 +141,7 @@
 - *Points forts* : pas d'itération, pas de point de départ → quelques centièmes de seconde ; sans bruit, retrouve tout, N compris
 - *Points faibles*
   - capteurs sur un cercle obligatoires : des capteurs ailleurs ne servent à rien
-  - information d'une source qui décroît d'harmonique en harmonique ; bruit de la source centrale partout pareil → source faible ou proche du centre perdue
+  - information d'une source qui décroît géométriquement --> source faible ou proche du centre perdue
 - *Transition* : Prony fragile au bruit, descente bloquée car critère non convexe → le BLASSO rend le problème convexe
 
 == Diapo 11 — BLASSO (résolu par Frank–Wolfe)
@@ -230,7 +230,7 @@
 == Diapo 19 — Synthèse
 #orateur([Florian], [1 min 30])
 
-- *Cercle, 2 sources : tout se vaut*
+- *Cercle, 2 sources : tout se vaut en score*
 - *ML + BIC meilleur partout* ; 3 raisons :
   - pondère chaque capteur par son bruit
   - choisit N sans réglage (BIC)
