@@ -357,90 +357,42 @@ avec le signal prédit au capteur $s_k$ :
 == Pistes pour la suite
 
 #v(0.6em)
-#grid(columns: (1fr, 1fr, 1fr), gutter: 1em,
-  carte([Le modèle], hauteur: 68%)[
+#grid(columns: (1fr, 1fr, 1fr), gutter: 1em, 
+
+  carte([Les méthodes], couleur: bleu, hauteur: 68%)[
+    - *Réestimer la source centrale* avec les sources cherchées.
+    - Un *prior* plus réaliste pour ML + BIC.
+    - *Combiner* les méthodes pour accélérer la convergence.
+  ], 
+  carte([Les capteurs], couleur: orange, hauteur: 68%)[
+    - Leur *disposition* limite plus que la méthode : quantifier ce que la disposition nous permet de voir.
+    - Chercher les positions qui apportent *le plus d'information*.
+  ],
+  carte([Le modèle physique], hauteur: 68%)[
     - *Autres erreurs de mesure* : étalonnage, bruit de fond.
     - *Murs et protections* qui atténuent le rayonnement, à simuler comme à Fukushima.
     - *Trois dimensions* : sources hors du sol, capteurs à plusieurs hauteurs.
   ],
-  carte([Les capteurs], couleur: orange, hauteur: 68%)[
-    - Leur *disposition* limite plus que la méthode.
-    - Chercher les positions qui apportent *le plus d'information* (borne de Cramér–Rao).
-  ],
-  carte([Les méthodes], couleur: bleu, hauteur: 68%)[
-    - *Réestimer la source centrale* avec les sources cherchées.
-    - *Tester* nos méthodes sur des *taches* simulées.
-    - Un *prior* plus réaliste pour ML + BIC.
-    - *Combiner* les méthodes pour accélérer la convergence.
-  ],
+ 
+ 
 )
 
-== Des sources ponctuelles aux taches
+== Et si les sources sont des taches ?
 
-#grid(columns: (0.85fr, 1.3fr), gutter: 1.5em,
-  align(center + horizon, image("images/fig_v4_tache.png", width: 100%)),
+// Version courte des sources surfaciques ; le détail (3 slides) est en annexe.
+#v(1fr)
+#grid(columns: (1fr, 1.15fr), gutter: 1.5em, align: horizon,
+  move(dx: -1.2em, image("images/fig_v4_segment.png", width: 100%)),
   [
-    #set text(size: 18pt)
-    - Sur le terrain, le plutonium forme souvent des *taches* : déversement, ruissellement, matériau entreposé.
-    - Une tache est une *densité* $f >= 0$ : chaque élément de surface rayonne comme une source ponctuelle.
-    #cle[$ Phi(s) = integral f(z) / norm(s - z)^2 dif A(z) $ #align(center, text(size: 16pt)[tache de centre $z_0$, de rayon $rho$, d'intensité totale $M$])]
-    #v(0.2em)
-    #verdict(orange)[
-      *Une tache rayonne-t-elle comme un point placé en son centre ?* \
-      *Non* : le noyau $1 \/ r^2$ n'est pas harmonique, la propriété de la moyenne ne s'applique pas. *Mais presque…*
-    ]
-    #petit[Étude théorique ; nos méthodes n'ont pas encore été simulées sur des taches.]
+    #set text(size: 19pt)
+    #verdict(bleu2)[#text(size: 19pt)[*Une tache circulaire = un segment de points*, alignés sur la demi-droite issue de la source centrale.]]
+    #v(0.6em)
+    #verdict(vert)[#text(size: 19pt)[*Identifiabilité* : avec des mesures exactes, on retrouve le nombre de taches, leurs centres, leurs intensités et leur profil.]]
+    #v(0.6em)
+    #verdict(orange)[#text(size: 19pt)[*Au premier ordre*, une tache se voit comme *un point apparent*, à peine décalé ; *son rayon reste invisible*.]]
   ],
 )
-
-== Une tache est un segment de points
-
-#grid(columns: (1fr, 1.25fr), gutter: 1.2em,
-  [
-    #align(center, image("images/fig_v4_anneau.png", height: 50%))
-    #verdict(bleu2)[
-      *Un anneau = un point, exactement.* Même signal qu'une source d'intensité $alpha M$ placée en $c + alpha (z_0 - c)$, avec $alpha > 1$.
-    ]
-  ],
-  [
-    #align(center, image("images/fig_v4_segment.png", height: 50%))
-    #verdict(bleu2)[
-      *Un disque = des anneaux = un segment de points*, porté par la demi-droite issue de $c$.
-    ]
-  ],
-)
-#v(0.1em)
-#verdict(vert)[
-  *Théorème (identifiabilité).* Avec des mesures exactes, on retrouve le *nombre* de taches, leurs *centres*, leurs *intensités* et même leur *profil*, si aucune tache n'est centrée en $c$ et si deux taches ne sont jamais vues dans la même direction depuis $c$. \
-  #text(size: 14.5pt, fill: luma(70))[Sinon : anneaux indiscernables, tache centrée en $c$ = signal constant. Ce résultat ne dit rien de la précision avec du bruit.]
-]
-
-== Ce que voient vraiment les capteurs
-
-#cle[
-  *Au premier ordre, une tache est un point apparent :*
-  #v(-0.3em)
-  $ z_"app" = c + (1 + kappa)(z_0 - c), quad M_"app" = (1 + kappa) M, quad kappa = ⟨q⟩ \/ (R^2 - norm(z_0 - c)^2) $
-  #v(-0.3em)
-  #grid(columns: (1fr, auto), align: (left + horizon, right + horizon),
-    text(size: 15pt, fill: luma(70))[$⟨q⟩$ : moyenne de $norm(z - z_0)^2$ sur la tache \ $R$ : rayon du cercle de capteurs],
-    text(size: 17pt)[Tache de 1 m à 5 m de $c$ : *décalage de 2,5 cm*],
-  )
-]
-#grid(columns: (1fr, 1fr), gutter: 1.2em,
-  [
-    #align(center, image("images/fig_v4_rayon.png", height: 41%))
-    #verdict(vert)[
-      *Le rayon est invisible* : gain de $chi^2$ d'au plus 0,16, loin du seuil du BIC ($approx 4$). Une tache = 3 paramètres, comme un point : *nos méthodes restent valables*.
-    ]
-  ],
-  [
-    #align(center, image("images/fig_v4_centrale.png", height: 41%))
-    #verdict(rouge)[
-      *La source centrale doit être réestimée* : étendue mais retirée comme un point, elle crée une fausse source (40 % pour 1 m de rayon). 1 cm de décalage : 25 → 34 cm d'erreur.
-    ]
-  ],
-)
+#v(1fr)
 
 // ==================================================================================================
 // Diapositives de secours, après la conclusion.
@@ -532,5 +484,72 @@ Alors $hat(N) = N$, et l'erreur sur les positions et les intensités est de l'or
     + *Nombre de sources* : valeurs singulières de $H$ au-dessus du seuil. Seuil = quantile 99 % de la plus grande valeur singulière du *bruit seul*, simulé avec les $sigma_k$ des capteurs. Par l'inégalité de Weyl, le bruit ne crée une fausse source qu'*une fois sur cent*.
     + *Positions* : les $u_i$ sont les valeurs propres du décalage $H_(m) -> H_(m+1)$, restreint aux $N$ premières directions ; $z_i = R thin overline(u_i)$.
     + *Intensités* : moindres carrés sur $c_n = sum_i w_i u_i^n$, puis $I_i = w_i (R^2 - abs(z_i)^2)$.
+  ],
+)
+
+== Des sources ponctuelles aux taches
+
+#grid(columns: (0.85fr, 1.3fr), gutter: 1.5em,
+  align(center + horizon, image("images/fig_v4_tache.png", width: 100%)),
+  [
+    #set text(size: 18pt)
+    - Sur le terrain, le plutonium forme souvent des *taches* : déversement, ruissellement, matériau entreposé.
+    - Une tache est une *densité* $f >= 0$ : chaque élément de surface rayonne comme une source ponctuelle.
+    #cle[$ Phi(s) = integral f(z) / norm(s - z)^2 dif A(z) $ #align(center, text(size: 16pt)[tache de centre $z_0$, de rayon $rho$, d'intensité totale $M$])]
+    #v(0.2em)
+    #verdict(orange)[
+      *Une tache rayonne-t-elle comme un point placé en son centre ?* \
+      *Non* : le noyau $1 \/ r^2$ n'est pas harmonique, la propriété de la moyenne ne s'applique pas. *Mais presque…*
+    ]
+    #petit[Étude théorique ; nos méthodes n'ont pas encore été simulées sur des taches.]
+  ],
+)
+
+== Une tache est un segment de points
+
+#grid(columns: (1fr, 1.25fr), gutter: 1.2em,
+  [
+    #align(center, image("images/fig_v4_anneau.png", height: 50%))
+    #verdict(bleu2)[
+      *Un anneau = un point, exactement.* Même signal qu'une source d'intensité $alpha M$ placée en $c + alpha (z_0 - c)$, avec $alpha > 1$.
+    ]
+  ],
+  [
+    #align(center, image("images/fig_v4_segment.png", height: 50%))
+    #verdict(bleu2)[
+      *Un disque = des anneaux = un segment de points*, porté par la demi-droite issue de $c$.
+    ]
+  ],
+)
+#v(0.1em)
+#verdict(vert)[
+  *Théorème (identifiabilité).* Avec des mesures exactes, on retrouve le *nombre* de taches, leurs *centres*, leurs *intensités* et même leur *profil*, si aucune tache n'est centrée en $c$ et si deux taches ne sont jamais vues dans la même direction depuis $c$. \
+  #text(size: 14.5pt, fill: luma(70))[Sinon : anneaux indiscernables, tache centrée en $c$ = signal constant. Ce résultat ne dit rien de la précision avec du bruit.]
+]
+
+== Ce que voient vraiment les capteurs
+
+#cle[
+  *Au premier ordre, une tache est un point apparent :*
+  #v(-0.3em)
+  $ z_"app" = c + (1 + kappa)(z_0 - c), quad M_"app" = (1 + kappa) M, quad kappa = ⟨q⟩ \/ (R^2 - norm(z_0 - c)^2) $
+  #v(-0.3em)
+  #grid(columns: (1fr, auto), align: (left + horizon, right + horizon),
+    text(size: 15pt, fill: luma(70))[$⟨q⟩$ : moyenne de $norm(z - z_0)^2$ sur la tache \ $R$ : rayon du cercle de capteurs],
+    text(size: 17pt)[Tache de 1 m à 5 m de $c$ : *décalage de 2,5 cm*],
+  )
+]
+#grid(columns: (1fr, 1fr), gutter: 1.2em,
+  [
+    #align(center, image("images/fig_v4_rayon.png", height: 41%))
+    #verdict(vert)[
+      *Le rayon est invisible* : gain de $chi^2$ d'au plus 0,16, loin du seuil du BIC ($approx 4$). Une tache = 3 paramètres, comme un point : *nos méthodes restent valables*.
+    ]
+  ],
+  [
+    #align(center, image("images/fig_v4_centrale.png", height: 41%))
+    #verdict(rouge)[
+      *La source centrale doit être réestimée* : étendue mais retirée comme un point, elle crée une fausse source (40 % pour 1 m de rayon). 1 cm de décalage : 25 → 34 cm d'erreur.
+    ]
   ],
 )
