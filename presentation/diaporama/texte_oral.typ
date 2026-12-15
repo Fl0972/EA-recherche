@@ -124,6 +124,7 @@
 - *Idée de départ* : capteurs régulièrement répartis sur un cercle → chaque capteur repéré par son angle, de 0 à 360°
   - mesure de chaque capteur en fonction de son angle = une courbe qui fait le tour du cercle (comme sur la diapo « Les difficultés ») ; une bosse en face de chaque source
   - fonction périodique = coefficients de Fourier
+- *Formule encadrée* : chaque source = une suite géométrique ; $u_i$ → position, $w_i$ → intensité
 
 - *Retrouver les sources = démêler plusieurs suites additionnées* : problème classique, Prony (1795) → raisons = racines d'un polynôme, calcul direct
 - *Combien de sources ? (graphique du bas)* — rester simple, ne pas entrer dans l'algèbre
@@ -137,12 +138,12 @@
   - 1#super[re] valeur (source forte) : largement au-dessus
   - 2#super[e] (source faible) : juste en dessous, au niveau du bruit → 1 seule source annoncée
   - source de 98 : absorbe la faible, placée à ~50 cm de la forte, entre les deux
-  - score 1,14 : au-delà de 50 cm d'erreur, déplacer coûte plus cher que ne rien annoncer
   - pas un problème de réglage : même avec notre meilleur seuil, la faible est dans le bruit
 - *Points forts* : pas d'itération, pas de point de départ → quelques centièmes de seconde ; sans bruit, retrouve tout, N compris
 - *Points faibles*
   - capteurs sur un cercle obligatoires : des capteurs ailleurs ne servent à rien
   - information d'une source qui décroît d'harmonique en harmonique ; bruit de la source centrale partout pareil → source faible ou proche du centre perdue
+- *Transition* : Prony fragile au bruit, descente bloquée car critère non convexe → le BLASSO rend le problème convexe
 
 == Diapo 11 — BLASSO (résolu par Frank–Wolfe)
 #orateur([Cyril], afaire)
@@ -215,8 +216,8 @@
 - *2 sources : le cercle suffit*
   - toutes à 0,13–0,14, sauf la descente
   - score ≈ que du déplacement : source trouvée à ~10 cm = précision permise par le cercle, quelle que soit la méthode
-- *5 sources sur le cercle : rien ne fait mieux que ne rien annoncer*
-  - toutes autour de 1 ; meilleure : ML + BIC, 0,87
+- *5 sources sur le cercle : à peine mieux que ne rien annoncer*
+  - toutes autour de 1 ; meilleures : ML + BIC 0,87, Gauss–Newton 0,89
   - bonne quantité de plutonium, mais mal placée
 - *Connaître N n'aide pas* : Gauss–Newton, qui le reçoit, ne fait pas mieux
 - *Grille : ML + BIC et BLASSO quasi parfaits*
@@ -237,7 +238,8 @@
   - pondère chaque capteur par son bruit
   - choisit N sans réglage (BIC)
   - bon point de départ : chaque source ajoutée là où le résidu est le plus fort
-
+- *Temps* (dernière colonne) : toutes en quelques secondes au plus
+- *Transition* : ML + BIC se généralise directement en 3D → pistes pour la suite
 
 = 4. Ouverture
 

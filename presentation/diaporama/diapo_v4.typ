@@ -202,7 +202,9 @@ avec le signal prédit au capteur $s_k$ :
   [
     #v(0.5em)
     *Idée* : sur un cercle, chaque source laisse une suite géométrique dans les coefficients de Fourier des mesures. 
-    #cle[$ c_n = sum_(i=1)^N w_i thin u_i^n $]
+    #cle[$ c_n = sum_(i=1)^N w_i thin u_i^n $
+      #v(-0.2em)
+      #align(center, text(size: 17pt)[$u_i = overline(z_i) \/ R$ : position \ $w_i = I_i \/ (R^2 - abs(z_i)^2)$ : intensité])]
     #v(0.5em)
     #plus[+] exacte sans bruit, instantanée, donne $N$.
 
@@ -331,13 +333,13 @@ avec le signal prédit au capteur $s_k$ :
     table.hline(stroke: 0.5pt),
     [Descente], [0,19], [1,00], [1,18], [1,08], [3 à 14 s],
     [Gauss–Newton], [*0,13*], [1,03], [0,89], [1,12], [0,1 s],
-    [*ML + BIC*], [0,14], [*0,001*], [*0,87*], [*0,001*], [1,5 s],
-    [BLASSO], [*0,13*], [*0,001*], [1,26], [0,007], [0,9 s],
+    [*ML + BIC*], [0,14], [*0,001*], [*0,87*], [*0,001*], [0,7 à 1,5 s],
+    [BLASSO], [*0,13*], [*0,001*], [1,26], [0,007], [0,2 à 0,9 s],
     [Prony], [0,14], [--], [1,16], [--], [0,02 s],
     table.hline(),
   )
 }))
-#align(center, petit[Score de transport moyen, cadre du projet, 100 tirages par case ; temps médian d'une reconstruction à 5 sources. Prony n'utilise que le cercle.])
+#align(center, petit[Score de transport moyen, cadre du projet, 100 tirages par case ; temps médian d'une reconstruction à 5 sources (fourchette : selon la disposition des capteurs). Prony n'utilise que le cercle.])
 #grid(columns: (1.5fr, 1fr), gutter: 1.2em, align: horizon,
   [
     #set text(size: 18pt)
