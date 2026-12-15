@@ -123,12 +123,8 @@
 
 - *Idée de départ* : capteurs régulièrement répartis sur un cercle → chaque capteur repéré par son angle, de 0 à 360°
   - mesure de chaque capteur en fonction de son angle = une courbe qui fait le tour du cercle (comme sur la diapo « Les difficultés ») ; une bosse en face de chaque source
-  - courbe qui revient à son départ après un tour → décomposée en harmoniques = coefficients de Fourier
-- *Chaque source = une suite géométrique* dans ces harmoniques 
-  - raison → *position* (direction + distance au centre / rayon du cercle)
-  - premier terme → *intensité*
-  - formule affichée : $c_n$ = harmonique $n$, $u_i$ = raison de la source $i$, $w_i$ = premier terme
-  - raison < 1 → la suite s'éteint, d'autant plus vite que la source est proche du centre
+  - fonction périodique = coefficients de Fourier
+
 - *Retrouver les sources = démêler plusieurs suites additionnées* : problème classique, Prony (1795) → raisons = racines d'un polynôme, calcul direct
 - *Combien de sources ? (graphique du bas)* — rester simple, ne pas entrer dans l'algèbre
   - avec les harmoniques, on remplit une matrice (dite de Hankel)
@@ -241,10 +237,7 @@
   - pondère chaque capteur par son bruit
   - choisit N sans réglage (BIC)
   - bon point de départ : chaque source ajoutée là où le résidu est le plus fort
-- *Temps* : ~1 s, négligeable devant une campagne de mesures
-- *Message principal : la disposition des capteurs limite, pas la méthode*
-  - cercle seul : 1 source à côté de la centrale oui, 4 non
-  - capteurs dans le hangar → tout change
+
 
 = 4. Ouverture
 

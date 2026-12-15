@@ -201,14 +201,13 @@ avec le signal prédit au capteur $s_k$ :
 #grid(columns: (1.15fr, 1fr), gutter: 1.5em,
   [
     #v(0.5em)
-    *Idée* : sur un cercle, chaque source laisse une suite géométrique dans les coefficients de Fourier des mesures. Le nombre de suites donne $N$, leurs raisons les positions.
+    *Idée* : sur un cercle, chaque source laisse une suite géométrique dans les coefficients de Fourier des mesures. 
     #cle[$ c_n = sum_(i=1)^N w_i thin u_i^n $]
     #v(0.5em)
     #plus[+] exacte sans bruit, instantanée, donne $N$.
 
     #moins[−] capteurs sur un cercle seulement ; une source faible passe sous le seuil du bruit.
     #v(1em)
-    
   ],
   align(center, image("images/fig_m_prony.png", height: 88%)),
 )
