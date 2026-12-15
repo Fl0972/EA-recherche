@@ -273,21 +273,34 @@ avec le signal prédit au capteur $s_k$ :
 
 == Évaluer une reconstruction
 
-#set text(size: 16pt)
-#grid(columns: (1fr, 1fr, 1fr), gutter: 0.8em,
-  [#pastille(rgb("#1b9e77")) *Manqué* : plutonium réel que l'on n'a pas annoncé.],
-  [#pastille(rgb("#d95f02")) *En trop* : plutonium annoncé là où il n'y a rien.],
-  [#pastille(rgb("#7570b3")) *Déplacement* : plutonium trouvé, mais mal placé.],
+// Légende des couleurs en haut, figure avec l'échelle du score à droite, formule en dessous.
+#let col-manque = rgb("#1b9e77")
+#let col-trop = rgb("#d95f02")
+#let col-depl = rgb("#7570b3")
+
+#align(center, text(size: 17pt)[
+  #pastille(col-manque) *Manqué* : réel, non annoncé #h(1.4em)
+  #pastille(col-trop) *En trop* : annoncé, absent #h(1.4em)
+  #pastille(col-depl) *Déplacement* : trouvé, mal placé
+])
+#v(-0.3em)
+#grid(columns: (1fr, 9.5em), gutter: 1.2em, align: horizon,
+  image("images/fig_v4_score.png", width: 100%),
+  verdict(bleu)[#text(size: 17pt)[
+    *0* : parfait \
+    #v(0.2em)
+    *1* : rien annoncé \
+    #v(0.2em)
+    *> 1* : pire que rien
+  ]],
 )
-#align(center, image("images/fig_v4_score.png", height: 57%))
-#grid(columns: (2.3fr, 1fr), gutter: 1em,
-  verdict(bleu2)[
-    *Score de transport* : on apparie au mieux le plutonium réel et le plutonium annoncé. Déplacer une unité coûte la distance parcourue, en oublier ou en inventer une coûte 0,5 m. Valable même si le nombre de sources annoncé est faux.
-  ],
-  verdict(bleu)[
-    *0* = parfait \ *1* = ne rien annoncer \ *> 1* = pire que rien
-  ],
-)
+#v(-0.4em)
+#text(size: 19pt)[
+  $ E_tau = min_(gamma >= 0) [
+    #text(fill: col-depl)[$underbrace(scripts(sum)_(i j) gamma_(i j) norm(z_i - hat(z)_j), "déplacement")$]
+    + #text(fill: col-manque)[$underbrace(tau (scripts(sum)_i I_i - scripts(sum)_(i j) gamma_(i j)), "plutonium manqué")$]
+    + #text(fill: col-trop)[$underbrace(tau (scripts(sum)_j hat(I)_j - scripts(sum)_(i j) gamma_(i j)), "nettoyage inutile")$] ] $
+]
 
 == Sans bruit : ce que chaque méthode sait faire
 
@@ -340,6 +353,27 @@ avec le signal prédit au capteur $s_k$ :
 = Ouverture
 
 // Sources surfaciques : rapport v1, section 5.1 et annexe B. Figures : python figures_v4.py.
+
+== Pistes pour la suite
+
+#v(0.6em)
+#grid(columns: (1fr, 1fr, 1fr), gutter: 1em,
+  carte([Le modèle], hauteur: 68%)[
+    - *Autres erreurs de mesure* : étalonnage, bruit de fond.
+    - *Murs et protections* qui atténuent le rayonnement, à simuler comme à Fukushima.
+    - *Trois dimensions* : sources hors du sol, capteurs à plusieurs hauteurs.
+  ],
+  carte([Les capteurs], couleur: orange, hauteur: 68%)[
+    - Leur *disposition* limite plus que la méthode.
+    - Chercher les positions qui apportent *le plus d'information* (borne de Cramér–Rao).
+  ],
+  carte([Les méthodes], couleur: bleu, hauteur: 68%)[
+    - *Réestimer la source centrale* avec les sources cherchées.
+    - *Tester* nos méthodes sur des *taches* simulées.
+    - Un *prior* plus réaliste pour ML + BIC.
+    - *Combiner* les méthodes pour accélérer la convergence.
+  ],
+)
 
 == Des sources ponctuelles aux taches
 
@@ -405,27 +439,6 @@ avec le signal prédit au capteur $s_k$ :
     #verdict(rouge)[
       *La source centrale doit être réestimée* : étendue mais retirée comme un point, elle crée une fausse source (40 % pour 1 m de rayon). 1 cm de décalage : 25 → 34 cm d'erreur.
     ]
-  ],
-)
-
-== Pistes pour la suite
-
-#v(0.6em)
-#grid(columns: (1fr, 1fr, 1fr), gutter: 1em,
-  carte([Le modèle], hauteur: 68%)[
-    - *Autres erreurs de mesure* : étalonnage, bruit de fond.
-    - *Murs et protections* qui atténuent le rayonnement, à simuler comme à Fukushima.
-    - *Trois dimensions* : sources hors du sol, capteurs à plusieurs hauteurs.
-  ],
-  carte([Les capteurs], couleur: orange, hauteur: 68%)[
-    - Leur *disposition* limite plus que la méthode.
-    - Chercher les positions qui apportent *le plus d'information* (borne de Cramér–Rao).
-  ],
-  carte([Les méthodes], couleur: bleu, hauteur: 68%)[
-    - *Réestimer la source centrale* avec les sources cherchées.
-    - *Tester* nos méthodes sur des *taches* simulées.
-    - Un *prior* plus réaliste pour ML + BIC.
-    - *Combiner* les méthodes pour accélérer la convergence.
   ],
 )
 
