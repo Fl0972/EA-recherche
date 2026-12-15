@@ -204,7 +204,7 @@ avec le signal prédit au capteur $s_k$ :
     *Idée* : sur un cercle, chaque source laisse une suite géométrique dans les coefficients de Fourier des mesures. 
     #cle[$ c_n = sum_(i=1)^N w_i thin u_i^n $
       #v(-0.2em)
-      #align(center, text(size: 17pt)[$u_i = overline(z_i) \/ R$ : position \ $w_i = I_i \/ (R^2 - abs(z_i)^2)$ : intensité])]
+      #align(center, text(size: 17pt)[$u_i = overline(z_i) \/ R$  \ $w_i = I_i \/ (R^2 - abs(z_i)^2)$])]
     #v(0.5em)
     #plus[+] exacte sans bruit, instantanée, donne $N$.
 

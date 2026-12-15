@@ -122,17 +122,16 @@
 #orateur([Florian], [2 min 30])
 
 - *Idée de départ* : capteurs régulièrement répartis sur un cercle → chaque capteur repéré par son angle, de 0 à 360°
-  - mesure de chaque capteur en fonction de son angle = une courbe qui fait le tour du cercle (comme sur la diapo « Les difficultés ») ; une bosse en face de chaque source
+  - mesure de chaque capteur en fonction de sa position sur le cercle ie son angle = une courbe qui fait le tour du cercle
   - fonction périodique = coefficients de Fourier
 - *Formule encadrée* : chaque source = une suite géométrique ; $u_i$ → position, $w_i$ → intensité
 
-- *Retrouver les sources = démêler plusieurs suites additionnées* : problème classique, Prony (1795) → raisons = racines d'un polynôme, calcul direct
-- *Combien de sources ? (graphique du bas)* — rester simple, ne pas entrer dans l'algèbre
+- *Retrouver les sources = démêler plusieurs suites additionnées* : Prony
+- *Combien de sources ? *
   - avec les harmoniques, on remplit une matrice (dite de Hankel)
   - propriété connue : sans bruit, elle a autant de « valeurs singulières » non nulles que de sources
-  - en clair : chaque source apporte une composante, la valeur singulière = sa taille
   - graphique du bas : ces valeurs, de la plus grande à la plus petite (échelle log)
-  - avec bruit : plus de zéros, le bruit seul crée de petites valeurs → pointillé = jusqu'où le bruit peut monter (simulé)
+  - avec bruit : le bruit seul crée de petites valeurs → pointillé = seuil en dessous duquel on considère que la valeure singulière est issue du bruit
   - compter les sources = compter les points au-dessus du pointillé
 - *Cas test*
   - 1#super[re] valeur (source forte) : largement au-dessus
@@ -201,12 +200,12 @@
 - d'abord le cas idéal sans bruit, puis le cadre du projet
 - *Pourquoi sans bruit* : meilleur cas possible ; échec ici = échec avec bruit
 - *Lecture* : pleine = cercle seul, hachurée = cercle + grille ; pointillé à 1 = ne rien annoncer
-- *Gauss–Newton* : descente qui tient compte de la courbure ; ajouté pour diagnostiquer la descente ; reçoit aussi N
+- *Gauss–Newton* : ajouté pour diagnostiquer la descente ; reçoit aussi N; algorithme descente qui tient compte de la courbure ; 
 - *ML + BIC et Prony retrouvent les sources*, à 2 comme à 5
-- *Descente : échec dès 5 sources, même sur le cercle*
+- *Descente : échec dès 5 sources*
   - source faible → critère presque plat dans sa direction → la descente n'avance plus
   - Gauss–Newton → 0,10 : c'est bien la descente qui est en cause
-- *BLASSO : trop de sources à 5* : pénalité réglée sur le bruit → sans bruit, presque nulle → petites sources en trop
+- *BLASSO : trop de sources prédites à 5* : pénalité réglée sur le bruit → sans bruit, presque nulle → petites sources en trop
 - *Grille : descente et Gauss–Newton échouent* : départ au hasard → minimum local près du départ
 
 == Diapo 17 — Dans le cadre du projet
