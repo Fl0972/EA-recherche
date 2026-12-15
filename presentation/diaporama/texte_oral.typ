@@ -368,5 +368,5 @@
 - *BLASSO et Frank–Wolfe* : BLASSO = le problème, Frank–Wolfe = l'algorithme qui le résout. Dire « le BLASSO » pour la méthode.
 - *Ce que la diapo BLASSO annonce* (trop de sources quand $lambda$ est petit) colle avec les résultats (0,52 sans bruit à 5 sources).
 - *Ce que la diapo ML + BIC annonce* (proche de la meilleure précision possible) colle avec les résultats (quasi parfait avec la grille).
-- *Le message final* est le même en synthèse et en conclusion : la disposition des capteurs compte plus que la méthode.
+- *Le message final* est le même en synthèse et en conclusion : à 5 sources, le cercle seul ne suffit à aucune méthode ; avec la grille, ML + BIC et le BLASSO retrouvent tout.
 - *Durées* : la somme du tableau de répartition tient en 25 à 30 minutes, avec un peu de marge.

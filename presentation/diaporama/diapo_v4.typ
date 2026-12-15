@@ -344,10 +344,10 @@ avec le signal prédit au capteur $s_k$ :
   [
     #set text(size: 18pt)
     - *2 sources* : sur le cercle, toutes les méthodes se valent, sauf la descente.
-    - *5 sources* : avec la grille, *ML + BIC est quasi parfait*.
+    - *5 sources* : *ML + BIC* est le meilleur, sur le cercle comme avec la grille.
     - Partis au hasard, descente et Gauss–Newton se bloquent dans des minima locaux avec la grille.
   ],
-  cle[Le facteur limitant est la *disposition des capteurs*, pas la méthode.],
+  cle[À 5 sources, *cercle seul* : aucune méthode ne fait nettement mieux que rien. \ *Avec la grille* : ML + BIC et le BLASSO retrouvent tout.],
 )
 
 // ==================================================================================================
