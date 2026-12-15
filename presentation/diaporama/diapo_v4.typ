@@ -70,10 +70,10 @@
 
 #v(1fr)
 #grid(columns: (1fr, 1fr), column-gutter: 2.5em, row-gutter: 2.5em,
-  etape(1, [Le problème], [Contexte, état de l'art, modélisation, ce qui le rend difficile]),
+  etape(1, [Le problème], [Contexte, état de l'art, modélisation, difficultés]),
   etape(2, [Les méthodes], [Descente de gradient, Prony, BLASSO, ML + BIC]),
-  etape(3, [Résultats], [Cadre expérimental, évaluation, comparaison des méthodes]),
-  etape(4, [Ouverture], [Des sources ponctuelles aux taches, pistes pour la suite]),
+  etape(3, [Résultats], [Cadre expérimental, évaluer une reconstruction, comparaison des méthodes, synthèse]),
+  etape(4, [Ouverture], [Pistes pour la suite, sources en forme de taches]),
 )
 #v(1.4fr)
 
