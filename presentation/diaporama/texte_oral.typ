@@ -217,16 +217,14 @@
   - score ≈ que du déplacement : source trouvée à ~10 cm = précision permise par le cercle, quelle que soit la méthode
 - *5 sources sur le cercle : à peine mieux que ne rien annoncer*
   - toutes autour de 1 ; meilleures : ML + BIC 0,87, Gauss–Newton 0,89
-  - bonne quantité de plutonium, mais mal placée
-- *Connaître N n'aide pas* : Gauss–Newton, qui le reçoit, ne fait pas mieux
 - *Grille : ML + BIC et BLASSO quasi parfaits*
 
 == Diapo 18 — Un exemple à 5 sources
 #orateur([Florian], [1 min])
 
-- *Un tirage, pour voir ce que cachent les moyennes* ; ronds verts = vraies, croix orange = annoncées
-- *Descente, cercle* : rate une des 2 sources proches du bas, met une fausse source près de la centrale → 1,09
-- *ML + BIC, cercle* : les 2 sources proches du bas fusionnées → 3 annoncées, 0,67
+- *Un tirage, pour voir ce que cachent les moyennes* ; 
+- *Descente, cercle* : rate les 2 sources proches du haut, met 2 fausses sources sur la centrale → 1,09
+- *ML + BIC, cercle* : les 2 sources proches du haut fusionnées en une → 3 annoncées, 0,67
 - *Grille : ML + BIC retrouve les 4* → 0
 
 == Diapo 19 — Synthèse
