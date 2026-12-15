@@ -133,7 +133,7 @@
   align(center + horizon, image("images/fig_s_probleme.png", width: 100%)),
   [
     #v(0.5em)
-    -Modelisation en 2D dans un hangar de 10 m × 20 m, avec des sources ponctuelles.
+    -Modelisation en 2D dans un hangar de 10 × 20 m, avec des sources ponctuelles.
     - But retrouver la *position* $z_i$ et l'*intensité* $I_i$ de $N$ sources de plutonium *faibles*.
     - Une source *centrale connue*, 100 fois plus forte qu'une source cherchée.
     - $K$ capteurs, placés en $s_k$ autour du hangar, mesurent le signal reçu.
@@ -438,6 +438,27 @@ Alors $hat(N) = N$, et l'erreur sur les positions et les intensités est de l'or
 *Le $K$ apparaît ici* : $H$ a *un terme par capteur*, donc $H approx K thin overline(H)$, de taille $3N times 3N$ : #box[$abs(H) approx K^(3N) abs(overline(H))$].
 #cle[$ -2 log p(y | N) approx chi^2 (hat(theta)_N) + 3N log K + "termes indépendants de" K $]
 *Lecture* : une source a 3 paramètres $(x, y, I)$, chacun coûte $log K$. Elle n'est gardée que si elle fait baisser $chi^2$ d'au moins $3 log K$ : *12,5* avec le cercle ($K = 64$), *19* avec la grille ($K = 576$).
+
+== Pourquoi ML + BIC atteint la borne de Cramér–Rao ?
+
+// Même H que la diapo précédente : c'est la matrice de Fisher.
+#set text(size: 18pt)
+*La borne.* Pour tout estimateur sans biais : #box[$"Cov"(hat(theta)) >= H^(-1)$], avec la même $H = sum_k g_k g_k^top = G^top G$ que pour le BIC (matrice de Fisher, $G$ : lignes $g_k^top$).
+
+*Maximum de vraisemblance.* Bruit gaussien d'écart type $sigma_k$ : minimiser $chi^2$, c'est maximiser la vraisemblance. Près des vraies sources $theta^*$, le modèle est linéaire ; avec $w_k = epsilon_k \/ sigma_k$ le bruit blanchi :
+#cle[$ chi^2 (theta) approx norm(w - G (theta - theta^*))^2 quad => quad hat(theta) - theta^* = H^(-1) G^top w quad => quad "Cov"(hat(theta)) = H^(-1) G^top G thin H^(-1) = H^(-1) $]
+L'erreur est *exactement* à la borne : on ne peut pas faire mieux avec ces mesures.
+
+#grid(columns: (1fr, 1fr), gutter: 1em,
+  verdict(vert)[
+    *Conditions, remplies par ML + BIC :* \
+    bon nombre $N$ (BIC) ; minimum *global* en pratique (chaque source ajoutée au meilleur point d'une grille, puis toutes réajustées ensemble) ; bruit faible (linéarisation valable) ; $sigma_k$ connus.
+  ],
+  verdict(rouge)[
+    *Quand ça casse :* une source sous le bruit est oubliée par le BIC, ou deux sources se confondent : l'estimateur est biaisé, la borne ne s'applique plus.
+  ],
+)
+#message[Atteindre la borne : *la limite vient des mesures*, pas de la méthode, d'où l'enjeu de la disposition des capteurs.]
 
 == Comment marche Gauss–Newton ?
 
