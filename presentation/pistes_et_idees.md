@@ -6,6 +6,32 @@ Notre modélisation actuelle (noyau en 1/r², bruit gaussien relatif) n'est qu'u
 
 ---
 
+## 0. Bilan après la partie 1 (mis à jour le 23/12/2026)
+
+**Ce que la partie 1 a établi.** Sur le cercle seul, à 5 sources, toutes les méthodes plafonnent (ML + BIC 0,87, les autres au-dessus de 1). Avec la grille, ML + BIC est quasi parfait (0,001). Trois tests faits après le rapport montrent que **la limite sur le cercle vient du manque d'information, pas de la méthode** :
+
+- **N imposé** (`resultats/n_impose.py`) : donner le vrai nombre de sources n'apporte rien (ML + BIC, 5 sources, cercle : 0,79 avec N estimé, 0,82 avec N imposé). Un réseau qui prédirait N est donc inutile.
+- **Prony puis ML + BIC** (`resultats/prony_ml.py`) : partir de la solution de Prony donne exactement le même score que ML + BIC seul, et coûte plus cher.
+- **Vote entre méthodes** (`resultats/correlation_erreurs.py`) : les méthodes ratent les mêmes sources (5 sources, cercle : 27 % des sources vues par ML + BIC, 28 % par au moins une méthode). Un vote ne gagne rien.
+
+| Idée | État | Où |
+|---|---|---|
+| Bruit de comptage (Poisson) | **fait** : c'est le bruit du rapport ; la vraisemblance reste gaussienne pondérée par σ_k | `localisation/probleme.py` |
+| Gauss–Newton | **fait** : aussi bon que ML + BIC à 2 sources, échoue avec la grille (départ au hasard) | rapport, résultats |
+| Cramér–Rao (carte de précision) | **fait** pour une source, source centrale connue | diaporama, rapport |
+| Cercle contre cercle + grille | **fait** : c'est le résultat principal | rapport |
+| Sources étendues (taches) | **théorie faite** (point apparent, rayon invisible) ; aucune méthode simulée sur des taches | rapport, annexe B |
+| Mélanger les méthodes (Prony + ML, vote) | **testé, sans gain** | ci-dessus |
+| Réseau qui prédit N | **abandonné** (N imposé ne gagne rien) | ci-dessus |
+| Erreur sur la source centrale, auto-calibration | **à faire** ; seule une estimation théorique existe (1 cm d'erreur de position : source à 5 m déplacée de 25 à 34 cm) | rapport, ouverture |
+| Seuil de détection calibré par Monte-Carlo | à faire | section 1 |
+| Cramér–Rao, source centrale estimée | à faire | section 1 |
+| Placement optimal des capteurs (Fisher) | à faire | section 3 |
+| MLEM sur une grille de cases | à faire (cité dans l'état de l'art, pas implémenté) | section 2 bis |
+| Vraisemblance de Poisson exacte | à faire (petit changement dans ML + BIC) | section 2 |
+| Murs et blindages, 3D | à faire | section 2 |
+| ESPRIT, AAA, descente préconditionnée, MCMC, réseau | à faire, priorité basse | section 4 |
+
 ## 1. Voir une source faible à côté d'une source très intense
 
 C'est la difficulté principale du projet. Elle apparaît aussi en astronomie (planète près d'une étoile), en radioastronomie (sources faibles près d'une source brillante), en télécommunications (effet « near-far ») et en mesure nucléaire (source faible sur un fond intense).
@@ -53,7 +79,7 @@ L'article de référence de la tomographie par émission (algorithme MLEM) pose 
 
 ## 3. Placement des capteurs
 
-- Nos résultats montrent que la disposition des capteurs compte plus que la méthode (cercle seul : environ la moitié des sources détectées ; avec une grille : presque toutes).
+- Nos résultats montrent que la disposition des capteurs compte plus que la méthode (5 sources, ML + BIC : 27 % des sources vues avec le cercle seul, 99 % avec la grille).
 - **Plan d'expérience** : choisir les positions qui maximisent l'information de Fisher sur les sources faibles. Les capteurs proches de la source centrale sont peu informatifs.
 - Les deux articles sur Fukushima confirment : la localisation ne marche que parce que le détecteur balaie la zone de près.
 
@@ -66,7 +92,7 @@ L'article de référence de la tomographie par émission (algorithme MLEM) pose 
 - **Approches bayésiennes** (MCMC à sauts réversibles) : estiment N et donnent des incertitudes, au prix d'un calcul plus long.
 - **Inférence par simulation** (réseau entraîné sur notre générateur de données) : cartes de probabilité de présence des sources, utiles pour décider où intervenir. Un réseau ne peut pas battre la borne de Cramér-Rao quand ML + BIC l'atteint déjà ; son intérêt serait la vitesse et la robustesse à un modèle imparfait.
 
-## 5. Arguments pour la soutenance et le rapport
+## 5. Arguments pour la soutenance et le rapport (utilisés en partie 1)
 
 - **MLEM sur une grille de cases est la version discrète de notre BLASSO** ; le Frank-Wolfe en est la version sans grille, donc non limitée par la taille des cases.
 - **Les articles sur Fukushima résolvent la partie linéaire du problème** (positions connues ou sur une grille) ; nous traitons la partie non linéaire : positions, nombre de sources, sources faibles.
@@ -75,15 +101,14 @@ L'article de référence de la tomographie par émission (algorithme MLEM) pose 
 
 ## 6. Expériences proposées, par ordre d'intérêt
 
-1. **Erreur sur la source centrale** : fausser son intensité et sa position de 1 %, 5 %, 10 %, puis comparer « soustraite telle quelle » et « réestimée avec les autres ».
-2. **Bruit de Poisson et temps de comptage** : taux de détection des sources faibles en fonction du temps d'acquisition.
-3. **Seuil calibré par Monte-Carlo** contre BIC, à 5 % de fausses alarmes.
-4. **Borne de Cramér-Rao de la source faible**, source centrale connue contre estimée.
-5. **Placement des capteurs** par information de Fisher.
+1. **Erreur sur la source centrale** : fausser son intensité et sa position de 1 %, 5 %, 10 %, puis comparer « soustraite telle quelle » et « réestimée avec les autres ». *À faire.*
+2. **Bruit de Poisson et temps de comptage** : taux de détection des sources faibles en fonction du temps d'acquisition. *Fait dans la partie 1 (robustesse selon σ).*
+3. **Seuil calibré par Monte-Carlo** contre BIC, à 5 % de fausses alarmes. *À faire.*
+4. **Borne de Cramér-Rao de la source faible**, source centrale connue contre estimée. *À faire (la version « connue » est faite).*
+5. **Placement des capteurs** par information de Fisher. *À faire.*
 
 
 
-, et ses variantes plus robustes, comme la méthode du faisceau de matrices, exigent elles aussi un cercle régulier. Ces travaux n'envisagent pas de source dominante : notre source centrale ne marque que le premier coefficient, mais son bruit les touche tous.
 ## Références utiles (à vérifier par leur DOI avant citation)
 
 - Currie L. A., *Limits for qualitative detection and quantitative determination*, Anal. Chem. 40(3), 586–593 (1968).
