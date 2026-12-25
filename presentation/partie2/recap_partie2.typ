@@ -39,6 +39,7 @@ Ce document reprend les pistes listées à la fin de la partie 1 et donne, pour 
     [Seuil de détection], [Le BIC est déjà prudent (1 à 2 % de fausses alarmes). Limite de détection : 1,7 unité de plutonium sur le cercle], [=],
     [Vraisemblance de Poisson], [Scores identiques à 0,001 près : l'approximation gaussienne suffit], [=],
     [MLEM et cases], [Beaucoup moins bon que ML + BIC (0,8 à 1,8 contre 0,001 à 0,8)], [−],
+    [Optimisation ou information], [Sur le cercle, l'optimisation n'est en cause que dans 3 % des échecs : il faut plus d'information, pas une meilleure recherche], [=],
     [Capteurs en hauteur], [La grille reste très bonne jusqu'à 1 m de hauteur (score 0,010)], [=],
     [Source centrale mal connue], [Avec la grille, la réestimer supprime l'effet d'une erreur sur son intensité ou sa position (0,003 contre 0,26 pour 1 % d'erreur). Les gains faux restent un problème], [+],
     [Sources étalées], [Résultats en cours], [],
@@ -229,11 +230,28 @@ On calcule l'information de Fisher à 6 paramètres : position et intensité de 
 
 #encours[Le calcul tourne. Les résultats seront ajoutés ici.]
 
+= Optimisation ou limite d'information ?
+
+*Question.* À 5 sources sur le cercle, ML + BIC échoue dans 94 tirages sur 100 (score supérieur à 0,2). Est-ce parce que l'optimisation rate la bonne solution, ou parce que les mesures ne permettent pas de la distinguer ? La réponse dit s'il vaut la peine d'améliorer la recherche (éclatement des sources, MCMC, réseau de neurones) ou s'il faut d'autres capteurs.
+
+*Méthode.* Pour chaque tirage, on relance ML depuis les vraies sources, au vrai nombre de sources, sans ajout ni retrait : on obtient la meilleure solution proche de la vérité. On compare son critère ($chi^2 + 3 K log M$) et son $chi^2$ à ceux de la solution de ML + BIC. Trois cas :
+- le critère de la vérité est meilleur : *l'optimisation a échoué* ;
+- le $chi^2$ de la vérité est meilleur, mais pas assez pour payer les sources en plus : *la pénalité tranche* ;
+- le $chi^2$ de la vérité n'est pas meilleur : *limite d'information*.
+
+*Résultat.* Sur les 94 échecs, l'optimisation n'est en cause que dans 3 %. La pénalité tranche dans 67 % des cas, mais la vérité n'explique les mesures que de 4 points de $chi^2$ en mieux (médiane), alors que trois paramètres de plus font gagner environ 3 points de $chi^2$ sur du bruit pur : ces cas relèvent aussi de la limite d'information. Les 30 % restants sont des cas de limite d'information franche. Même démarrée des vraies sources, au vrai nombre, ML obtient un score moyen de 0,80, à peine mieux que 0,87. À 2 sources, les 24 échecs sont tous de ce type : la solution de ML est celle qu'on obtient en partant de la vérité.
+
+#retenir[
+  + *Sur le cercle, ML + BIC trouve déjà la meilleure solution que permettent les mesures* : l'optimisation n'est en cause que dans 3 % des échecs.
+  + *Une meilleure recherche (éclatement, MCMC, réseau) n'améliorera pas le score* sur le cercle. Le MCMC reste utile pour dire à quel point la réponse est incertaine.
+  + *Le levier est l'information : ajouter des capteurs*, placés par Fisher.
+]
+
 = Pistes non testées
 
 - *Murs et atténuation.* Il faudrait un code de transport des rayonnements pour savoir comment les murs et les objets atténuent le signal. Ce n'est pas faisable sans données de l'industriel.
 - *ESPRIT et méthodes voisines de Prony.* Elles n'utilisent, comme Prony, que le cercle, et font la même hypothèse. Vu la section sur Prony, le gain attendu est faible.
-- *MCMC, réseaux de neurones.* Lourds à mettre en place. Le MCMC donnerait des incertitudes, mais la borne de Cramér–Rao les donne déjà à moindre coût.
+- *MCMC, réseaux de neurones.* Ils n'amélioreraient pas le score sur le cercle (section précédente). Le MCMC à nombre de sources variable reste intéressant pour donner à l'industriel une carte d'incertitude, par exemple la probabilité qu'il y ait 3 ou 4 sources.
 - *Descente préconditionnée.* Gauss–Newton en est déjà une, et ne faisait pas mieux que ML + BIC en partie 1.
 
 = Suite proposée
@@ -241,7 +259,7 @@ On calcule l'information de Fisher à 6 paramètres : position et intensité de 
 + *Placement des capteurs* : tester Fisher avec un critère adapté à 5 sources (et pas à une seule), et regarder la robustesse à une source centrale mal placée.
 + *Source centrale* : faire de la réestimation la méthode par défaut avec la grille, et ajouter l'estimation des gains des capteurs.
 + *Hauteur* : passer à des sources en 3D. La hauteur d'une source dépend de l'étage du hangar où elle se trouve : elle ne prend qu'un petit nombre de valeurs connues. On ajoute donc à chaque source une variable discrète (son étage) plutôt qu'une hauteur continue. Pour ML + BIC, cela revient à essayer chaque étage pour chaque source ajoutée, ce qui reste peu coûteux.
-+ *Cercle, 5 sources* : le problème est la confusion entre sources voisines. Une piste est de relancer ML + BIC en éclatant chaque source annoncée en deux, et de garder la solution si le BIC baisse.
++ *Cercle, 5 sources* : l'éclatement des sources annoncées en deux ne corrigerait que 3 % des échecs. Il vaut mieux un MCMC pour quantifier l'incertitude, et des capteurs en plus pour la réduire.
 
 = Annexe : scripts
 
@@ -259,5 +277,6 @@ Les scripts sont dans le dossier `partie2/` à la racine du dépôt. Chacun écr
   [`etude_mlem.py`], [MLEM et cases exactes],
   [`etude_hauteur.py`], [capteurs en hauteur],
   [`etude_taches.py`], [sources étalées],
+  [`etude_identifiabilite.py`], [optimisation ou limite d'information],
   [`figures.py`], [figures],
 )
