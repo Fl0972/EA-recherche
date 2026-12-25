@@ -1,0 +1,253 @@
+#import "../Rapport intermédiaire/rapport v1/template.typ": *
+
+#show: rapport.with(
+  titre: "Partie 2 : premières pistes testées",
+  sous-titre: "Localisation de sources radioactives. Document de travail",
+  auteurs: ("Florian Guillaumey", "Solal Benhaim", "Cyril Flury-Hérard"),
+  date: "",
+  titre-court: "Partie 2 : récapitulatif des pistes",
+  sommaire: true,
+)
+
+#let retenir(corps) = block(breakable: false, fill: luma(242), inset: 8pt, radius: 4pt, width: 100%)[*À retenir.* #corps]
+#let encours(corps) = block(fill: rgb(255, 246, 200), inset: 8pt, radius: 4pt, width: 100%)[*Calcul en cours.* #corps]
+
+= Introduction
+
+Ce document reprend les pistes listées à la fin de la partie 1 et donne, pour chacune, ce qui a été testé, le résultat et ce qu'on en retient. Les pistes sont rangées par intérêt : d'abord celles qui changent la conclusion de la partie 1 (placement des capteurs, source centrale mal connue), puis celles qui la confirment (seuil de détection, vraisemblance exacte, méthodes sur cases).
+
+#block(fill: luma(248), stroke: 0.4pt + luma(200), inset: 10pt, radius: 4pt, width: 100%)[
+  *Protocole commun* (sauf mention contraire, le même que dans le rapport).
+  - *Deux cas.* « 2 sources » : $N = 1$, $I_c = 100 S$. « 5 sources » : $N = 4$, intensités tirées au hasard de somme $S$, $I_c = 25 S$. Avec $S = 100$ unités de plutonium.
+  - *Cadre du projet* : bruit de comptage de niveau $sigma = 1","6 dot 10^(-3)$, positions tirées au hasard, mêmes tirages que dans le rapport.
+  - *Capteurs* : « cercle » (64 capteurs sur le cercle de rayon $sqrt(125) approx 11","2$ m) ou « grille » (cercle + grille intérieure de $16 times 32$, 576 capteurs).
+  - *Méthode de référence* : ML + BIC, la meilleure méthode de la partie 1.
+  - *Score* : score de transport moyen ($tau = 0","5$ ; 0 : parfait, 1 : rien annoncé). En partie 1, ML + BIC fait 0,14 (2 sources) et 0,87 (5 sources) sur le cercle, 0,001 et 0,002 avec la grille.
+]
+
+== Bilan des pistes
+
+#figure(
+  table(
+    columns: (auto, 1fr, auto),
+    align: (left, left, center),
+    stroke: 0.4pt + luma(180),
+    table.header([*Piste*], [*Résultat principal*], [*Verdict*]),
+    [Prony avec $N$ connu], [Gain faible : 1,18 → 1,11 (médiane, 5 sources). Prony fusionne des sources voisines], [−],
+    [Placement par Fisher], [Avec 16 capteurs ajoutés : score 0,28 contre 0,40 pour une grille régulière (5 sources)], [+],
+    [Source centrale estimée], [Gratuit avec la grille ; sur le cercle, incertitude de position multipliée par 2,7], [+],
+    [Seuil de détection], [Le BIC est déjà prudent (1 à 2 % de fausses alarmes). Limite de détection : 1,7 unité de plutonium sur le cercle], [=],
+    [Vraisemblance de Poisson], [Scores identiques à 0,001 près : l'approximation gaussienne suffit], [=],
+    [MLEM et cases], [Beaucoup moins bon que ML + BIC (0,8 à 1,8 contre 0,001 à 0,8)], [−],
+    [Capteurs en hauteur], [La grille reste très bonne jusqu'à 1 m de hauteur (score 0,010)], [=],
+    [Source centrale mal connue], [Résultats en cours], [],
+    [Sources étalées], [Résultats en cours], [],
+  ),
+  caption: [Bilan des pistes testées. + : piste à approfondir ; = : confirme la partie 1 ; − : à abandonner.],
+) <tab:bilan>
+
+= Prony avec un nombre de sources connu
+
+*Question.* Prony choisit le nombre de sources par un seuil sur les valeurs singulières de la matrice de Hankel. Ce seuil est fixe. On teste Prony quand on lui donne le vrai $N$ : il garde alors les $N$ premières valeurs singulières, sans seuil.
+
+*Variantes* (cercle, 100 tirages) : « seuil » (partie 1), « rang $N$ » (on impose $N$), « $N$ plus forts » (on garde un rang plus grand, puis les $N$ sources les plus intenses), « seuil + $N$ » (le plus petit des deux).
+
+#figure(
+  table(
+    columns: 4,
+    align: (left, center, center, center),
+    stroke: 0.4pt + luma(180),
+    table.header([*Score médian, 5 sources*], [$sigma = 1","6 dot 10^(-3)$], [$sigma = 5 dot 10^(-3)$], [$sigma = 1","6 dot 10^(-2)$]),
+    [Seuil (partie 1)], [1,18], [1,55], [1,77],
+    [Rang $N$], [1,11], [1,43], [1,79],
+    [$N$ plus forts], [1,15], [1,46], [1,68],
+    [ML + BIC (référence)], [0,79], [], [],
+  ),
+  caption: [Prony avec $N$ connu, 5 sources, cercle. La détection ne bouge pas (16 % à $sigma = 1","6 dot 10^(-3)$). À 2 sources, imposer $N$ est pire quand le bruit monte (0,37 et 1,41 contre 0,35 et 1,00).],
+) <tab:prony>
+
+*Pourquoi si peu de gain.* Le seuil sous-estime $N$ dans 97 à 100 % des tirages à 5 sources, mais la source suivante (rang $r + 1$) n'est pas une bonne source : elle tombe à moins de 0,5 m d'une source manquée dans 1 à 7 % des cas seulement (1 % au hasard), à 2,5 à 2,9 m en médiane (4,0 à 4,4 m au hasard). Elle est un peu mieux placée qu'au hasard, mais pas assez pour être utile.
+
+*Les sources en trop.* Environ une par tirage est à plus de 0,5 m de toute vraie source, en général à 1 m des vraies. Son intensité vaut 1,0 à 1,25 fois la somme des deux vraies sources les plus proches : *c'est une fusion*. Elle est plus proche du barycentre des deux sources que de la source la plus proche dans 60 % des cas. Elle n'est presque jamais près de la source centrale (2 à 6 % à moins de 1 m) : le résidu de la source centrale n'est pas en cause.
+
+#retenir[
+  + *Connaître $N$ n'aide presque pas Prony* (1,18 → 1,11). Son défaut est la fusion de sources voisines, pas le choix du rang.
+  + *ML + BIC reste nettement meilleur* sur le cercle (0,79).
+]
+
+= Placement des capteurs par information de Fisher
+
+*Idée.* La borne de Cramér–Rao (l'inverse de l'information de Fisher) donne le meilleur écart type possible sur la position d'une source, sans lancer aucune méthode. On s'en sert pour choisir où ajouter des capteurs au cercle.
+
+*Méthode.* On part du cercle. On ajoute les capteurs un par un, parmi 3 200 emplacements possibles (pas de 25 cm), en prenant à chaque fois celui qui réduit le plus la moyenne du logarithme de l'écart type minimal sur la position, moyennée sur 1 500 positions de source tirées dans le hangar (source $I = 25$, $I_c = 2 500$). C'est un choix glouton, rapide grâce à une mise à jour de rang 1 de l'information de Fisher. On compare à trois dispositions de même nombre : grille régulière, capteurs au hasard, capteurs sur les murs.
+
+#figure(
+  image("images/fig_placement_cartes.png", width: 100%),
+  caption: [Écart type minimal sur la position d'une source d'intensité 25 (borne de Cramér–Rao), selon la position de la source. (a) 16 capteurs placés par Fisher ; (b) 16 capteurs en grille régulière ; (c) 32 capteurs par Fisher. Points orange : capteurs ajoutés ; étoile : source centrale.],
+) <fig:placement-cartes>
+
+*Où Fisher place les capteurs.* En anneau, à 4 à 6 m de la source centrale (@fig:placement-cartes). Il évite le centre, où le bruit de la source centrale est fort, et les bords, déjà couverts par le cercle. Avec 16 capteurs, l'écart type médian passe de 14,4 cm (cercle seul) à 2,2 cm, contre 4,0 cm pour la grille régulière. Fisher gagne en médiane mais laisse quelques zones moins bien couvertes : 90 % du hangar est sous 11 cm, contre 8 cm pour la grille.
+
+#figure(
+  image("images/fig_placement_score.png", width: 100%),
+  caption: [Score moyen de ML + BIC selon le nombre de capteurs ajoutés au cercle, pour quatre dispositions, 100 tirages. Pointillés : grille complète (512 capteurs ajoutés).],
+) <fig:placement-score>
+
+*Ce que ça donne avec ML + BIC* (@fig:placement-score). À 5 sources, avec 16 capteurs ajoutés, le score moyen passe de 0,87 à 0,28 (Fisher), contre 0,40 (grille ou hasard) et 0,54 (murs). La détection passe de 27 % à 60 %. À partir de 32 capteurs, la grille régulière rattrape Fisher (0,10 contre 0,11). Les murs restent nettement moins bons (0,36 à 32 capteurs) : un capteur au bord ne voit bien que le bord.
+
+#retenir[
+  + *Avec peu de capteurs (16 ou moins), le placement compte* : Fisher fait mieux qu'une grille régulière (0,28 contre 0,40 à 5 sources, 16 capteurs).
+  + *Avec 32 capteurs ou plus, une grille régulière suffit.*
+  + *Les capteurs sur les murs sont le mauvais choix.*
+  + Le critère ne demande aucune simulation de méthode : il se calcule en quelques secondes et peut servir pour un autre hangar.
+]
+
+= Source centrale estimée
+
+*Question.* En partie 1, la source centrale est connue exactement et retirée des mesures. En pratique, l'industriel connaît sa position et son intensité à quelques pour cent près. Que coûte de l'estimer en même temps que les sources cherchées ?
+
+== Borne de Cramér–Rao
+
+On calcule l'information de Fisher à 6 paramètres : position et intensité de la source cherchée, position et intensité de la source centrale. Trois cas : source centrale connue, intensité seule estimée, source centrale entièrement estimée.
+
+#figure(
+  image("images/fig_crb_centrale.png", width: 80%),
+  caption: [Cercle seul : écart type minimal quand la source centrale est entièrement estimée, divisé par celui quand elle est connue, selon la position de la source cherchée ($I = 25$, $I_c = 2 500$). (a) position ; (b) intensité.],
+) <fig:crb-centrale>
+
+*Sur le cercle*, l'écart type médian sur la position passe de 14 cm (connue) à 22 cm (intensité estimée) puis 39 cm (tout estimé). Sur l'intensité, de 3 % à 8 % puis 21 %. La perte est forte près du centre (@fig:crb-centrale) : à moins de 2 m de la source centrale, l'écart type est multiplié par 44. Vue du cercle, une source proche du centre ressemble à un déplacement de la source centrale.
+
+*Avec la grille*, le rapport vaut 1,00 partout (au plus 1,03) : les capteurs intérieurs voient la source centrale de près et la fixent sans ambiguïté.
+
+== Source centrale mal connue
+
+*Protocole.* On simule une erreur sur la source centrale : intensité fausse de 0,1 % à 3 %, position fausse de 1 mm à 3 cm, ou gains des capteurs faux de 0,1 % à 1 %. On compare deux façons de faire : *soustraire* la source centrale supposée (partie 1), ou la *réestimer* en la mettant comme première source de ML + BIC, initialisée à sa valeur supposée. 50 tirages.
+
+#encours[Le calcul tourne. Un premier essai sur un seul tirage (5 sources, grille) donne déjà la tendance : avec 1 % d'erreur sur l'intensité, la soustraction fait annoncer une vingtaine de fausses sources autour du centre, alors que la réestimation garde un score de 0,001 et retrouve $I_c$ à 0,01 % près.]
+
+#retenir[
+  + *Avec la grille, estimer la source centrale ne coûte rien* : c'est la bonne façon de faire si l'intensité de la source centrale est mal connue.
+  + *Sur le cercle, estimer la source centrale coûte cher près du centre* (écart type multiplié par 2,7 en médiane, par 44 à moins de 2 m).
+]
+
+= Seuil de détection
+
+*Question.* Le BIC choisit le nombre de sources avec un seuil théorique : on ajoute une source si le $chi^2$ baisse de plus de $3 log K$. Ce seuil est-il bien réglé ? Et quelle est la plus petite source qu'on peut détecter ?
+
+*Méthode.* On tire 400 mesures sans aucune source cherchée, et on regarde de combien le $chi^2$ baisse quand ML ajoute quand même une source : c'est la distribution des fausses alarmes. On en déduit le seuil qui donne 5 % de fausses alarmes. Puis on calcule, pour chaque position, la plus petite intensité détectée 95 fois sur 100 avec ce seuil (limite de détection de Currie, classique en mesure nucléaire). On vérifie cette limite par simulation en trois points : détectée dans 94, 96 et 96 % des tirages, pour 95 % attendus.
+
+#figure(
+  image("images/fig_seuil.png", width: 100%),
+  caption: [(a) Baisse du $chi^2$ quand ML ajoute une source alors qu'il n'y en a aucune, 400 tirages, $I_c = 25 S$. Traits pleins : seuil du BIC ; tirets : seuil à 5 % de fausses alarmes. (b, c) Limite de détection : plus petite source détectée 95 fois sur 100, selon sa position.],
+) <fig:seuil>
+
+*Le BIC est prudent.* Il donne 1,2 % de fausses alarmes sur le cercle et 2 % avec la grille. Le régler à 5 % ou 1 % de fausses alarmes ne change pas les scores (5 sources, cercle : 0,87 avec le BIC, 0,86 et 0,87 avec les seuils réglés).
+
+*La limite de détection* est de 1,7 unité de plutonium en médiane sur le cercle (90 % du hangar sous 2,8) pour $I_c = 25 S$, et de 3,5 pour $I_c = 100 S$. Avec la grille, elle tombe à 0,02 à 0,05.
+
+*Conséquence.* Sur le cercle, à 5 sources, les sources manquées font environ 25 unités de plutonium, dix fois plus que la limite de détection. Elles ne sont donc pas manquées parce qu'elles sont trop faibles, mais parce qu'elles sont confondues ou fusionnées avec une voisine.
+
+*Une remarque sur la grille.* Dans 21 % des tirages sans source, la fausse source se place à moins de 5 cm d'un capteur : un point placé sur un capteur explique le bruit de ce seul capteur. Ce n'est pas gênant ici, mais ce serait une source de fausses alarmes avec un capteur défaillant.
+
+#retenir[
+  + *Le seuil du BIC est bien réglé*, un peu prudent : le régler par simulation ne change rien.
+  + *Limite de détection* : environ 2 unités de plutonium sur le cercle, 0,03 avec la grille.
+  + *L'échec du cercle à 5 sources vient de la confusion entre sources*, pas de leur faiblesse.
+]
+
+= Vraisemblance de Poisson exacte
+
+*Question.* ML + BIC minimise un $chi^2$, c'est-à-dire suppose un bruit gaussien. Les comptages suivent en réalité une loi de Poisson. On part de la solution de ML + BIC et on minimise la vraie log-vraisemblance de Poisson, au même nombre de sources. 100 tirages, au niveau de bruit du cadre et à un bruit dix fois plus fort.
+
+*Résultat.* Les scores sont identiques à 0,001 près dans tous les cas (5 sources, cercle : 0,794 et 0,794 ; à bruit dix fois plus fort : 1,520 et 1,521). Les sources bougent de moins d'un millimètre. Chaque capteur compte au moins 1 800 coups, même au bruit le plus fort : à ce niveau, la loi de Poisson est gaussienne.
+
+#retenir[
+  + *L'approximation gaussienne est exacte dans notre cadre.* Elle ne deviendrait fausse qu'avec quelques dizaines de coups par capteur, soit des mesures des milliers de fois plus courtes que dans le cadre.
+]
+
+= Méthodes sur cases : MLEM
+
+*Idée.* MLEM est la méthode standard en imagerie nucléaire. On découpe le hangar en cases de 25 cm (3 321 cases) et on estime l'intensité de chaque case par des mises à jour multiplicatives qui maximisent la vraisemblance de Poisson. Les sources sont ensuite les pics de l'image. On compare aussi à la résolution exacte du même problème sur cases (moindres carrés positifs).
+
+#figure(
+  image("images/fig_mlem.png", width: 100%),
+  caption: [Images obtenues sur un tirage à 5 sources. (a) MLEM, cercle ; (b) MLEM, grille ; (c) résolution exacte sur cases, grille. Cercles rouges : vraies sources (taille selon l'intensité) ; étoile : source centrale.],
+) <fig:mlem>
+
+#figure(
+  table(
+    columns: 5,
+    align: (left, center, center, center, center),
+    stroke: 0.4pt + luma(180),
+    table.header([*Score médian*], [2 sources, cercle], [2 sources, grille], [5 sources, cercle], [5 sources, grille]),
+    [ML + BIC], [0,12], [0,001], [0,79], [0,001],
+    [MLEM, pics (10 000 itérations)], [1,03], [0,86], [1,00], [0,82],
+    [Cases exactes, pics], [1,63], [0,25], [1,59], [0,23],
+    [ML + BIC démarré de MLEM], [0,12], [0,001], [0,79], [0,001],
+  ),
+  caption: [Méthodes sur cases, 100 tirages. Les scores sont des médianes : la moyenne n'a pas été calculée pour cette étude.],
+) <tab:mlem>
+
+*MLEM ne converge pas.* Après 10 000 itérations, l'image reste floue (@fig:mlem b), et c'est déjà le cas sans bruit. La source centrale, connue, domine le signal : les mises à jour multiplicatives sont alors minuscules. MLEM ne retrouve que 50 à 90 unités de plutonium sur 100 et détecte moins de 11 % des sources.
+
+*Même résolu exactement, le problème sur cases est moins bon* (0,23 contre 0,001 avec la grille) : une source entre deux cases se répartit sur plusieurs cases, et les pics la placent mal.
+
+#retenir[
+  + *Les méthodes sur cases perdent nettement contre ML + BIC*, qui place les sources sans grille.
+  + MLEM n'est pas une bonne initialisation non plus : ML + BIC démarré de MLEM donne le même résultat que seul.
+]
+
+= Capteurs en hauteur
+
+*Question.* Les capteurs de la grille sont supposés au niveau du sol, juste au-dessus des sources. En pratique, ils sont suspendus. On met tous les capteurs à une hauteur $h$ : le signal d'une source à distance $r$ devient proportionnel à $1 \/ (r^2 + h^2)$. C'est un premier pas vers la 3D.
+
+#figure(
+  image("images/fig_hauteur.png", width: 90%),
+  caption: [Score moyen de ML + BIC selon la hauteur des capteurs, 100 tirages. Échelle logarithmique.],
+) <fig:hauteur>
+
+*Résultat* (@fig:hauteur). Le cercle bouge peu, car ses capteurs sont déjà loin des sources. La grille se dégrade : à 5 sources, 0,002 au sol, 0,010 à 1 m, 0,046 à 2 m (détection 99 % puis 88 %). En hauteur, un capteur voit plusieurs sources à peu près à la même distance, et perd son avantage de proximité. Elle reste cependant vingt fois meilleure que le cercle.
+
+#retenir[
+  + *La grille reste très bonne jusqu'à 1 m de hauteur* (score 0,010 à 5 sources).
+  + Il faut garder en tête que les résultats de la partie 1 avec la grille sont un cas favorable.
+]
+
+= Sources étalées
+
+*Question.* En pratique, le plutonium peut être réparti sur une tache plutôt qu'en un point (dépôt, fuite). On remplace chaque source cherchée par un disque uniforme de rayon $rho$ de 0 à 2 m (100 points), et on regarde si ML + BIC, qui cherche des points, retrouve la tache. On teste aussi une source centrale étalée (rayon de 0 à 1 m), soustraite comme un point ou réestimée. Les capteurs de la grille sont mis à 1 m de hauteur : au sol, un capteur placé sur une tache recevrait un signal infini.
+
+#encours[Le calcul tourne. Les résultats seront ajoutés ici.]
+
+= Pistes non testées
+
+- *Murs et atténuation.* Il faudrait un code de transport des rayonnements pour savoir comment les murs et les objets atténuent le signal. Ce n'est pas faisable sans données de l'industriel.
+- *ESPRIT et méthodes voisines de Prony.* Elles n'utilisent, comme Prony, que le cercle, et font la même hypothèse. Vu la section sur Prony, le gain attendu est faible.
+- *MCMC, réseaux de neurones.* Lourds à mettre en place. Le MCMC donnerait des incertitudes, mais la borne de Cramér–Rao les donne déjà à moindre coût.
+- *Descente préconditionnée.* Gauss–Newton en est déjà une, et ne faisait pas mieux que ML + BIC en partie 1.
+
+= Suite proposée
+
++ *Placement des capteurs* : tester Fisher avec un critère adapté à 5 sources (et pas à une seule), et regarder la robustesse à une source centrale mal placée.
++ *Source centrale* : selon les résultats en cours, faire de la réestimation la méthode par défaut.
++ *Hauteur* : passer à des sources en 3D (hauteur inconnue) maintenant que le modèle en hauteur est en place.
++ *Cercle, 5 sources* : le problème est la confusion entre sources voisines. Une piste est de relancer ML + BIC en éclatant chaque source annoncée en deux, et de garder la solution si le BIC baisse.
+
+= Annexe : scripts
+
+Les scripts sont dans le dossier `partie2/` à la racine du dépôt. Chacun écrit ses résultats dans `partie2/sorties/` ; `figures.py` produit les figures de ce document.
+
+#table(
+  columns: (auto, 1fr),
+  stroke: 0.4pt + luma(180),
+  [`commun.py`], [cadre commun : capteurs, bruit, ML + BIC, score],
+  [`etude_placement.py`], [placement glouton par Fisher, comparaison des dispositions],
+  [`etude_crb_centrale.py`], [Cramér–Rao avec la source centrale estimée],
+  [`etude_centrale.py`], [source centrale mal connue : soustraite ou réestimée],
+  [`etude_seuil.py`], [fausses alarmes, seuil Monte-Carlo, limite de détection],
+  [`etude_poisson.py`], [vraisemblance de Poisson exacte],
+  [`etude_mlem.py`], [MLEM et cases exactes],
+  [`etude_hauteur.py`], [capteurs en hauteur],
+  [`etude_taches.py`], [sources étalées],
+  [`figures.py`], [figures],
+)
