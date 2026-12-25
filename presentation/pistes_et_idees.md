@@ -22,17 +22,17 @@ Notre modélisation actuelle (noyau en 1/r², bruit gaussien relatif) n'est qu'u
 | Gauss–Newton | **fait** : aussi bon que ML + BIC à 2 sources, échoue avec la grille (départ au hasard) | rapport, résultats |
 | Cramér–Rao (carte de précision) | **fait** pour une source, source centrale connue | diaporama, rapport |
 | Cercle contre cercle + grille | **fait** : c'est le résultat principal | rapport |
-| Sources étendues (taches) | **théorie faite** (point apparent, rayon invisible) ; aucune méthode simulée sur des taches | rapport, annexe B |
+| Sources étendues (taches) | **fait** : le cercle voit une tache ≤ 1 m comme un point bien placé ; la grille la découpe en plusieurs points ; une source centrale étalée de 10 cm gêne déjà la grille | partie2/recap_partie2.pdf |
 | Mélanger les méthodes (Prony + ML, vote) | **testé, sans gain** | ci-dessus |
 | Réseau qui prédit N | **abandonné** (N imposé ne gagne rien) | ci-dessus |
-| Erreur sur la source centrale, auto-calibration | **à faire** ; seule une estimation théorique existe (1 cm d'erreur de position : source à 5 m déplacée de 25 à 34 cm) | rapport, ouverture |
-| Seuil de détection calibré par Monte-Carlo | à faire | section 1 |
-| Cramér–Rao, source centrale estimée | à faire | section 1 |
-| Placement optimal des capteurs (Fisher) | à faire | section 3 |
-| MLEM sur une grille de cases | à faire (cité dans l'état de l'art, pas implémenté) | section 2 bis |
-| Vraisemblance de Poisson exacte | à faire (petit changement dans ML + BIC) | section 2 |
-| Murs et blindages, 3D | à faire | section 2 |
-| ESPRIT, AAA, descente préconditionnée, MCMC, réseau | à faire, priorité basse | section 4 |
+| Erreur sur la source centrale, auto-calibration | **fait** : avec la grille, la réestimer supprime l'effet d'une erreur d'intensité ou de position (0,003 contre 0,26 pour 1 %) ; sur le cercle, compromis ; gains faux non réglés | partie2/recap_partie2.pdf |
+| Seuil de détection calibré par Monte-Carlo | **fait** : le BIC est déjà prudent (1 à 2 % de fausses alarmes) ; limite de détection ≈ 2 unités de plutonium sur le cercle | partie2/recap_partie2.pdf |
+| Cramér–Rao, source centrale estimée | **fait** : gratuit avec la grille ; ×2,7 sur la position avec le cercle | partie2/recap_partie2.pdf |
+| Placement optimal des capteurs (Fisher) | **fait** : +16 capteurs, 0,28 contre 0,40 pour une grille (5 sources) ; une grille suffit dès 32 | partie2/recap_partie2.pdf |
+| MLEM sur une grille de cases | **fait, sans gain** : bien moins bon que ML + BIC | partie2/recap_partie2.pdf |
+| Vraisemblance de Poisson exacte | **fait, sans gain** : scores identiques à 0,001 près | partie2/recap_partie2.pdf |
+| Murs et blindages, 3D | capteurs en hauteur **faits** (grille bonne jusqu'à 1 m) ; 3D par étages (hauteurs discrètes) à faire ; murs : demande un code de transport | partie2/recap_partie2.pdf |
+| ESPRIT, AAA, descente préconditionnée, MCMC, réseau | sur le cercle, l'optimisation n'est en cause que dans 3 % des échecs : ils n'amélioreraient pas le score ; MCMC utile pour une carte d'incertitude | partie2/recap_partie2.pdf |
 
 ## 1. Voir une source faible à côté d'une source très intense
 

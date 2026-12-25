@@ -42,7 +42,7 @@ Ce document reprend les pistes listées à la fin de la partie 1 et donne, pour 
     [Optimisation ou information], [Sur le cercle, l'optimisation n'est en cause que dans 3 % des échecs : il faut plus d'information, pas une meilleure recherche], [=],
     [Capteurs en hauteur], [La grille reste très bonne jusqu'à 1 m de hauteur (score 0,010)], [=],
     [Source centrale mal connue], [Avec la grille, la réestimer supprime l'effet d'une erreur sur son intensité ou sa position (0,003 contre 0,26 pour 1 % d'erreur). Les gains faux restent un problème], [+],
-    [Sources étalées], [Résultats en cours], [],
+    [Sources étalées], [Le cercle voit une tache jusqu'à 1 m comme un point bien placé ; la grille la découpe en plusieurs points. Une source centrale étalée de 10 cm gêne déjà la grille], [+],
   ),
   caption: [Bilan des pistes testées. + : piste à approfondir ; = : confirme la partie 1 ; − : à abandonner.],
 ) <tab:bilan>
@@ -228,7 +228,24 @@ On calcule l'information de Fisher à 6 paramètres : position et intensité de 
 
 *Question.* En pratique, le plutonium peut être réparti sur une tache plutôt qu'en un point (dépôt, fuite). On remplace chaque source cherchée par un disque uniforme de rayon $rho$ de 0 à 2 m (100 points), et on regarde si ML + BIC, qui cherche des points, retrouve la tache. On teste aussi une source centrale étalée (rayon de 0 à 1 m), soustraite comme un point ou réestimée. Les capteurs de la grille sont mis à 1 m de hauteur : au sol, un capteur placé sur une tache recevrait un signal infini.
 
-#encours[Le calcul tourne. Les résultats seront ajoutés ici.]
+*Lecture du score.* Le score compare la réponse à la tache entière. Même un point parfaitement placé au centre de chaque tache a un score non nul : 0,33 pour $rho = 0","25$ m, 0,67 pour 0,5 m, 1,33 pour 1 m (pointillés de @fig:taches a). C'est la référence pour une méthode qui annonce des points. 50 tirages.
+
+#figure(
+  image("images/fig_taches.png", width: 100%),
+  caption: [Score moyen avec des sources étalées, 50 tirages. (a) Sources cherchées en disques de rayon $rho$ ; pointillés : un point parfait au centre de chaque tache. (b) Source centrale en disque de rayon $rho_c$, soustraite comme un point ou réestimée. Grille à 1 m de hauteur. Échelle logarithmique en (b).],
+) <fig:taches>
+
+*Sur le cercle, ML + BIC trouve le centre des taches.* À 2 sources, son score suit exactement celui du point parfait (0,38 contre 0,33 à 0,25 m, 1,35 contre 1,33 à 1 m). Vue de 5 à 10 m, une tache de 1 m ressemble à un point : ML + BIC la ramène à un point bien placé. Comparé aux centres des taches, son score médian ne passe que de 0,12 à 0,18 jusqu'à 1 m. Prony fait de même à 2 sources, et reste moins bon à 5 sources.
+
+*Avec la grille, ML + BIC peint la tache.* Il annonce plusieurs points sur chaque tache (2,5 sources pour une seule tache de 0,25 m, 5 pour 1 m), et fait mieux que le point parfait : 0,43 contre 0,67 à 0,5 m, 0,67 contre 1,33 à 1 m (2 sources). La masse est bien retrouvée et bien placée, mais l'industriel recevrait une liste de points là où il y a une tache. À 5 sources et au-delà de 0,5 m, la limite de 10 sources annoncées est atteinte.
+
+*Source centrale étalée* (@fig:taches b). Soustraite comme un point, elle laisse un résidu près du centre. Sur le cercle, l'effet est faible jusqu'à 0,5 m (5 sources : 0,83 → 0,87). Avec la grille, il est fort : à 5 sources, le score moyen passe de 0,010 à 0,040 pour $rho_c = 0","1$ m et 0,31 pour 0,5 m, avec de fausses sources autour du centre. La réestimer comme un point est pire avec la grille (score de 11 à 19, hors de la figure) : la source centrale se coupe en plusieurs points proches, dont un seul est retiré, et les autres, de plusieurs centaines d'unités de plutonium, sont annoncés comme sources cherchées. C'est le même défaut qu'avec les gains faux.
+
+#retenir[
+  + *Sur le cercle, une tache jusqu'à 1 m est vue comme un point bien placé.* Le cercle ne peut pas dire si une source est étalée.
+  + *Avec la grille, ML + BIC découpe chaque tache en plusieurs points.* Un modèle de tache (centre, rayon, masse : un paramètre de plus par source) donnerait une réponse plus lisible.
+  + *Une source centrale étalée de 10 cm suffit à gêner la grille.* Il faut la modéliser comme une tache de rayon inconnu, réestimée avec les autres sources, et retirer de la réponse tous les points qui la composent.
+]
 
 = Optimisation ou limite d'information ?
 
@@ -258,6 +275,7 @@ On calcule l'information de Fisher à 6 paramètres : position et intensité de 
 
 + *Placement des capteurs* : tester Fisher avec un critère adapté à 5 sources (et pas à une seule), et regarder la robustesse à une source centrale mal placée.
 + *Source centrale* : faire de la réestimation la méthode par défaut avec la grille, et ajouter l'estimation des gains des capteurs.
++ *Taches* : ajouter un modèle de tache (centre, rayon, masse), pour les sources cherchées et surtout pour la source centrale.
 + *Hauteur* : passer à des sources en 3D. La hauteur d'une source dépend de l'étage du hangar où elle se trouve : elle ne prend qu'un petit nombre de valeurs connues. On ajoute donc à chaque source une variable discrète (son étage) plutôt qu'une hauteur continue. Pour ML + BIC, cela revient à essayer chaque étage pour chaque source ajoutée, ce qui reste peu coûteux.
 + *Cercle, 5 sources* : l'éclatement des sources annoncées en deux ne corrigerait que 3 % des échecs. Il vaut mieux un MCMC pour quantifier l'incertitude, et des capteurs en plus pour la réduire.
 
