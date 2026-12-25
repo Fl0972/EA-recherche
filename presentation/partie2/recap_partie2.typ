@@ -230,7 +230,7 @@ On calcule l'information de Fisher à 6 paramètres : position et intensité de 
 
 + *Placement des capteurs* : tester Fisher avec un critère adapté à 5 sources (et pas à une seule), et regarder la robustesse à une source centrale mal placée.
 + *Source centrale* : selon les résultats en cours, faire de la réestimation la méthode par défaut.
-+ *Hauteur* : passer à des sources en 3D (hauteur inconnue) maintenant que le modèle en hauteur est en place.
++ *Hauteur* : passer à des sources en 3D. La hauteur d'une source dépend de l'étage du hangar où elle se trouve : elle ne prend qu'un petit nombre de valeurs connues. On ajoute donc à chaque source une variable discrète (son étage) plutôt qu'une hauteur continue. Pour ML + BIC, cela revient à essayer chaque étage pour chaque source ajoutée, ce qui reste peu coûteux.
 + *Cercle, 5 sources* : le problème est la confusion entre sources voisines. Une piste est de relancer ML + BIC en éclatant chaque source annoncée en deux, et de garder la solution si le BIC baisse.
 
 = Annexe : scripts
