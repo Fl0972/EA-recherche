@@ -40,7 +40,7 @@ Ce document reprend les pistes listées à la fin de la partie 1 et donne, pour 
     [Vraisemblance de Poisson], [Scores identiques à 0,001 près : l'approximation gaussienne suffit], [=],
     [MLEM et cases], [Beaucoup moins bon que ML + BIC (0,8 à 1,8 contre 0,001 à 0,8)], [−],
     [Capteurs en hauteur], [La grille reste très bonne jusqu'à 1 m de hauteur (score 0,010)], [=],
-    [Source centrale mal connue], [Résultats en cours], [],
+    [Source centrale mal connue], [Avec la grille, la réestimer supprime l'effet d'une erreur sur son intensité ou sa position (0,003 contre 0,26 pour 1 % d'erreur). Les gains faux restent un problème], [+],
     [Sources étalées], [Résultats en cours], [],
   ),
   caption: [Bilan des pistes testées. + : piste à approfondir ; = : confirme la partie 1 ; − : à abandonner.],
@@ -121,13 +121,23 @@ On calcule l'information de Fisher à 6 paramètres : position et intensité de 
 
 == Source centrale mal connue
 
-*Protocole.* On simule une erreur sur la source centrale : intensité fausse de 0,1 % à 3 %, position fausse de 1 mm à 3 cm, ou gains des capteurs faux de 0,1 % à 1 %. On compare deux façons de faire : *soustraire* la source centrale supposée (partie 1), ou la *réestimer* en la mettant comme première source de ML + BIC, initialisée à sa valeur supposée. 50 tirages.
+*Protocole.* On simule trois erreurs : intensité de la source centrale fausse de 0,1 % à 3 % ; position fausse de 1 mm à 3 cm ; gains des capteurs faux (chaque capteur a un gain $1 + gamma epsilon_k$, avec $epsilon_k$ tiré au hasard et $gamma$ de 0,1 % à 1 %, comme un étalonnage imparfait). On compare deux façons de faire : *soustraire* la source centrale supposée (partie 1), ou la *réestimer* en la mettant comme première source de ML + BIC, initialisée à sa valeur supposée, puis en retirant de la réponse la source la plus intense. 50 tirages, au plus 10 sources annoncées.
 
-#encours[Le calcul tourne. Un premier essai sur un seul tirage (5 sources, grille) donne déjà la tendance : avec 1 % d'erreur sur l'intensité, la soustraction fait annoncer une vingtaine de fausses sources autour du centre, alors que la réestimation garde un score de 0,001 et retrouve $I_c$ à 0,01 % près.]
+#figure(
+  image("images/fig_centrale.png", width: 100%),
+  caption: [Score moyen selon la taille de l'erreur sur la source centrale, 50 tirages. Haut : cercle ; bas : grille. Orange : source centrale soustraite ; bleu : réestimée. Traits fins horizontaux : même méthode quand la source centrale est connue exactement.],
+) <fig:centrale>
+
+*Avec la grille, réestimer règle le problème* (@fig:centrale, en bas). La soustraction est très sensible : à 5 sources, 0,1 % d'erreur sur l'intensité fait passer le score moyen de 0,003 à 0,036, et 1 % à 0,26 ; 1 mm d'erreur sur la position donne 0,021, et ML annonce alors 8 sources au lieu de 4. Le résidu de la source centrale, énorme pour les capteurs proches, est expliqué par de fausses sources autour du centre. La réestimation reste à 0,003 quelle que soit l'erreur, et retrouve la source centrale.
+
+*Sur le cercle, c'est un compromis.* Quand la source centrale est exacte, la réestimer coûte cher : 0,70 contre 0,15 à 2 sources, 1,41 contre 0,83 à 5 sources, comme le prévoit la borne de Cramér–Rao. Mais la soustraction se dégrade vite : à 2 sources, la réestimation devient meilleure dès 0,3 % d'erreur sur l'intensité ou 1 cm sur la position. À 5 sources, la soustraction reste meilleure jusqu'à 3 % d'erreur sur l'intensité.
+
+*Les gains faux ne sont réglés par aucune des deux méthodes.* La réestimation est même la pire : la source centrale se coupe en plusieurs points proches, dont un seul est retiré. Sur le cercle à 2 sources, avec 1 % d'erreur de gain, la source centrale retrouvée ne fait que 6 600 unités de plutonium sur 10 000 ; le reste est annoncé comme sources cherchées (score moyen 31). Une erreur de gain n'est pas une erreur sur la source centrale : il faudrait estimer les gains eux-mêmes, par exemple par une mesure d'étalonnage sans source cherchée.
 
 #retenir[
-  + *Avec la grille, estimer la source centrale ne coûte rien* : c'est la bonne façon de faire si l'intensité de la source centrale est mal connue.
-  + *Sur le cercle, estimer la source centrale coûte cher près du centre* (écart type multiplié par 2,7 en médiane, par 44 à moins de 2 m).
+  + *Avec la grille, il faut réestimer la source centrale* : c'est gratuit quand elle est connue, et cela supprime l'effet d'une erreur sur son intensité ou sa position. Soustraite, 0,1 % d'erreur suffit à faire annoncer de fausses sources.
+  + *Sur le cercle, réestimer coûte cher* (écart type multiplié par 2,7 en médiane, par 44 à moins de 2 m du centre). On ne le fera que si la source centrale est connue à moins de 0,3 % près en intensité et 1 cm en position.
+  + *Une erreur d'étalonnage des capteurs se traite à part*, par une mesure d'étalonnage.
 ]
 
 = Seuil de détection
@@ -229,7 +239,7 @@ On calcule l'information de Fisher à 6 paramètres : position et intensité de 
 = Suite proposée
 
 + *Placement des capteurs* : tester Fisher avec un critère adapté à 5 sources (et pas à une seule), et regarder la robustesse à une source centrale mal placée.
-+ *Source centrale* : selon les résultats en cours, faire de la réestimation la méthode par défaut.
++ *Source centrale* : faire de la réestimation la méthode par défaut avec la grille, et ajouter l'estimation des gains des capteurs.
 + *Hauteur* : passer à des sources en 3D. La hauteur d'une source dépend de l'étage du hangar où elle se trouve : elle ne prend qu'un petit nombre de valeurs connues. On ajoute donc à chaque source une variable discrète (son étage) plutôt qu'une hauteur continue. Pour ML + BIC, cela revient à essayer chaque étage pour chaque source ajoutée, ce qui reste peu coûteux.
 + *Cercle, 5 sources* : le problème est la confusion entre sources voisines. Une piste est de relancer ML + BIC en éclatant chaque source annoncée en deux, et de garder la solution si le BIC baisse.
 
