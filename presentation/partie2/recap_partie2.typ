@@ -39,7 +39,7 @@ Ce document reprend les pistes listées à la fin de la partie 1 et donne, pour 
     [Seuil de détection], [Le BIC est déjà prudent (1 à 2 % de fausses alarmes). Limite de détection : 1,7 unité de plutonium sur le cercle], [=],
     [Vraisemblance de Poisson], [Scores identiques à 0,001 près : l'approximation gaussienne suffit], [=],
     [MLEM et cases], [Beaucoup moins bon que ML + BIC (0,8 à 1,8 contre 0,001 à 0,8)], [−],
-    [MCMC], [Même score que ML + BIC (0,86 contre 0,87 à 5 sources), mais il dit quelles sources sont sûres et lesquelles sont douteuses], [+],
+    [MCMC], [Même score que ML + BIC (0,86 contre 0,87 à 5 sources), mais il dit quelles sources sont sûres. Probabilités fiables à 2 sources, trop optimistes à 5 sources], [+],
     [Optimisation ou information], [Sur le cercle, l'optimisation n'est en cause que dans 3 % des échecs : il faut plus d'information, pas une meilleure recherche], [=],
     [Capteurs en hauteur], [La grille reste très bonne jusqu'à 1 m de hauteur (score 0,010)], [=],
     [Source centrale mal connue], [Avec la grille, la réestimer supprime l'effet d'une erreur sur son intensité ou sa position (0,003 contre 0,26 pour 1 % d'erreur). Les gains faux restent un problème], [+],
@@ -295,12 +295,21 @@ On calcule l'information de Fisher à 6 paramètres : position et intensité de 
 - les 80 restantes, entre 0,2 et 0,8, sont les cas douteux : ML + BIC en trouve la moitié.
 Le MCMC dit donc à l'avance quelles sources de ML + BIC sont sûres et lesquelles sont douteuses, ce que ML + BIC seul ne dit pas.
 
-*Limites.* Les ajouts et retraits de sources ne sont acceptés qu'une fois sur cent, et le MCMC n'a été lancé qu'une fois par tirage : la convergence n'est pas vérifiée. Il faudrait plusieurs lancements indépendants par tirage et un test de calibration complet (une zone annoncée à 70 % contient-elle une source sept fois sur dix ?).
+*Calibration.* Une probabilité est fiable si, parmi les zones annoncées à 70 %, sept sur dix contiennent vraiment une source. On le vérifie sur une grille de points tous les 0,5 m : pour chaque point, le MCMC donne la probabilité qu'une source soit à moins de 0,5 m, et on compare à la réalité (100 tirages à 5 sources, 50 à 2 sources). Pour vérifier la convergence, le MCMC est lancé deux fois par tirage, une fois depuis la solution de ML + BIC et une fois depuis un hangar vide.
+
+#figure(
+  image("images/fig_calibration.png", width: 90%),
+  caption: [Calibration du MCMC sur le cercle : fréquence réelle d'une source à moins de 0,5 m, selon la probabilité annoncée. Points regroupés par classe de probabilité. Deux lancements indépendants par tirage.],
+) <fig:calibration>
+
+- *À 2 sources, le MCMC est bien calibré* et converge : les deux lancements donnent la même réponse (écart des lois du nombre de sources de 0,01 en médiane). Il est même un peu prudent : les zones annoncées à 60 % contiennent une source 7 fois sur 10.
+- *À 5 sources, il est trop sûr de lui* : les zones annoncées à 60 % ne contiennent une source que 4 fois sur 10, et celles à 95 % 7 fois sur 10. Les deux lancements ne s'accordent pas toujours : leurs lois du nombre de sources diffèrent de plus de 0,2 dans 17 % des tirages. Une partie de l'écart vient donc de la convergence. Le reste peut venir de la loi a priori du MCMC (nombre de sources de 0 à 10, intensités uniformes), différente de celle qui a servi à tirer les situations.
+- Les zones annoncées à plus de 98 % contiennent une source dans 95 à 99 % des cas, à 2 comme à 5 sources.
 
 #retenir[
   + *Le MCMC ne fait pas mieux que ML + BIC sur le score* (0,86 contre 0,87 à 5 sources).
   + *Il dit quelles sources sont sûres* : les sources qu'il donne à plus de 80 % sont toutes trouvées par ML + BIC, celles qu'il donne à moins de 20 % presque jamais.
-  + C'est l'outil à donner à l'industriel pour accompagner une réponse : une carte de probabilité plutôt qu'une liste de points.
+  + *Ses probabilités sont fiables à 2 sources, trop optimistes à 5 sources* entre 30 % et 98 %. Avant de les donner à l'industriel, il faut des chaînes plus longues (ou les GPU) et une loi a priori plus proche des situations réelles.
 ]
 
 = Pistes non testées
@@ -336,5 +345,6 @@ Les scripts sont dans le dossier `partie2/` à la racine du dépôt. Chacun écr
   [`etude_taches.py`], [sources étalées],
   [`etude_identifiabilite.py`], [optimisation ou limite d'information],
   [`mcmc.py`, `etude_mcmc.py`], [MCMC à nombre de sources variable],
+  [`etude_calibration.py`], [calibration et convergence du MCMC],
   [`figures.py`], [figures],
 )
