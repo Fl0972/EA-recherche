@@ -39,6 +39,7 @@ Ce document reprend les pistes listées à la fin de la partie 1 et donne, pour 
     [Seuil de détection], [Le BIC est déjà prudent (1 à 2 % de fausses alarmes). Limite de détection : 1,7 unité de plutonium sur le cercle], [=],
     [Vraisemblance de Poisson], [Scores identiques à 0,001 près : l'approximation gaussienne suffit], [=],
     [MLEM et cases], [Beaucoup moins bon que ML + BIC (0,8 à 1,8 contre 0,001 à 0,8)], [−],
+    [MCMC], [Même score que ML + BIC (0,86 contre 0,87 à 5 sources), mais il dit quelles sources sont sûres et lesquelles sont douteuses], [+],
     [Optimisation ou information], [Sur le cercle, l'optimisation n'est en cause que dans 3 % des échecs : il faut plus d'information, pas une meilleure recherche], [=],
     [Capteurs en hauteur], [La grille reste très bonne jusqu'à 1 m de hauteur (score 0,010)], [=],
     [Source centrale mal connue], [Avec la grille, la réestimer supprime l'effet d'une erreur sur son intensité ou sa position (0,003 contre 0,26 pour 1 % d'erreur). Les gains faux restent un problème], [+],
@@ -264,11 +265,49 @@ On calcule l'information de Fisher à 6 paramètres : position et intensité de 
   + *Le levier est l'information : ajouter des capteurs*, placés par Fisher.
 ]
 
+= MCMC à nombre de sources variable
+
+*Idée.* Au lieu d'une seule réponse, le MCMC tire un grand nombre de configurations (nombre, positions et intensités des sources), chacune en proportion de sa probabilité au vu des mesures. On obtient la probabilité de chaque nombre de sources et, pour chaque zone du hangar, la probabilité qu'il y ait une source.
+
+*Méthode.* Loi a priori : nombre de sources uniforme de 0 à 10, positions uniformes dans le hangar, intensités uniformes de 0 à 200 unités de plutonium. Mouvements : déplacement d'une source, changement d'intensité, ajout ou retrait d'une source, éclatement d'une source en deux voisines ou fusion de deux voisines. Quatre chaînes à des températures différentes échangent leurs états pour ne pas rester bloquées. 20 000 itérations par tirage, démarrées de la solution de ML + BIC. Contrôle : sans données, le MCMC retrouve bien la loi a priori (nombre de sources uniforme). Cercle, 100 tirages.
+
+#figure(
+  table(
+    columns: 3,
+    align: (left, center, center),
+    stroke: 0.4pt + luma(180),
+    table.header([*Score moyen, cercle*], [2 sources], [5 sources]),
+    [ML + BIC], [0,14], [0,87],
+    [MCMC : meilleure configuration au nombre de sources le plus probable], [0,17], [0,86],
+    [MCMC : carte moyenne], [0,26], [0,87],
+    [MCMC : moyenne des configurations tirées], [0,26], [0,92],
+    [Nombre de sources exact : ML + BIC], [99 %], [18 %],
+    [Nombre de sources exact : le plus probable pour le MCMC], [97 %], [24 %],
+  ),
+  caption: [MCMC et ML + BIC sur le cercle, 100 tirages, environ 2 à 4 minutes de calcul par tirage.],
+) <tab:mcmc>
+
+*Pas de gain sur le score*, comme prévu par la section précédente : 0,86 contre 0,87 à 5 sources. Le nombre de sources le plus probable est juste dans 24 % des tirages, contre 18 % pour ML + BIC. Le MCMC donne en moyenne 53 % de probabilité à 3 sources et 28 % à 4. Il préfère souvent 3 sources, ce qui est cohérent : les intensités étant tirées au hasard, l'une des quatre sources est souvent faible.
+
+*Ce que le MCMC apporte : une incertitude fiable source par source.* Pour chaque vraie source, on regarde la probabilité donnée par le MCMC qu'une source soit à moins de 0,5 m. À 5 sources :
+- 139 sources sur 400 ont une probabilité supérieure à 0,8 : ML + BIC les trouve toutes ;
+- 181 ont une probabilité inférieure à 0,2 : ML + BIC n'en trouve qu'1 % ;
+- les 80 restantes, entre 0,2 et 0,8, sont les cas douteux : ML + BIC en trouve la moitié.
+Le MCMC dit donc à l'avance quelles sources de ML + BIC sont sûres et lesquelles sont douteuses, ce que ML + BIC seul ne dit pas.
+
+*Limites.* Les ajouts et retraits de sources ne sont acceptés qu'une fois sur cent, et le MCMC n'a été lancé qu'une fois par tirage : la convergence n'est pas vérifiée. Il faudrait plusieurs lancements indépendants par tirage et un test de calibration complet (une zone annoncée à 70 % contient-elle une source sept fois sur dix ?).
+
+#retenir[
+  + *Le MCMC ne fait pas mieux que ML + BIC sur le score* (0,86 contre 0,87 à 5 sources).
+  + *Il dit quelles sources sont sûres* : les sources qu'il donne à plus de 80 % sont toutes trouvées par ML + BIC, celles qu'il donne à moins de 20 % presque jamais.
+  + C'est l'outil à donner à l'industriel pour accompagner une réponse : une carte de probabilité plutôt qu'une liste de points.
+]
+
 = Pistes non testées
 
 - *Murs et atténuation.* Il faudrait un code de transport des rayonnements pour savoir comment les murs et les objets atténuent le signal. Ce n'est pas faisable sans données de l'industriel.
 - *ESPRIT et méthodes voisines de Prony.* Elles n'utilisent, comme Prony, que le cercle, et font la même hypothèse. Vu la section sur Prony, le gain attendu est faible.
-- *MCMC, réseaux de neurones.* Ils n'amélioreraient pas le score sur le cercle (section précédente). Le MCMC à nombre de sources variable reste intéressant pour donner à l'industriel une carte d'incertitude, par exemple la probabilité qu'il y ait 3 ou 4 sources.
+- *Réseaux de neurones.* Ils n'amélioreraient pas le score sur le cercle (section sur l'optimisation). Ils pourraient accélérer le MCMC en lui proposant des configurations, utile surtout avec la grille.
 - *Descente préconditionnée.* Gauss–Newton en est déjà une, et ne faisait pas mieux que ML + BIC en partie 1.
 
 = Suite proposée
@@ -296,5 +335,6 @@ Les scripts sont dans le dossier `partie2/` à la racine du dépôt. Chacun écr
   [`etude_hauteur.py`], [capteurs en hauteur],
   [`etude_taches.py`], [sources étalées],
   [`etude_identifiabilite.py`], [optimisation ou limite d'information],
+  [`mcmc.py`, `etude_mcmc.py`], [MCMC à nombre de sources variable],
   [`figures.py`], [figures],
 )
