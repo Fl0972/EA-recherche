@@ -337,6 +337,11 @@ Le MCMC dit donc à l'avance quelles sources de ML + BIC sont sûres et lesquell
 - *Ses incertitudes sont justes* : la vraie source tombe dans l'ellipse à 90 % dans 88 à 89 % des cas, dans celle à 50 % dans 51 % des cas. Même chose pour les intensités. On peut donc donner à l'industriel la position de chaque source à quelques dixièmes de millimètre près (dans le modèle).
 - *Démarré du hangar vide, il échoue* plus d'une fois sur deux : il reste bloqué avec des sources en trop qu'il annonce sûres (les zones à plus de 98 % ne contiennent une vraie source que dans 30 % des cas à 2 sources). Les échanges entre températures ne suffisent pas, car les écarts de χ² sont énormes avec 576 capteurs. Sur la grille, le MCMC ne remplace donc pas ML + BIC : il vient après, pour donner les incertitudes.
 
+#figure(
+  image("images/fig_incertitude.png", width: 100%),
+  caption: [Zones d'incertitude du MCMC sur un même tirage à 5 sources (score de ML + BIC proche de la moyenne sur le cercle), MCMC démarré de ML + BIC. (a) Cercle : le nuage des positions tirées s'étale sur plusieurs mètres autour de la source manquée par ML + BIC (vers x = 5 m, y = 12 m) et reste serré autour des sources sûres. (b) Cercle + grille : les quatre sources sont trouvées et les zones sont invisibles à cette échelle ; à droite, zoom sur chacune, en millimètres. La vraie source 2 tombe hors de l'ellipse à 90 %, ce qui arrive une fois sur dix.],
+) <fig:incertitude>
+
 #retenir[
   + *Avec une loi a priori large, le MCMC ne fait pas mieux que ML + BIC sur le score* (0,86 contre 0,87 à 5 sources). Avec la loi des situations (N et masse totale connus), il fait un peu mieux (0,82).
   + *Il dit quelles sources sont sûres* : les sources qu'il donne à plus de 80 % sont toutes trouvées par ML + BIC, celles qu'il donne à moins de 20 % presque jamais.
@@ -377,6 +382,7 @@ Les scripts sont dans le dossier `partie2/` à la racine du dépôt. Chacun écr
   [`etude_taches.py`], [sources étalées],
   [`etude_identifiabilite.py`], [optimisation ou limite d'information],
   [`mcmc.py`, `etude_mcmc.py`], [MCMC à nombre de sources variable],
+  [`figure_incertitude.py`], [illustration des zones d'incertitude du MCMC],
   [`etude_calibration.py`], [calibration et convergence du MCMC (options `realiste` : loi a priori des situations, `grille` : cercle + grille)],
   [`figures.py`], [figures],
 )
