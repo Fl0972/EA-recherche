@@ -39,7 +39,7 @@ Ce document reprend les pistes listées à la fin de la partie 1 et donne, pour 
     [Seuil de détection], [Le BIC est déjà prudent (1 à 2 % de fausses alarmes). Limite de détection : 1,7 unité de plutonium sur le cercle], [=],
     [Vraisemblance de Poisson], [Scores identiques à 0,001 près : l'approximation gaussienne suffit], [=],
     [MLEM et cases], [Beaucoup moins bon que ML + BIC (0,8 à 1,8 contre 0,001 à 0,8)], [−],
-    [MCMC], [Même score que ML + BIC (0,86 contre 0,87 à 5 sources), mais il dit quelles sources sont sûres. Probabilités trop optimistes à 5 sources avec une loi a priori large, fiables avec la loi a priori des situations], [+],
+    [MCMC], [Même score que ML + BIC (0,86 contre 0,87 à 5 sources), mais il dit quelles sources sont sûres. Probabilités trop optimistes à 5 sources avec une loi a priori large, fiables avec la loi a priori des situations. Sur la grille, incertitudes de position justes si démarré de ML + BIC], [+],
     [Optimisation ou information], [Sur le cercle, l'optimisation n'est en cause que dans 3 % des échecs : il faut plus d'information, pas une meilleure recherche], [=],
     [Capteurs en hauteur], [La grille reste très bonne jusqu'à 1 m de hauteur (score 0,010)], [=],
     [Source centrale mal connue], [Avec la grille, la réestimer supprime l'effet d'une erreur sur son intensité ou sa position (0,003 contre 0,26 pour 1 % d'erreur). Les gains faux restent un problème], [+],
@@ -311,9 +311,36 @@ Le MCMC dit donc à l'avance quelles sources de ML + BIC sont sûres et lesquell
 - *Le score s'améliore aussi* : la configuration la plus vraisemblable obtient 0,82 contre 0,87 pour ML + BIC à 5 sources, et 0,11 contre 0,15 à 2 sources. La moyenne des configurations tirées reste moins bonne (0,90 et 0,16).
 - *Limite* : cette loi suppose connus le nombre de sources et leur masse totale, ce qui n'est pas le cas en pratique. Elle montre que la calibration dépend surtout de la justesse de la loi a priori. Pour l'industriel, il faudrait une loi a priori tirée de son expérience (nombre typique de sources, ordre de grandeur des masses).
 
+*Sur la grille.* Même MCMC (loi a priori large), cercle + grille, 100 tirages à 5 sources et 50 à 2 sources. Sur la grille, la probabilité est concentrée au millimètre : avec les pas du cercle (30 et 5 cm), la chaîne ne bougeait plus. On ajoute un pas de position et un pas d'intensité réglés pendant la chauffe (30 % d'acceptation), puis figés. Environ 13 minutes par tirage. La carte à 0,5 m n'a plus d'intérêt (tout y vaut 0 ou 1) : on vérifie plutôt l'incertitude de position, en comptant combien de fois la vraie source tombe dans l'ellipse de confiance à 50 % et à 90 % donnée par le MCMC.
+
+#figure(
+  table(
+    columns: 3,
+    align: (left, center, center),
+    stroke: none,
+    table.hline(),
+    table.header([], [*2 sources*], [*5 sources*]),
+    table.hline(stroke: 0.5pt),
+    [Score de ML + BIC], [0,001], [0,002],
+    [MCMC démarré de ML + BIC : score], [0,001], [0,002],
+    [MCMC démarré du hangar vide : score], [0,15], [0,05],
+    [Départ vide bloqué dans une moins bonne solution], [54 %], [62 %],
+    [Vraie position dans l'ellipse à 50 % / à 90 %], [51 % / 88 %], [51 % / 89 %],
+    [Vraie intensité dans l'intervalle à 50 % / à 90 %], [55 % / 86 %], [50 % / 89 %],
+    [Incertitude de position (écart type médian)], [0,13 mm], [0,33 mm],
+    table.hline(),
+  ),
+  caption: [MCMC sur cercle + grille. « Bloqué » : χ² minimal supérieur de plus de 10 à celui du départ de ML + BIC.],
+)
+
+- *Démarré de ML + BIC, le MCMC confirme la solution* : bon nombre de sources avec une probabilité de 0,98 en moyenne à 5 sources, même score.
+- *Ses incertitudes sont justes* : la vraie source tombe dans l'ellipse à 90 % dans 88 à 89 % des cas, dans celle à 50 % dans 51 % des cas. Même chose pour les intensités. On peut donc donner à l'industriel la position de chaque source à quelques dixièmes de millimètre près (dans le modèle).
+- *Démarré du hangar vide, il échoue* plus d'une fois sur deux : il reste bloqué avec des sources en trop qu'il annonce sûres (les zones à plus de 98 % ne contiennent une vraie source que dans 30 % des cas à 2 sources). Les échanges entre températures ne suffisent pas, car les écarts de χ² sont énormes avec 576 capteurs. Sur la grille, le MCMC ne remplace donc pas ML + BIC : il vient après, pour donner les incertitudes.
+
 #retenir[
   + *Avec une loi a priori large, le MCMC ne fait pas mieux que ML + BIC sur le score* (0,86 contre 0,87 à 5 sources). Avec la loi des situations (N et masse totale connus), il fait un peu mieux (0,82).
   + *Il dit quelles sources sont sûres* : les sources qu'il donne à plus de 80 % sont toutes trouvées par ML + BIC, celles qu'il donne à moins de 20 % presque jamais.
+  + *Sur la grille, démarré de ML + BIC, il donne des incertitudes justes* (vraie source dans l'ellipse à 90 % dans 89 % des cas), mais démarré du hangar vide il reste bloqué une fois sur deux.
   + *Ses probabilités sont fiables à 2 sources. À 5 sources, elles sont trop optimistes avec une loi a priori large, et fiables avec la loi des situations.* La calibration dépend surtout de la loi a priori : avant de donner ces probabilités à l'industriel, il faut une loi a priori tirée de son expérience.
 ]
 
@@ -350,6 +377,6 @@ Les scripts sont dans le dossier `partie2/` à la racine du dépôt. Chacun écr
   [`etude_taches.py`], [sources étalées],
   [`etude_identifiabilite.py`], [optimisation ou limite d'information],
   [`mcmc.py`, `etude_mcmc.py`], [MCMC à nombre de sources variable],
-  [`etude_calibration.py`], [calibration et convergence du MCMC (option `realiste` : loi a priori des situations)],
+  [`etude_calibration.py`], [calibration et convergence du MCMC (options `realiste` : loi a priori des situations, `grille` : cercle + grille)],
   [`figures.py`], [figures],
 )
